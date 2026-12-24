@@ -62,6 +62,29 @@ Welcome to TaskFlow!
 
 </section>
 
+<!-- Temporary theme preview; remove when the shared layout is implemented. -->
+<section class="card mt-4" aria-labelledby="theme-preview-heading">
+    <div class="card-body">
+        <h2 id="theme-preview-heading" class="h5">Theme preview</h2>
+        <fieldset>
+            <legend class="fs-6">Appearance</legend>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="theme" id="theme-light" value="light">
+                <label class="form-check-label" for="theme-light">Light</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="theme" id="theme-dark" value="dark">
+                <label class="form-check-label" for="theme-dark">Dark</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="theme" id="theme-system" value="system">
+                <label class="form-check-label" for="theme-system">Follow system</label>
+            </div>
+        </fieldset>
+        <p id="theme-preview-status" class="tf-supporting-text mt-3 mb-0" role="status" aria-live="polite"></p>
+    </div>
+</section>
+
 </main>
 
 <!-- Shared footer will be inserted here -->
