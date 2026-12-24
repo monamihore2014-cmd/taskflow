@@ -2,7 +2,14 @@
 
 TaskFlow is a personal productivity capstone web application for organizing daily tasks, tracking progress and reviewing upcoming deadlines. It is designed to run entirely in the browser using a modular vanilla JavaScript architecture.
 
-**Status:** Planning and initial project setup. Application features, testing and deployment are not yet complete.
+**Status:** Responsive static UI implemented for
+Dashboard, Tasks, Upcoming and Settings.
+
+Shared navigation and Light, Dark and System theme
+preferences are implemented.
+
+Dynamic task management, settings persistence,
+API integration, testing and deployment are pending.
 
 ## Planned features
 
