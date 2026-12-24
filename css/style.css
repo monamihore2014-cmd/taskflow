@@ -1,0 +1,11 @@
+body {
+    font-family: Arial, sans-serif;
+}
+
+main {
+    min-height: 80vh;
+}
+
+h1 {
+    font-weight: 700;
+}
