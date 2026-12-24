@@ -1,11 +1,181 @@
+/* TaskFlow — global foundation; load after Bootstrap 5.3.3. */
+
+/* 1. Shared tokens */
+:root {
+    --tf-font: Arial, sans-serif;
+    --tf-space-1: 4px;
+    --tf-space-2: 8px;
+    --tf-space-3: 12px;
+    --tf-space-4: 16px;
+    --tf-space-5: 20px;
+    --tf-space-6: 24px;
+    --tf-space-8: 32px;
+    --tf-space-10: 40px;
+    --tf-space-12: 48px;
+    --tf-radius: 8px;
+    --tf-card-radius: 12px;
+    --tf-touch-size: 44px;
+    --tf-primary: #0054db;
+    --tf-primary-hover: #0043b3;
+    --tf-on-primary: #ffffff;
+}
+
+/* 2. Theme tokens — light is the initial CSS fallback. */
+:root,
+[data-bs-theme="light"] {
+    --tf-bg: #e9f1fc;
+    --tf-surface: #ffffff;
+    --tf-text: #101f41;
+    --tf-muted: #526078;
+    --tf-border: #cfd9e8;
+    --tf-control-border: #8191a8;
+    --tf-link: #0054db;
+    --tf-focus: #0054db;
+    --tf-success: #15803d;
+    --tf-danger: #c51d34;
+    --tf-blue-bg: #dbeafe;
+    --tf-blue-text: #1d4ed8;
+    --tf-green-bg: #def5e5;
+    --tf-green-text: #166534;
+    --tf-red-bg: #fde3e7;
+    --tf-red-text: #9f1730;
+    --tf-amber-bg: #fff0cc;
+    --tf-amber-text: #854d0e;
+    --tf-purple-bg: #ede9fe;
+    --tf-purple-text: #5b21b6;
+    --tf-pink-bg: #fce7f3;
+    --tf-pink-text: #9d174d;
+    --tf-neutral-bg: #e2e8f0;
+    --tf-neutral-text: #334155;
+    --tf-shadow: 0 2px 8px rgb(16 31 65 / 6%);
+    --bs-primary: var(--tf-primary);
+    --bs-primary-rgb: 0, 84, 219;
+    --bs-body-bg: var(--tf-bg);
+    --bs-body-bg-rgb: 233, 241, 252;
+    --bs-body-color: var(--tf-text);
+    --bs-body-color-rgb: 16, 31, 65;
+    --bs-secondary-color: var(--tf-muted);
+    --bs-border-color: var(--tf-border);
+    --bs-link-color: var(--tf-link);
+    --bs-link-color-rgb: 0, 84, 219;
+    --bs-link-hover-color-rgb: 0, 67, 179;
+}
+
+[data-bs-theme="dark"] {
+    --tf-bg: #0f172a;
+    --tf-surface: #1b2740;
+    --tf-text: #f1f5ff;
+    --tf-muted: #b9c8dd;
+    --tf-border: #394963;
+    --tf-control-border: #8191a8;
+    --tf-link: #92bcff;
+    --tf-focus: #92bcff;
+    --tf-success: #86efac;
+    --tf-danger: #fda4af;
+    --tf-blue-bg: #1e3a65;
+    --tf-blue-text: #c2d9ff;
+    --tf-green-bg: #163b2a;
+    --tf-green-text: #a7f3c0;
+    --tf-red-bg: #522536;
+    --tf-red-text: #fecdd3;
+    --tf-amber-bg: #513a20;
+    --tf-amber-text: #ffdd91;
+    --tf-purple-bg: #392d65;
+    --tf-purple-text: #ddd0ff;
+    --tf-pink-bg: #512b4a;
+    --tf-pink-text: #fbcfe8;
+    --tf-neutral-bg: #34425b;
+    --tf-neutral-text: #e2e8f0;
+    --tf-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+    --bs-primary: var(--tf-primary);
+    --bs-primary-rgb: 0, 84, 219;
+    --bs-body-bg: var(--tf-bg);
+    --bs-body-bg-rgb: 15, 23, 42;
+    --bs-body-color: var(--tf-text);
+    --bs-body-color-rgb: 241, 245, 255;
+    --bs-secondary-color: var(--tf-muted);
+    --bs-border-color: var(--tf-border);
+    --bs-link-color: var(--tf-link);
+    --bs-link-color-rgb: 146, 188, 255;
+    --bs-link-hover-color-rgb: 194, 217, 255;
+}
+
+/* 3. Typography and base layout */
 body {
-    font-family: Arial, sans-serif;
+    font-family: var(--tf-font);
+    font-size: 1rem;
+    line-height: 1.5;
 }
 
 main {
     min-height: 80vh;
 }
 
-h1 {
-    font-weight: 700;
+h1, h2, h3 {
+    color: var(--tf-text);
+    line-height: 1.25;
+}
+
+h1 { font-size: 2rem; font-weight: 700; }
+h2 { font-size: 1.25rem; font-weight: 600; }
+h3 { font-size: 1.125rem; font-weight: 600; }
+
+.tf-supporting-text { color: var(--tf-muted); font-size: .875rem; }
+
+/* 4. Bootstrap component refinements */
+.card {
+    --bs-card-bg: var(--tf-surface);
+    --bs-card-border-color: var(--tf-border);
+    --bs-card-border-radius: var(--tf-card-radius);
+    box-shadow: var(--tf-shadow);
+}
+
+.btn {
+    --bs-btn-border-radius: var(--tf-radius);
+    --bs-btn-font-weight: 600;
+}
+
+.btn-primary {
+    --bs-btn-color: var(--tf-on-primary);
+    --bs-btn-bg: var(--tf-primary);
+    --bs-btn-border-color: var(--tf-primary);
+    --bs-btn-hover-color: var(--tf-on-primary);
+    --bs-btn-hover-bg: var(--tf-primary-hover);
+    --bs-btn-hover-border-color: var(--tf-primary-hover);
+    --bs-btn-active-color: var(--tf-on-primary);
+    --bs-btn-active-bg: var(--tf-primary-hover);
+    --bs-btn-active-border-color: var(--tf-primary-hover);
+    --bs-btn-disabled-color: var(--tf-on-primary);
+    --bs-btn-disabled-bg: var(--tf-primary);
+    --bs-btn-disabled-border-color: var(--tf-primary);
+    --bs-btn-focus-shadow-rgb: 0, 84, 219;
+}
+
+.form-control, .form-select {
+    border-radius: var(--tf-radius);
+    border-color: var(--tf-control-border);
+    background-color: var(--tf-surface);
+}
+
+:focus-visible {
+    outline: 2px solid var(--tf-focus);
+    outline-offset: 3px;
+}
+
+/* 5. Semantic badges; pair with visible labels, not color alone. */
+.badge { --bs-badge-font-size: .75rem; --bs-badge-font-weight: 600; --bs-badge-border-radius: 50rem; }
+.badge.tf-priority-high, .badge.tf-status-overdue { background-color: var(--tf-red-bg); color: var(--tf-red-text); }
+.badge.tf-priority-medium { background-color: var(--tf-amber-bg); color: var(--tf-amber-text); }
+.badge.tf-priority-low, .badge.tf-status-completed, .badge.tf-category-personal { background-color: var(--tf-green-bg); color: var(--tf-green-text); }
+.badge.tf-status-active, .badge.tf-category-study { background-color: var(--tf-blue-bg); color: var(--tf-blue-text); }
+.badge.tf-category-work { background-color: var(--tf-purple-bg); color: var(--tf-purple-text); }
+.badge.tf-category-health { background-color: var(--tf-pink-bg); color: var(--tf-pink-text); }
+.badge.tf-category-other, .badge.tf-category-custom { background-color: var(--tf-neutral-bg); color: var(--tf-neutral-text); }
+
+/* 6. Mobile base rules; page layout rules will be introduced later. */
+@media (max-width: 767.98px) {
+    h1 { font-size: 1.625rem; }
+    h2 { font-size: 1.125rem; }
+    h3 { font-size: 1rem; }
+    .btn, .form-control, .form-select { min-height: var(--tf-touch-size); }
 }
