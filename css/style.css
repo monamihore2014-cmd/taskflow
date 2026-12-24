@@ -640,3 +640,143 @@ section[aria-label="Task list"] .table-responsive {
         display: block;
     }
 }
+
+/* Upcoming page */
+
+.tf-upcoming-groups {
+    display: grid;
+    gap: var(--tf-space-4);
+}
+
+.tf-upcoming-group {
+    background: var(--tf-surface);
+    border: 1px solid var(--tf-border);
+    border-radius: var(--tf-card-radius);
+    overflow: hidden;
+}
+
+.tf-upcoming-group-header {
+    display: flex;
+    align-items: center;
+    gap: var(--tf-space-3);
+    padding: var(--tf-space-4);
+    min-height: var(--tf-touch-size);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    background: var(--tf-neutral-bg);
+    color: var(--tf-neutral-text);
+}
+
+.tf-upcoming-group-header::-webkit-details-marker {
+    display: none;
+}
+
+.tf-group-chevron {
+    margin-left: auto;
+    transition: transform 0.2s ease;
+}
+
+.tf-upcoming-group[open] .tf-group-chevron {
+    transform: rotate(180deg);
+}
+
+/* Semantic group colors */
+
+.tf-upcoming-group[data-group="overdue"]
+.tf-upcoming-group-header {
+    background: var(--tf-red-bg);
+    color: var(--tf-red-text);
+}
+
+.tf-upcoming-group[data-group="today"]
+.tf-upcoming-group-header {
+    background: var(--tf-blue-bg);
+    color: var(--tf-blue-text);
+}
+
+.tf-upcoming-group[data-group="tomorrow"]
+.tf-upcoming-group-header {
+    background: var(--tf-purple-bg);
+    color: var(--tf-purple-text);
+}
+
+.tf-upcoming-group[data-group="this-week"]
+.tf-upcoming-group-header {
+    background: var(--tf-green-bg);
+    color: var(--tf-green-text);
+}
+
+/* Upcoming task rows */
+
+.tf-upcoming-task {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--tf-space-3);
+    padding: var(--tf-space-4);
+    border-top: 1px solid var(--tf-border);
+}
+
+.tf-upcoming-task-info {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--tf-space-3);
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.tf-upcoming-badges,
+.tf-upcoming-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--tf-space-2);
+}
+
+.tf-upcoming-actions .btn {
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.tf-upcoming-date {
+    color: var(--tf-text);
+    font-weight: 600;
+}
+
+/* Responsive Upcoming layout */
+
+@media (max-width: 1199.98px) {
+
+    .tf-upcoming-task-info {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--tf-space-2);
+    }
+
+    .tf-upcoming-task {
+        align-items: start;
+    }
+
+    .tf-upcoming-actions {
+        align-self: center;
+    }
+}
+
+@media (max-width: 359.98px) {
+
+    .tf-upcoming-task {
+        grid-template-columns: 20px minmax(0, 1fr);
+    }
+
+    .tf-upcoming-actions {
+        grid-column: 2;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tf-group-chevron {
+        transition: none;
+    }
+}
