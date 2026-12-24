@@ -8,6 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="./css/style.css">
+    <link rel="icon" type="image/x-icon" href="./favicon.ico">
 </head>
 <body class="tf-app">
     <a href="#main-content" class="visually-hidden-focusable tf-skip-link">Skip to main content</a>
@@ -21,7 +22,586 @@
             </div>
             <div id="app-mobile-action"></div>
             <p id="app-status" class="tf-supporting-text" role="status" aria-live="polite" hidden></p>
-            <!-- Page-specific components will be added here in the next stage. -->
+            <section class="card p-3 mb-3" aria-label="Task filters">
+
+    <!-- Search -->
+    <div class="mb-3">
+        <label for="task-search" class="form-label fw-semibold">
+            Search title or description
+        </label>
+
+        <input
+            type="search"
+            class="form-control"
+            id="task-search"
+            placeholder="Search tasks..."
+            disabled
+        >
+    </div>
+
+    <!-- Mobile filter toggle -->
+    <button
+        type="button"
+        class="btn btn-outline-secondary d-lg-none w-100 mb-3"
+        data-bs-toggle="collapse"
+        data-bs-target="#task-filters"
+        aria-expanded="true"
+        aria-controls="task-filters"
+    >
+        <i class="bi bi-sliders me-2"></i>
+        Filters &amp; Sort
+    </button>
+
+    <!-- Filter controls -->
+    <div class="collapse show d-lg-block" id="task-filters">
+
+        <fieldset disabled>
+            <legend class="visually-hidden">Filter and sort tasks</legend>
+
+            <div class="row g-3 align-items-end">
+
+                <!-- Status filter -->
+                <div class="col-6 col-xl">
+                    <label for="task-status" class="form-label fw-semibold">
+                        Status
+                    </label>
+
+                    <select id="task-status" class="form-select">
+                        <option value="all">All statuses</option>
+                        <option value="active">Active</option>
+                        <option value="completed">Completed</option>
+                        <option value="overdue">Overdue</option>
+                    </select>
+                </div>
+
+                <!-- Category filter -->
+<div class="col-6 col-xl">
+    <label for="task-category" class="form-label fw-semibold">
+        Category
+    </label>
+
+    <select id="task-category" class="form-select">
+        <option value="all">All categories</option>
+        <option value="Work">Work</option>
+        <option value="Study">Study</option>
+        <option value="Personal">Personal</option>
+        <option value="Health">Health</option>
+        <option value="Other">Other</option>
+    </select>
+</div>
+
+<!-- Priority filter -->
+<div class="col-6 col-xl">
+    <label for="task-priority" class="form-label fw-semibold">
+        Priority
+    </label>
+
+    <select id="task-priority" class="form-select">
+        <option value="all">All priorities</option>
+        <option value="Low">Low</option>
+        <option value="Medium">Medium</option>
+        <option value="High">High</option>
+    </select>
+</div>
+
+<!-- Sort by -->
+<div class="col-6 col-xl">
+    <label for="task-sort" class="form-label fw-semibold">
+        Sort by
+    </label>
+
+    <select id="task-sort" class="form-select">
+        <option value="dueDate">Due date</option>
+        <option value="priority">Priority</option>
+        <option value="createdAt">Date created</option>
+        <option value="title">Title</option>
+    </select>
+</div>
+
+<!-- Sort direction -->
+<div class="col-6 col-xl">
+    <label for="task-sort-direction" class="form-label fw-semibold">
+        Direction
+    </label>
+
+    <select id="task-sort-direction" class="form-select">
+        <option value="asc">Ascending</option>
+        <option value="desc">Descending</option>
+    </select>
+</div>
+
+                <div class="col-12 col-xl-auto">
+                    <button
+                        type="button"
+                        id="clear-filters"
+                        class="btn btn-outline-secondary w-100"
+                    >
+                        Clear filters
+                    </button>
+                </div>
+
+            </div>
+        </fieldset>
+
+    </div>
+</section>
+
+<section class="card p-3 mb-3" aria-label="Task list">
+
+    <!-- Selection and bulk actions -->
+    <div class="tf-task-bulk-toolbar">
+
+        <label class="d-inline-flex align-items-center gap-2">
+            <input
+                type="checkbox"
+                id="select-all-tasks"
+                class="form-check-input m-0"
+                disabled
+            >
+            Select all
+        </label>
+
+        <span id="selected-count" class="fw-semibold">
+            2 selected
+        </span>
+
+        <button
+            type="button"
+            class="btn btn-outline-primary"
+            id="complete-selected"
+            disabled
+        >
+            Complete selected
+        </button>
+
+        <button
+            type="button"
+            class="btn btn-outline-danger"
+            id="delete-selected"
+            disabled
+        >
+            Delete selected
+        </button>
+
+        <button
+            type="button"
+            class="btn btn-outline-secondary tf-clear-completed"
+            id="clear-completed"
+            disabled
+        >
+            Clear completed
+        </button>
+
+    </div>
+
+        <div class="table-responsive">
+
+        <table
+            class="table align-middle tf-task-table mb-0"
+            role="table"
+        >
+            <caption class="visually-hidden">
+                Task list — static preview
+            </caption>
+
+            <thead role="rowgroup">
+                <tr role="row">
+                    <th scope="col" role="columnheader">Select</th>
+                    <th scope="col" role="columnheader">Done</th>
+                    <th scope="col" role="columnheader">Task</th>
+                    <th scope="col" role="columnheader">Category</th>
+                    <th scope="col" role="columnheader">Priority</th>
+                    <th scope="col" role="columnheader">Due date</th>
+                    <th scope="col" role="columnheader">Status</th>
+                    <th scope="col" role="columnheader">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="task-list" role="rowgroup">
+
+                <!-- Example task row -->
+                <tr role="row" data-task-id="task-1">
+
+                    <!-- Selection -->
+                    <td role="cell" class="tf-task-selection">
+                        <label class="d-flex align-items-center gap-2">
+                            <input
+                                type="checkbox"
+                                class="form-check-input m-0"
+                                aria-label="Select Finish presentation"
+                                checked
+                                disabled
+                            >
+                            <span class="d-xl-none">Select</span>
+                        </label>
+                    </td>
+
+                    <!-- Completion -->
+                    <td role="cell" class="tf-task-completion">
+                        <label class="d-flex align-items-center gap-2">
+                            <input
+                                type="checkbox"
+                                class="form-check-input m-0"
+                                aria-label="Complete Finish presentation"
+                                disabled
+                            >
+                            <span class="d-xl-none">Done</span>
+                        </label>
+                    </td>
+
+                    <!-- Task title -->
+                    <td role="cell" class="tf-task-title fw-semibold">
+                        Finish presentation
+                    </td>
+
+                    <!-- Category -->
+                    <td role="cell" class="tf-task-category">
+                        <span class="badge tf-category-work">
+                            Work
+                        </span>
+                    </td>
+
+                    <!-- Priority -->
+                    <td role="cell" class="tf-task-priority">
+                        <span class="badge tf-priority-high">
+                            High
+                        </span>
+                    </td>
+
+                    <!-- Due date -->
+                    <td role="cell" class="tf-task-date">
+                        <time datetime="2026-12-22">Dec 22</time>
+                        <small class="tf-task-overdue d-block">
+                            2 days overdue
+                        </small>
+                    </td>
+
+                    <!-- Status -->
+                    <td role="cell" class="tf-task-status">
+                        <span class="badge tf-status-overdue">
+                            Overdue
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td role="cell">
+                        <div class="tf-task-actions">
+
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary btn-sm"
+                                aria-label="Details for Finish presentation"
+                                disabled
+                            >
+                                <i class="bi bi-eye" aria-hidden="true"></i>
+                                <span class="d-xl-none">Details</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn btn-outline-primary btn-sm"
+                                aria-label="Edit Finish presentation"
+                                disabled
+                            >
+                                <i class="bi bi-pencil" aria-hidden="true"></i>
+                                <span class="d-xl-none">Edit</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn btn-outline-danger btn-sm"
+                                aria-label="Delete Finish presentation"
+                                disabled
+                            >
+                                <i class="bi bi-trash" aria-hidden="true"></i>
+                                <span class="d-xl-none">Delete</span>
+                            </button>
+
+                        </div>
+                    </td>
+                </tr>
+
+                
+<!-- Task 2 -->
+<tr role="row" data-task-id="task-2">
+    <td role="cell" class="tf-task-selection">
+        <label class="d-flex align-items-center gap-2">
+            <input type="checkbox" class="form-check-input m-0"
+                aria-label="Select Review project brief" checked disabled>
+            <span class="d-xl-none">Select</span>
+        </label>
+    </td>
+    <td role="cell" class="tf-task-completion">
+        <label class="d-flex align-items-center gap-2">
+            <input type="checkbox" class="form-check-input m-0"
+                aria-label="Complete Review project brief" disabled>
+            <span class="d-xl-none">Done</span>
+        </label>
+    </td>
+    <td role="cell" class="tf-task-title fw-semibold">
+        Review project brief
+    </td>
+    <td role="cell" class="tf-task-category">
+        <span class="badge tf-category-study">Study</span>
+    </td>
+    <td role="cell" class="tf-task-priority">
+        <span class="badge tf-priority-medium">Medium</span>
+    </td>
+    <td role="cell" class="tf-task-date">
+        <time datetime="2026-12-23">Dec 23</time>
+        <small class="tf-task-overdue d-block">1 day overdue</small>
+    </td>
+    <td role="cell" class="tf-task-status">
+        <span class="badge tf-status-overdue">Overdue</span>
+    </td>
+    <td role="cell">
+        <div class="tf-task-actions">
+            <button type="button" class="btn btn-outline-secondary btn-sm"
+                aria-label="Details for Review project brief" disabled>
+                <i class="bi bi-eye" aria-hidden="true"></i>
+                <span class="d-xl-none">Details</span>
+            </button>
+            <button type="button" class="btn btn-outline-primary btn-sm"
+                aria-label="Edit Review project brief" disabled>
+                <i class="bi bi-pencil" aria-hidden="true"></i>
+                <span class="d-xl-none">Edit</span>
+            </button>
+            <button type="button" class="btn btn-outline-danger btn-sm"
+                aria-label="Delete Review project brief" disabled>
+                <i class="bi bi-trash" aria-hidden="true"></i>
+                <span class="d-xl-none">Delete</span>
+            </button>
+        </div>
+    </td>
+</tr>
+
+<!-- Task 3 -->
+<tr role="row" data-task-id="task-3">
+    <td role="cell" class="tf-task-selection">
+        <label class="d-flex align-items-center gap-2">
+            <input type="checkbox" class="form-check-input m-0"
+                aria-label="Select Finish database assignment" disabled>
+            <span class="d-xl-none">Select</span>
+        </label>
+    </td>
+    <td role="cell" class="tf-task-completion">
+        <label class="d-flex align-items-center gap-2">
+            <input type="checkbox" class="form-check-input m-0"
+                aria-label="Complete Finish database assignment" disabled>
+            <span class="d-xl-none">Done</span>
+        </label>
+    </td>
+    <td role="cell" class="tf-task-title fw-semibold">
+        Finish database assignment
+    </td>
+    <td role="cell" class="tf-task-category">
+        <span class="badge tf-category-study">Study</span>
+    </td>
+    <td role="cell" class="tf-task-priority">
+        <span class="badge tf-priority-high">High</span>
+    </td>
+    <td role="cell" class="tf-task-date">
+        <time datetime="2026-12-24">Dec 24</time>
+        <small class="d-block tf-supporting-text">Due today</small>
+    </td>
+    <td role="cell" class="tf-task-status">
+        <span class="badge tf-status-active">Active</span>
+    </td>
+    <td role="cell">
+        <div class="tf-task-actions">
+            <button type="button" class="btn btn-outline-secondary btn-sm"
+                aria-label="Details for Finish database assignment" disabled>
+                <i class="bi bi-eye" aria-hidden="true"></i>
+                <span class="d-xl-none">Details</span>
+            </button>
+            <button type="button" class="btn btn-outline-primary btn-sm"
+                aria-label="Edit Finish database assignment" disabled>
+                <i class="bi bi-pencil" aria-hidden="true"></i>
+                <span class="d-xl-none">Edit</span>
+            </button>
+            <button type="button" class="btn btn-outline-danger btn-sm"
+                aria-label="Delete Finish database assignment" disabled>
+                <i class="bi bi-trash" aria-hidden="true"></i>
+                <span class="d-xl-none">Delete</span>
+            </button>
+        </div>
+    </td>
+</tr>
+
+<!-- Task 4 -->
+<tr role="row" data-task-id="task-4">
+    <td role="cell" class="tf-task-selection">
+        <label class="d-flex align-items-center gap-2">
+            <input type="checkbox" class="form-check-input m-0"
+                aria-label="Select Revise OS concepts" disabled>
+            <span class="d-xl-none">Select</span>
+        </label>
+    </td>
+    <td role="cell" class="tf-task-completion">
+        <label class="d-flex align-items-center gap-2">
+            <input type="checkbox" class="form-check-input m-0"
+                aria-label="Complete Revise OS concepts" disabled>
+            <span class="d-xl-none">Done</span>
+        </label>
+    </td>
+    <td role="cell" class="tf-task-title fw-semibold">
+        Revise OS concepts
+    </td>
+    <td role="cell" class="tf-task-category">
+        <span class="badge tf-category-study">Study</span>
+    </td>
+    <td role="cell" class="tf-task-priority">
+        <span class="badge tf-priority-medium">Medium</span>
+    </td>
+    <td role="cell" class="tf-task-date">
+        <time datetime="2026-12-24">Dec 24</time>
+        <small class="d-block tf-supporting-text">Due today</small>
+    </td>
+    <td role="cell" class="tf-task-status">
+        <span class="badge tf-status-active">Active</span>
+    </td>
+    <td role="cell">
+        <div class="tf-task-actions">
+            <button type="button" class="btn btn-outline-secondary btn-sm"
+                aria-label="Details for Revise OS concepts" disabled>
+                <i class="bi bi-eye" aria-hidden="true"></i>
+                <span class="d-xl-none">Details</span>
+            </button>
+            <button type="button" class="btn btn-outline-primary btn-sm"
+                aria-label="Edit Revise OS concepts" disabled>
+                <i class="bi bi-pencil" aria-hidden="true"></i>
+                <span class="d-xl-none">Edit</span>
+            </button>
+            <button type="button" class="btn btn-outline-danger btn-sm"
+                aria-label="Delete Revise OS concepts" disabled>
+                <i class="bi bi-trash" aria-hidden="true"></i>
+                <span class="d-xl-none">Delete</span>
+            </button>
+        </div>
+    </td>
+</tr>
+
+<!-- Task 5 -->
+<tr role="row" data-task-id="task-5">
+    <td role="cell" class="tf-task-selection">
+        <label class="d-flex align-items-center gap-2">
+            <input type="checkbox" class="form-check-input m-0"
+                aria-label="Select Complete project presentation" disabled>
+            <span class="d-xl-none">Select</span>
+        </label>
+    </td>
+    <td role="cell" class="tf-task-completion">
+        <label class="d-flex align-items-center gap-2">
+            <input type="checkbox" class="form-check-input m-0"
+                aria-label="Complete project presentation" disabled>
+            <span class="d-xl-none">Done</span>
+        </label>
+    </td>
+    <td role="cell" class="tf-task-title fw-semibold">
+        Complete project presentation
+    </td>
+    <td role="cell" class="tf-task-category">
+        <span class="badge tf-category-work">Work</span>
+    </td>
+    <td role="cell" class="tf-task-priority">
+        <span class="badge tf-priority-low">Low</span>
+    </td>
+    <td role="cell" class="tf-task-date">
+        <time datetime="2026-12-24">Dec 24</time>
+        <small class="d-block tf-supporting-text">Due today</small>
+    </td>
+    <td role="cell" class="tf-task-status">
+        <span class="badge tf-status-active">Active</span>
+    </td>
+    <td role="cell">
+        <div class="tf-task-actions">
+            <button type="button" class="btn btn-outline-secondary btn-sm"
+                aria-label="Details for Complete project presentation" disabled>
+                <i class="bi bi-eye" aria-hidden="true"></i>
+                <span class="d-xl-none">Details</span>
+            </button>
+            <button type="button" class="btn btn-outline-primary btn-sm"
+                aria-label="Edit Complete project presentation" disabled>
+                <i class="bi bi-pencil" aria-hidden="true"></i>
+                <span class="d-xl-none">Edit</span>
+            </button>
+            <button type="button" class="btn btn-outline-danger btn-sm"
+                aria-label="Delete Complete project presentation" disabled>
+                <i class="bi bi-trash" aria-hidden="true"></i>
+                <span class="d-xl-none">Delete</span>
+            </button>
+        </div>
+    </td>
+</tr>
+
+<!-- Task 6 -->
+<tr role="row" data-task-id="task-6">
+    <td role="cell" class="tf-task-selection">
+        <label class="d-flex align-items-center gap-2">
+            <input type="checkbox" class="form-check-input m-0"
+                aria-label="Select Review project requirements" disabled>
+            <span class="d-xl-none">Select</span>
+        </label>
+    </td>
+    <td role="cell" class="tf-task-completion">
+        <label class="d-flex align-items-center gap-2">
+            <input type="checkbox" class="form-check-input m-0"
+                aria-label="Reopen Review project requirements" checked disabled>
+            <span class="d-xl-none">Done</span>
+        </label>
+    </td>
+    <td role="cell" class="tf-task-title fw-semibold">
+        Review project requirements
+    </td>
+    <td role="cell" class="tf-task-category">
+        <span class="badge tf-category-study">Study</span>
+    </td>
+    <td role="cell" class="tf-task-priority">
+        <span class="badge tf-priority-low">Low</span>
+    </td>
+    <td role="cell" class="tf-task-date">
+        <time datetime="2026-12-23">Dec 23</time>
+    </td>
+    <td role="cell" class="tf-task-status">
+        <span class="badge tf-status-completed">Completed</span>
+    </td>
+    <td role="cell">
+        <div class="tf-task-actions">
+            <button type="button" class="btn btn-outline-secondary btn-sm"
+                aria-label="Details for Review project requirements" disabled>
+                <i class="bi bi-eye" aria-hidden="true"></i>
+                <span class="d-xl-none">Details</span>
+            </button>
+            <button type="button" class="btn btn-outline-primary btn-sm"
+                aria-label="Edit Review project requirements" disabled>
+                <i class="bi bi-pencil" aria-hidden="true"></i>
+                <span class="d-xl-none">Edit</span>
+            </button>
+            <button type="button" class="btn btn-outline-danger btn-sm"
+                aria-label="Delete Review project requirements" disabled>
+                <i class="bi bi-trash" aria-hidden="true"></i>
+                <span class="d-xl-none">Delete</span>
+            </button>
+        </div>
+    </td>
+</tr>
+
+
+            </tbody>
+        </table>
+
+    </div>
+
+    <!-- Result count -->
+    <p
+        id="task-result-count"
+        class="tf-supporting-text mt-3 mb-0"
+        aria-live="polite"
+    >
+        Showing 6 of 6 tasks
+    </p>
+
+</section>
         </main>
     </div>
     <div id="app-footer"></div>

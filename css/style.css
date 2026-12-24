@@ -485,3 +485,99 @@ h3 { font-size: 1.125rem; font-weight: 600; }
         min-width: 0;
     }
 }
+
+@media (max-width: 1199.98px) {
+
+    /* Keep table headings available to assistive technology */
+    .tf-task-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .tf-task-table,
+    .tf-task-table tbody {
+        display: block;
+        width: 100%;
+    }
+
+    .tf-task-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        padding: 12px;
+        margin-bottom: var(--tf-space-3);
+        border: 1px solid var(--tf-border);
+        border-radius: var(--tf-card-radius);
+        background: var(--tf-surface);
+    }
+
+    .tf-task-table tbody td {
+        display: block;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .tf-task-selection {
+        grid-column: 1;
+    }
+
+    .tf-task-completion {
+        grid-column: 2 / 4;
+    }
+
+    .tf-task-title {
+        grid-column: 1 / -1;
+        font-size: 1.125rem;
+    }
+
+    .tf-task-date {
+        grid-column: 1 / -1;
+        grid-row: 4;
+    }
+
+    .tf-task-table tbody td:last-child {
+        grid-column: 1 / -1;
+        padding-top: 8px;
+        border-top: 1px solid var(--tf-border);
+    }
+
+    .tf-task-actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .tf-task-actions .btn {
+        padding-inline: 4px;
+        font-size: 0.8rem;
+    }
+
+    .tf-task-bulk-toolbar {
+        gap: var(--tf-space-2);
+    }
+
+    .tf-clear-completed {
+        margin-left: 0;
+    }
+}
+
+/* Prevent clipped filter text on narrow mobile screens */
+@media (max-width: 359.98px) {
+
+    #task-filters .row > .col-6 {
+        width: 100%;
+    }
+
+    .tf-task-table .badge {
+        font-size: 0.7rem;
+    }
+
+    .tf-task-actions .btn span {
+        display: block;
+    }
+}
