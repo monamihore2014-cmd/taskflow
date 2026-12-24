@@ -780,3 +780,208 @@ section[aria-label="Task list"] .table-responsive {
         transition: none;
     }
 }
+
+/* Settings page — static responsive UI */
+.tf-settings-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    gap: var(--tf-space-2);
+    padding: var(--tf-space-2);
+}
+
+.tf-settings-nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--tf-space-2);
+    padding: var(--tf-space-2) var(--tf-space-3);
+    min-height: var(--tf-touch-size);
+    color: var(--tf-text);
+    text-decoration: none;
+    border-radius: var(--tf-radius);
+}
+
+.tf-settings-nav a:hover,
+.tf-settings-nav a:focus-visible,
+.tf-settings-nav a:active {
+    color: var(--tf-link);
+    background: var(--tf-blue-bg);
+}
+
+.tf-settings-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tf-space-4);
+    align-items: start;
+}
+
+.tf-settings-card {
+    display: block;
+    min-width: 0;
+    scroll-margin-top: var(--tf-space-3);
+}
+
+.tf-settings-header {
+    display: flex;
+    align-items: center;
+    gap: var(--tf-space-3);
+    min-height: var(--tf-touch-size);
+    padding: var(--tf-space-4);
+    color: var(--tf-text);
+    font-size: 1.125rem;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    border-radius: var(--tf-card-radius);
+}
+
+.tf-settings-header::-webkit-details-marker {
+    display: none;
+}
+
+.tf-settings-chevron {
+    margin-left: auto;
+    transition: transform .2s ease;
+}
+
+.tf-settings-card[open] > .tf-settings-header .tf-settings-chevron {
+    transform: rotate(180deg);
+}
+
+.tf-settings-body {
+    padding: var(--tf-space-4);
+    border-top: 1px solid var(--tf-border);
+}
+
+.tf-settings-body fieldset {
+    min-width: 0;
+}
+
+.tf-profile-layout {
+    display: flex;
+    align-items: center;
+    gap: var(--tf-space-4);
+}
+
+.tf-profile-layout > div:last-child {
+    min-width: 0;
+}
+
+.tf-profile-avatar {
+    flex: 0 0 72px;
+    height: 72px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--tf-blue-text);
+    background: var(--tf-blue-bg);
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.tf-settings-sort-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--tf-space-3);
+}
+
+.tf-settings-body .form-check:not(.form-switch) {
+    min-height: 36px;
+}
+
+.tf-settings-switch-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--tf-space-3);
+    padding: var(--tf-space-3) 0;
+    border-bottom: 1px solid var(--tf-border);
+}
+
+.tf-settings-switch-row .form-switch {
+    flex-shrink: 0;
+}
+
+.tf-settings-category {
+    display: flex;
+    align-items: center;
+    gap: var(--tf-space-3);
+    min-height: var(--tf-touch-size);
+    padding: var(--tf-space-2) 0;
+    border-bottom: 1px solid var(--tf-border);
+}
+
+.tf-category-name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.tf-category-actions,
+.tf-category-add {
+    display: flex;
+    gap: var(--tf-space-2);
+}
+
+.tf-category-actions .btn {
+    min-width: var(--tf-touch-size);
+    min-height: var(--tf-touch-size);
+}
+
+.tf-category-add .form-control {
+    min-width: 0;
+}
+
+.tf-settings-data-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tf-space-4);
+}
+
+@media (min-width: 1200px) {
+    .tf-settings-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+    }
+
+    .tf-settings-full {
+        grid-column: 1 / -1;
+    }
+
+    .tf-settings-data-actions {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .tf-settings-data-actions .btn {
+        min-height: var(--tf-touch-size);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .tf-settings-save {
+        width: 100%;
+    }
+
+    .tf-profile-avatar {
+        flex-basis: 56px;
+        height: 56px;
+        font-size: 1.5rem;
+    }
+}
+
+@media (max-width: 359.98px) {
+    .tf-settings-sort-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tf-profile-layout {
+        gap: var(--tf-space-2);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tf-settings-chevron {
+        transition: none;
+    }
+}

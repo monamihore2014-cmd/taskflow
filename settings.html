@@ -8,6 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="./css/style.css">
+    <link rel="icon" type="image/x-icon" href="./favicon.ico">
 </head>
 <body class="tf-app">
     <a href="#main-content" class="visually-hidden-focusable tf-skip-link">Skip to main content</a>
@@ -21,7 +22,223 @@
             </div>
             <div id="app-mobile-action"></div>
             <p id="app-status" class="tf-supporting-text" role="status" aria-live="polite" hidden></p>
-            <!-- Page-specific components will be added here in the next stage. -->
+            <p class="tf-supporting-text">Preview settings · Use the header Appearance menu to change the theme. Other settings controls will be enabled in the functionality stage.</p>
+
+            <nav class="card tf-settings-nav mb-3 d-none d-xl-flex" aria-label="Settings sections">
+                <a href="#profile-settings"><i class="bi bi-person" aria-hidden="true"></i> Profile</a>
+                <a href="#appearance-settings"><i class="bi bi-display" aria-hidden="true"></i> Appearance</a>
+                <a href="#widget-settings"><i class="bi bi-grid" aria-hidden="true"></i> Widgets</a>
+                <a href="#category-settings"><i class="bi bi-tag" aria-hidden="true"></i> Categories</a>
+                <a href="#data-settings"><i class="bi bi-database" aria-hidden="true"></i> Data Management</a>
+            </nav>
+
+            <div class="tf-settings-grid">
+                <!-- Profile -->
+                <details class="card tf-settings-card" id="profile-settings" open>
+                    <summary class="tf-settings-header">
+                        <i class="bi bi-person" aria-hidden="true"></i>
+                        <span>Profile</span>
+                        <i class="bi bi-chevron-down tf-settings-chevron" aria-hidden="true"></i>
+                    </summary>
+                    <div class="tf-settings-body">
+                        <p class="tf-supporting-text">Update the name used in your Dashboard greeting.</p>
+                        <fieldset disabled>
+                            <legend class="visually-hidden">Profile settings</legend>
+                            <div class="tf-profile-layout">
+                                <div class="tf-profile-avatar" aria-hidden="true">M</div>
+                                <div class="flex-grow-1">
+                                    <label for="display-name" class="form-label fw-semibold">Display name</label>
+                                    <input type="text" id="display-name" class="form-control" value="Monami" maxlength="40" autocomplete="nickname">
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-primary mt-3 tf-settings-save" id="save-profile">Save profile</button>
+                        </fieldset>
+                    </div>
+                </details>
+
+                <!-- Appearance and task preferences -->
+                <details class="card tf-settings-card" id="appearance-settings" open>
+                    <summary class="tf-settings-header">
+                        <i class="bi bi-display" aria-hidden="true"></i>
+                        <span>Appearance</span>
+                        <i class="bi bi-chevron-down tf-settings-chevron" aria-hidden="true"></i>
+                    </summary>
+                    <div class="tf-settings-body">
+                        <p class="tf-supporting-text">Choose how TaskFlow looks and how tasks are sorted by default.</p>
+                        <fieldset disabled>
+                            <legend class="fs-6 fw-semibold">Theme</legend>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="settings-theme" id="settings-light" value="light">
+                                <label class="form-check-label" for="settings-light">Light</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="settings-theme" id="settings-dark" value="dark">
+                                <label class="form-check-label" for="settings-dark">Dark</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="settings-theme" id="settings-system" value="system">
+                                <label class="form-check-label" for="settings-system">Follow system</label>
+                            </div>
+                        </fieldset>
+                        <hr>
+                        <fieldset disabled>
+                            <legend class="fs-6 fw-semibold">Default task sorting</legend>
+                            <div class="tf-settings-sort-grid">
+                                <div>
+                                    <label for="default-sort" class="form-label">Sort by</label>
+                                    <select id="default-sort" class="form-select">
+                                        <option value="dueDate">Due date</option>
+                                        <option value="priority">Priority</option>
+                                        <option value="createdAt">Creation date</option>
+                                        <option value="title">Title</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="default-direction" class="form-label">Direction</label>
+                                    <select id="default-direction" class="form-select">
+                                        <option value="asc">Ascending</option>
+                                        <option value="desc">Descending</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-primary mt-3 tf-settings-save" id="save-sort-preferences">Save sorting</button>
+                        </fieldset>
+                    </div>
+                </details>
+
+                <!-- Dashboard widget preferences -->
+                <details class="card tf-settings-card" id="widget-settings" open>
+                    <summary class="tf-settings-header">
+                        <i class="bi bi-grid" aria-hidden="true"></i>
+                        <span>Widgets</span>
+                        <i class="bi bi-chevron-down tf-settings-chevron" aria-hidden="true"></i>
+                    </summary>
+                    <div class="tf-settings-body">
+                        <p class="tf-supporting-text">Control which widgets appear on your Dashboard.</p>
+                        <fieldset disabled>
+                            <legend class="visually-hidden">Widget preferences</legend>
+                            <div class="tf-settings-switch-row">
+                                <div>
+                                    <label for="show-quote" class="fw-semibold">Show daily quote</label>
+                                    <p class="tf-supporting-text mb-0">Display a motivational quote.</p>
+                                </div>
+                                <div class="form-check form-switch m-0">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="show-quote" checked>
+                                </div>
+                            </div>
+                            <div class="tf-settings-switch-row">
+                                <div>
+                                    <label for="show-weather" class="fw-semibold">Show weather</label>
+                                    <p class="tf-supporting-text mb-0">Display current weather.</p>
+                                </div>
+                                <div class="form-check form-switch m-0">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="show-weather" checked>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <label for="weather-city" class="form-label fw-semibold">Weather city</label>
+                                <input type="text" class="form-control" id="weather-city" value="Kolkata">
+                            </div>
+                            <div class="mt-3">
+                                <label for="temperature-unit" class="form-label fw-semibold">Temperature unit</label>
+                                <select class="form-select" id="temperature-unit">
+                                    <option value="celsius">Celsius (°C)</option>
+                                    <option value="fahrenheit">Fahrenheit (°F)</option>
+                                </select>
+                            </div>
+                            <button type="button" class="btn btn-primary mt-3 tf-settings-save" id="save-widget-preferences">Save preferences</button>
+                        </fieldset>
+                    </div>
+                </details>
+
+                <!-- Categories -->
+                <details class="card tf-settings-card" id="category-settings" open>
+                    <summary class="tf-settings-header">
+                        <i class="bi bi-tag" aria-hidden="true"></i>
+                        <span>Categories</span>
+                        <i class="bi bi-chevron-down tf-settings-chevron" aria-hidden="true"></i>
+                    </summary>
+                    <div class="tf-settings-body">
+                        <p class="tf-supporting-text">Default categories are protected. Deleting a custom category moves its tasks to Other.</p>
+                        <ul class="list-unstyled mb-3" id="category-list">
+                            <li class="tf-settings-category">
+                                <i class="bi bi-lock" aria-hidden="true"></i>
+                                <span class="tf-category-name">Work</span>
+                                <span class="badge tf-category-other">Protected</span>
+                            </li>
+                            <li class="tf-settings-category">
+                                <i class="bi bi-lock" aria-hidden="true"></i>
+                                <span class="tf-category-name">Study</span>
+                                <span class="badge tf-category-other">Protected</span>
+                            </li>
+                            <li class="tf-settings-category">
+                                <i class="bi bi-lock" aria-hidden="true"></i>
+                                <span class="tf-category-name">Personal</span>
+                                <span class="badge tf-category-other">Protected</span>
+                            </li>
+                            <li class="tf-settings-category">
+                                <i class="bi bi-lock" aria-hidden="true"></i>
+                                <span class="tf-category-name">Health</span>
+                                <span class="badge tf-category-other">Protected</span>
+                            </li>
+                            <li class="tf-settings-category">
+                                <i class="bi bi-lock" aria-hidden="true"></i>
+                                <span class="tf-category-name">Other</span>
+                                <span class="badge tf-category-other">Protected</span>
+                            </li>
+                            <li class="tf-settings-category">
+                                <i class="bi bi-tag" aria-hidden="true"></i>
+                                <span class="tf-category-name">Projects</span>
+                                <div class="tf-category-actions">
+                                    <button type="button" class="btn btn-outline-primary" aria-label="Edit Projects category" disabled><i class="bi bi-pencil" aria-hidden="true"></i></button>
+                                    <button type="button" class="btn btn-outline-danger" aria-label="Delete Projects category" disabled><i class="bi bi-trash" aria-hidden="true"></i></button>
+                                </div>
+                            </li>
+                        </ul>
+                        <fieldset disabled>
+                            <legend class="visually-hidden">Add a category</legend>
+                            <label for="new-category-name" class="form-label fw-semibold">New category</label>
+                            <div class="tf-category-add">
+                                <input class="form-control" type="text" id="new-category-name" minlength="2" maxlength="30" placeholder="Category name">
+                                <button type="button" class="btn btn-primary" id="add-category">Add</button>
+                            </div>
+                        </fieldset>
+                    </div>
+                </details>
+
+                <!-- Data management -->
+                <details class="card tf-settings-card tf-settings-full" id="data-settings" open>
+                    <summary class="tf-settings-header">
+                        <i class="bi bi-database" aria-hidden="true"></i>
+                        <span>Data Management</span>
+                        <i class="bi bi-chevron-down tf-settings-chevron" aria-hidden="true"></i>
+                    </summary>
+                    <div class="tf-settings-body">
+                        <p class="tf-supporting-text">Back up, restore, or reset your TaskFlow data.</p>
+                        <fieldset disabled>
+                            <legend class="visually-hidden">Data management actions</legend>
+                            <div class="tf-settings-data-actions">
+                                <div>
+                                    <button type="button" class="btn btn-outline-primary w-100" id="export-data"><i class="bi bi-download" aria-hidden="true"></i> Export JSON</button>
+                                    <p class="tf-supporting-text mt-2 mb-0">Download tasks, categories and settings.</p>
+                                </div>
+                                <div>
+                                    <button type="button" class="btn btn-outline-primary w-100" id="import-data"><i class="bi bi-upload" aria-hidden="true"></i> Import JSON</button>
+                                    <p class="tf-supporting-text mt-2 mb-0">Validate a backup before merging or replacing data.</p>
+                                </div>
+                                <div>
+                                    <button type="button" class="btn btn-outline-primary w-100" id="load-sample-data"><i class="bi bi-layers" aria-hidden="true"></i> Load sample data</button>
+                                    <p class="tf-supporting-text mt-2 mb-0">Explore the app with demo tasks.</p>
+                                </div>
+                                <div>
+                                    <button type="button" class="btn btn-outline-danger w-100" id="reset-app"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Reset app</button>
+                                    <p class="tf-supporting-text mt-2 mb-0">Clear TaskFlow data after confirmation.</p>
+                                </div>
+                            </div>
+                        </fieldset>
+                    </div>
+                </details>
+            </div>
         </main>
     </div>
     <div id="app-footer"></div>
