@@ -1,82 +1,125 @@
 <!DOCTYPE html>
 <html lang="en">
-
-
 <head>
     <meta charset="UTF-8">
-
-
-<meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-<meta
-        name="description"
-        content="TaskFlow helps you organize tasks and improve your daily productivity."
-    >
-
-<title>TaskFlow | Dashboard</title>
-
-<!-- Bootstrap CSS -->
-<link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
-
-<!-- Bootstrap Icons -->
-<link
-        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
-        rel="stylesheet"
-    >
-
-<!-- Custom CSS -->
-<link rel="stylesheet" href="./css/style.css">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TaskFlow — Welcome to TaskFlow!">
+    <title>TaskFlow | Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="icon" type="image/x-icon" href="./favicon.ico">
 </head>
-
-
-<body>
-
-
-<!-- Skip navigation -->
-<a href="#main-content" class="visually-hidden-focusable">
-Skip to main content
-</a>
-
-<!-- Shared navigation will be inserted here -->
-<div id="app-header"></div>
-
-<!-- Main content -->
-<main id="main-content" class="container py-4">
-
-<section aria-labelledby="dashboard-heading">
-
-<h1 id="dashboard-heading">
-Dashboard
-</h1>
-
-<p>
-Welcome to TaskFlow!
-</p>
-
+<body class="tf-app">
+    <a href="#main-content" class="visually-hidden-focusable tf-skip-link">Skip to main content</a>
+    <div id="app-header"></div>
+    <div class="tf-app-frame">
+        <div id="app-sidebar" hidden></div>
+        <main id="main-content" class="tf-main tf-dashboard" tabindex="-1">
+            <div class="tf-page-heading">
+                <h1>Good morning, Monami!</h1>
+                <p class="tf-supporting-text mb-1"><i class="bi bi-calendar3" aria-hidden="true"></i> <time datetime="2026-12-24">Thursday, 24 Dec 2026</time></p>
+                <p class="tf-supporting-text mb-0">Preview data · Task statistics and weather are illustrative.</p>
+            </div>
+            <div id="app-mobile-action"></div>
+            <p id="app-status" class="tf-supporting-text" role="status" aria-live="polite" hidden></p>
+            <section class="tf-dashboard-stats" aria-label="Task statistics">
+<article class="card tf-stat-card">
+    <div class="tf-stat-icon tf-stat-blue"><i class="bi bi-list-task" aria-hidden="true"></i></div>
+    <div class="tf-stat-info"><span class="tf-stat-label">Total Tasks</span><strong class="tf-stat-value">12</strong></div>
+</article>
+<article class="card tf-stat-card">
+    <div class="tf-stat-icon tf-stat-blue"><i class="bi bi-play" aria-hidden="true"></i></div>
+    <div class="tf-stat-info"><span class="tf-stat-label">Active</span><strong class="tf-stat-value">5</strong></div>
+</article>
+<article class="card tf-stat-card">
+    <div class="tf-stat-icon tf-stat-green"><i class="bi bi-check-lg" aria-hidden="true"></i></div>
+    <div class="tf-stat-info"><span class="tf-stat-label">Completed</span><strong class="tf-stat-value">7</strong></div>
+</article>
+<article class="card tf-stat-card">
+    <div class="tf-stat-icon tf-stat-red"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></div>
+    <div class="tf-stat-info"><span class="tf-stat-label">Overdue</span><strong class="tf-stat-value">2</strong></div>
+</article>
+<article class="card tf-stat-card">
+    <div class="tf-stat-icon tf-stat-purple"><i class="bi bi-calendar3" aria-hidden="true"></i></div>
+    <div class="tf-stat-info"><span class="tf-stat-label">Due Today</span><strong class="tf-stat-value">3</strong></div>
+</article>
 </section>
-
-</main>
-
-<!-- Shared footer will be inserted here -->
-<div id="app-footer"></div>
-
-<!-- Bootstrap JavaScript -->
-<script
-        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-    ></script>
-
-<!-- Dashboard JavaScript module -->
-<script
-        type="module"
-        src="./js/pages/dashboard.js"
-    ></script>
-
+<div class="tf-dashboard-grid">
+    <section class="card tf-dashboard-card tf-dashboard-completion" aria-labelledby="completion-heading">
+        <h2 id="completion-heading">Overall completion</h2>
+        <div class="tf-completion-meter"><progress class="tf-meter tf-meter-brand" value="7" max="12" aria-label="Overall completion: 58 percent"></progress><strong>58%</strong></div>
+        <p class="tf-supporting-text mb-0">7 of 12 tasks completed</p>
+    </section>
+    <section class="card tf-dashboard-card tf-dashboard-today" aria-labelledby="today-heading">
+        <h2 id="today-heading">Today's Tasks (3)</h2>
+        <ul class="tf-dashboard-list list-unstyled mb-0">
+            <li class="tf-today-row">
+                <input type="checkbox" class="form-check-input tf-task-check" id="preview-task-1" disabled>
+                <label class="tf-today-title" for="preview-task-1">Finish the database assignment</label>
+                <span class="badge tf-priority-high">High</span>
+                <span class="tf-task-due"><i class="bi bi-calendar3" aria-hidden="true"></i> Due today</span>
+            </li>
+<li class="tf-today-row">
+                <input type="checkbox" class="form-check-input tf-task-check" id="preview-task-2" disabled>
+                <label class="tf-today-title" for="preview-task-2">Revise OS concepts</label>
+                <span class="badge tf-priority-medium">Medium</span>
+                <span class="tf-task-due"><i class="bi bi-calendar3" aria-hidden="true"></i> Due today</span>
+            </li>
+<li class="tf-today-row">
+                <input type="checkbox" class="form-check-input tf-task-check" id="preview-task-3" disabled>
+                <label class="tf-today-title" for="preview-task-3">Complete project presentation</label>
+                <span class="badge tf-priority-low">Low</span>
+                <span class="tf-task-due"><i class="bi bi-calendar3" aria-hidden="true"></i> Due today</span>
+            </li>
+        </ul>
+    </section>
+    <div class="tf-dashboard-widgets">
+        <section class="card tf-dashboard-card tf-quote-card" aria-labelledby="quote-heading">
+            <h2 id="quote-heading">Daily Motivation</h2>
+            <div class="tf-quote-content">
+                <blockquote class="mb-0"><i class="bi bi-quote" aria-hidden="true"></i> Small, consistent efforts today lead to big results tomorrow.</blockquote>
+                <button class="btn btn-primary btn-sm" type="button" disabled><i class="bi bi-arrow-repeat" aria-hidden="true"></i> New quote</button>
+            </div>
+        </section>
+        <section class="card tf-dashboard-card tf-weather-card" aria-labelledby="weather-heading">
+            <h2 id="weather-heading">Weather</h2>
+            <div class="tf-weather-content">
+                <i class="bi bi-cloud-sun-fill tf-weather-icon" aria-hidden="true"></i>
+                <div class="tf-weather-current"><span>Kolkata</span><strong>24°C</strong><span>Partly cloudy</span></div>
+                <div class="tf-weather-range"><span>High: 27°C</span><span>Low: 16°C</span></div>
+            </div>
+        </section>
+    </div>
+    <section class="card tf-dashboard-card tf-dashboard-priority" aria-labelledby="priority-heading">
+        <h2 id="priority-heading">Tasks by priority</h2>
+        <ul class="tf-breakdown list-unstyled mb-0"><li class="tf-breakdown-row"><span class="badge tf-priority-high">High</span><progress class="tf-meter tf-meter-red" value="3" max="12" aria-label="High: 3 of 12 tasks"></progress><span class="tf-breakdown-count">3</span></li>
+<li class="tf-breakdown-row"><span class="badge tf-priority-medium">Medium</span><progress class="tf-meter tf-meter-amber" value="5" max="12" aria-label="Medium: 5 of 12 tasks"></progress><span class="tf-breakdown-count">5</span></li>
+<li class="tf-breakdown-row"><span class="badge tf-priority-low">Low</span><progress class="tf-meter tf-meter-green" value="4" max="12" aria-label="Low: 4 of 12 tasks"></progress><span class="tf-breakdown-count">4</span></li></ul>
+    </section>
+    <section class="card tf-dashboard-card tf-dashboard-category" aria-labelledby="category-heading">
+        <h2 id="category-heading">Tasks by category</h2>
+        <ul class="tf-breakdown list-unstyled mb-0"><li class="tf-breakdown-row"><span class="badge tf-category-work">Work</span><progress class="tf-meter tf-meter-purple" value="4" max="12" aria-label="Work: 4 of 12 tasks"></progress><span class="tf-breakdown-count">4</span></li>
+<li class="tf-breakdown-row"><span class="badge tf-category-study">Study</span><progress class="tf-meter tf-meter-blue" value="3" max="12" aria-label="Study: 3 of 12 tasks"></progress><span class="tf-breakdown-count">3</span></li>
+<li class="tf-breakdown-row"><span class="badge tf-category-personal">Personal</span><progress class="tf-meter tf-meter-green" value="2" max="12" aria-label="Personal: 2 of 12 tasks"></progress><span class="tf-breakdown-count">2</span></li>
+<li class="tf-breakdown-row"><span class="badge tf-category-health">Health</span><progress class="tf-meter tf-meter-pink" value="2" max="12" aria-label="Health: 2 of 12 tasks"></progress><span class="tf-breakdown-count">2</span></li>
+<li class="tf-breakdown-row"><span class="badge tf-category-other">Other</span><progress class="tf-meter tf-meter-neutral" value="1" max="12" aria-label="Other: 1 of 12 tasks"></progress><span class="tf-breakdown-count">1</span></li></ul>
+    </section>
+    <section class="card tf-dashboard-card tf-dashboard-recent" aria-labelledby="recent-heading">
+        <h2 id="recent-heading">Recently Completed (5)</h2>
+        <ul class="tf-dashboard-list list-unstyled mb-0">
+            <li class="tf-recent-row"><span class="tf-recent-check"><i class="bi bi-check-lg" aria-hidden="true"></i><span class="visually-hidden">Completed</span></span><span class="tf-recent-title">Review project requirements</span><time class="tf-supporting-text" datetime="2026-12-23">Wed, 23 Dec 2026</time></li>
+<li class="tf-recent-row"><span class="tf-recent-check"><i class="bi bi-check-lg" aria-hidden="true"></i><span class="visually-hidden">Completed</span></span><span class="tf-recent-title">Create project folders</span><time class="tf-supporting-text" datetime="2026-12-23">Wed, 23 Dec 2026</time></li>
+<li class="tf-recent-row"><span class="tf-recent-check"><i class="bi bi-check-lg" aria-hidden="true"></i><span class="visually-hidden">Completed</span></span><span class="tf-recent-title">Read project brief</span><time class="tf-supporting-text" datetime="2026-12-22">Tue, 22 Dec 2026</time></li>
+<li class="tf-recent-row"><span class="tf-recent-check"><i class="bi bi-check-lg" aria-hidden="true"></i><span class="visually-hidden">Completed</span></span><span class="tf-recent-title">Update task list</span><time class="tf-supporting-text" datetime="2026-12-22">Tue, 22 Dec 2026</time></li>
+<li class="tf-recent-row"><span class="tf-recent-check"><i class="bi bi-check-lg" aria-hidden="true"></i><span class="visually-hidden">Completed</span></span><span class="tf-recent-title">Organize study notes</span><time class="tf-supporting-text" datetime="2026-12-21">Mon, 21 Dec 2026</time></li>
+        </ul>
+    </section>
+</div>
+        </main>
+    </div>
+    <div id="app-footer"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="./js/pages/dashboard.js"></script>
 </body>
 </html>

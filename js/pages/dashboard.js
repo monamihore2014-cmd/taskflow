@@ -1,1 +1,3 @@
-console.log("TaskFlow Dashboard loaded successfully!");
+import { initializePage } from "../ui/app.js";
+
+initializePage("dashboard");
