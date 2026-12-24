@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TaskFlow — Manage your profile, preferences, widgets, categories, and app data.">
+    <title>TaskFlow | Settings</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body class="tf-app">
+    <a href="#main-content" class="visually-hidden-focusable tf-skip-link">Skip to main content</a>
+    <div id="app-header"></div>
+    <div class="tf-app-frame">
+        <div id="app-sidebar" hidden></div>
+        <main id="main-content" class="tf-main" tabindex="-1">
+            <div class="tf-page-heading">
+                <h1>Settings</h1>
+                <p class="tf-supporting-text mb-0">Manage your profile, preferences, widgets, categories, and app data.</p>
+            </div>
+            <div id="app-mobile-action"></div>
+            <p id="app-status" class="tf-supporting-text" role="status" aria-live="polite" hidden></p>
+            <!-- Page-specific components will be added here in the next stage. -->
+        </main>
+    </div>
+    <div id="app-footer"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="./js/pages/settings.js"></script>
+</body>
+</html>
