@@ -1,33 +1,31 @@
-import { StorageService } from "../services/storage-service.js";
-import { DEFAULT_THEME } from "../utils/constants.js";
+import { AppState } from "../services/app-state.js";
 import { createThemeController } from "./theme.js";
 import { renderLayout } from "./layout.js";
 
-// Shared initializer for every page entry. Domain state will be added later.
+// Shared initializer for every page; one state owner per page.
 export function initializePage(activePage) {
-    const storage = new StorageService();
+    const state = new AppState();
     const status = document.querySelector("#app-status");
-    let preference = DEFAULT_THEME;
 
     function report(message) {
         status.textContent = message;
         status.hidden = !message;
     }
 
-    try {
-        preference = storage.readTheme();
-    } catch {
-        report("Saved preferences could not be read. Using system theme.");
+    if (state.recoveryRequired) {
+        report("Saved data could not be loaded. Using temporary defaults. Changes are disabled until recovery.");
     }
-    const theme = createThemeController({ initialPreference: preference });
+
+    const theme = createThemeController({
+        initialPreference: state.getSettings().theme
+    });
 
     renderLayout({
         activePage,
         preference: theme.preference,
         onThemeChange(next) {
             try {
-                storage.saveTheme(next);
-                theme.setPreference(next);
+                state.updateSettings({ theme: next });
                 report("");
             } catch {
                 report("Could not save the theme. Your previous preference was kept.");
@@ -36,6 +34,14 @@ export function initializePage(activePage) {
         }
     });
 
-    // Page-specific modules can use this controller when Settings is built.
-    return theme;
+    state.subscribe(({ settings }) => {
+        if (theme.preference !== settings.theme) {
+            theme.setPreference(settings.theme);
+        }
+        document.querySelectorAll('#app-header input[name="app-theme"]').forEach((input) => {
+            input.checked = input.value === settings.theme;
+        });
+    });
+
+    return { state, theme };
 }

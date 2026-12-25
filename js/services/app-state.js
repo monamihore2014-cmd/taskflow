@@ -1,0 +1,156 @@
+import { TaskManager } from "../models/task-manager.js";
+import { StorageService } from "./storage-service.js";
+import { validateSettings } from "../utils/data-validation.js";
+import { ValidationError } from "../utils/validation.js";
+
+const SETTINGS_FIELDS = Object.freeze([
+    "userName", "theme", "weatherCity", "temperatureUnit",
+    "showQuote", "showWeather", "defaultSort"
+]);
+
+// One instance per page. Storage commits must succeed before state is published.
+export class AppState {
+    #storage;
+    #data;
+    #manager;
+    #recoveryError;
+    #listeners = new Set();
+    #publishing = false;
+    #onListenerError;
+
+    constructor(storage = new StorageService(), {
+        onListenerError = (error) => console.error("TaskFlow state listener failed.", error)
+    } = {}) {
+        this.#storage = storage;
+        this.#onListenerError = onListenerError;
+        const { data, error } = storage.loadData();
+        this.#data = data;
+        this.#manager = new TaskManager(data.tasks, data.categories);
+        this.#recoveryError = error;
+    }
+
+    get recoveryRequired() {
+        return this.#recoveryError !== null;
+    }
+
+    get recoveryError() {
+        return this.#recoveryError;
+    }
+
+    getTasks() {
+        return this.#manager.getAll();
+    }
+
+    getTask(id) {
+        return this.#manager.getById(id);
+    }
+
+    getCategories() {
+        return this.#data.categories.map((category) => ({ ...category }));
+    }
+
+    getSettings() {
+        return {
+            ...this.#data.settings,
+            defaultSort: { ...this.#data.settings.defaultSort }
+        };
+    }
+
+    getSnapshot() {
+        return {
+            schemaVersion: this.#data.schemaVersion,
+            tasks: this.#manager.toJSON(),
+            categories: this.getCategories(),
+            settings: this.getSettings()
+        };
+    }
+
+    // Read the initial snapshot explicitly; subscribe to subsequent commits.
+    subscribe(listener) {
+        if (typeof listener !== "function") {
+            throw new TypeError("A state listener must be a function.");
+        }
+        this.#listeners.add(listener);
+        return () => this.#listeners.delete(listener);
+    }
+
+    #assertWritable() {
+        if (this.recoveryRequired) throw this.#recoveryError;
+        if (this.#publishing) {
+            throw new Error("State cannot be changed during a state notification.");
+        }
+    }
+
+    #publish() {
+        this.#publishing = true;
+        try {
+            for (const listener of [...this.#listeners]) {
+                if (!this.#listeners.has(listener)) continue;
+                try {
+                    listener(this.getSnapshot());
+                } catch (error) {
+                    // The commit already succeeded; an observer cannot undo it.
+                    try { this.#onListenerError(error); } catch { /* isolate reporter */ }
+                }
+            }
+        } finally {
+            this.#publishing = false;
+        }
+    }
+
+    #commit(candidate, manager) {
+        const saved = this.#storage.saveData(candidate);
+        this.#data = saved;
+        this.#manager = manager;
+        this.#publish();
+    }
+
+    #changeTask(command) {
+        this.#assertWritable();
+        const { manager, task } = command(this.#manager);
+        if (manager !== this.#manager) {
+            this.#commit({ ...this.getSnapshot(), tasks: manager.toJSON() }, manager);
+        }
+        return task;
+    }
+
+    createTask(input) {
+        return this.#changeTask((manager) => manager.create(input));
+    }
+
+    updateTask(id, changes) {
+        return this.#changeTask((manager) => manager.update(id, changes));
+    }
+
+    deleteTask(id) {
+        return this.#changeTask((manager) => manager.remove(id));
+    }
+
+    completeTask(id) {
+        return this.#changeTask((manager) => manager.complete(id));
+    }
+
+    reopenTask(id) {
+        return this.#changeTask((manager) => manager.reopen(id));
+    }
+
+    updateSettings(changes) {
+        this.#assertWritable();
+        if (!changes || typeof changes !== "object" || Array.isArray(changes)) {
+            throw new ValidationError("settings", "Invalid settings changes.");
+        }
+
+        for (const [field, value] of Object.entries(changes)) {
+            if (!SETTINGS_FIELDS.includes(field) || value === undefined) {
+                throw new ValidationError(field, "Unknown or invalid settings field.");
+            }
+        }
+
+        // defaultSort, when supplied, must be a complete { field, direction }.
+        const settings = validateSettings({ ...this.getSettings(), ...changes });
+        if (JSON.stringify(settings) !== JSON.stringify(this.#data.settings)) {
+            this.#commit({ ...this.getSnapshot(), settings }, this.#manager);
+        }
+        return this.getSettings();
+    }
+}
