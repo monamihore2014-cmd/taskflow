@@ -1,9 +1,19 @@
-// Shared data contract from docs/data-model.md.
 export const STORAGE_KEY = "taskflow:data";
 export const SCHEMA_VERSION = 1;
 export const THEME_MODES = Object.freeze(["light", "dark", "system"]);
 export const DEFAULT_THEME = "system";
-
+export const TASK_PRIORITIES = Object.freeze(["Low", "Medium", "High"]);
+export const DEFAULT_PRIORITY = "Medium";
+export const TASK_LIMITS = Object.freeze({
+    TITLE_MIN: 3,
+    TITLE_MAX: 100,
+    DESCRIPTION_MAX: 500
+});
+export const TASK_STATUSES = Object.freeze({
+    ACTIVE: "active",
+    COMPLETED: "completed",
+    OVERDUE: "overdue"
+});
 export function createDefaultData() {
     return {
         schemaVersion: SCHEMA_VERSION,
@@ -22,7 +32,6 @@ export function createDefaultData() {
         }
     };
 }
-
 export function isThemeMode(value) {
     return THEME_MODES.includes(value);
 }
