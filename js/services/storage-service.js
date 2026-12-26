@@ -1,5 +1,6 @@
 import {
-    STORAGE_KEY, SCHEMA_VERSION, createDefaultData, isThemeMode
+    STORAGE_KEY, SCHEMA_VERSION, createDefaultData, isThemeMode,
+    UPCOMING_VIEW_KEY, UPCOMING_GROUP_KEYS, DEFAULT_UPCOMING_OPEN
 } from "../utils/constants.js";
 import { validateAppData } from "../utils/data-validation.js";
 
@@ -11,12 +12,47 @@ export class StorageError extends Error {
     }
 }
 
-// Sole owner of persistent application-storage I/O.
+// Sole owner of persistent application-storage and session-view I/O.
 export class StorageService {
     #storage;
+    #sessionStorage;
 
-    constructor(storage) {
+    constructor(storage, sessionStorage) {
         this.#storage = storage;
+        this.#sessionStorage = sessionStorage;
+    }
+
+    #getSessionStorage() {
+        return this.#sessionStorage ?? globalThis.sessionStorage;
+    }
+
+    #normalizeUpcomingView(openGroups) {
+        if (!Array.isArray(openGroups) ||
+            [...openGroups].some((key) => !UPCOMING_GROUP_KEYS.includes(key))) {
+            throw new StorageError("INVALID_VIEW", "Invalid Upcoming accordion state.");
+        }
+        return UPCOMING_GROUP_KEYS.filter((key) => openGroups.includes(key));
+    }
+
+    // View-only recovery must never block task operations or overwrite task data.
+    readUpcomingView() {
+        try {
+            const raw = this.#getSessionStorage().getItem(UPCOMING_VIEW_KEY);
+            if (raw === null) return [...DEFAULT_UPCOMING_OPEN];
+            return this.#normalizeUpcomingView(JSON.parse(raw)?.openGroups);
+        } catch {
+            return [...DEFAULT_UPCOMING_OPEN];
+        }
+    }
+
+    saveUpcomingView(openGroups) {
+        const normalized = this.#normalizeUpcomingView(openGroups);
+        try {
+            this.#getSessionStorage().setItem(UPCOMING_VIEW_KEY, JSON.stringify({ openGroups: normalized }));
+        } catch (error) {
+            throw new StorageError("SESSION_WRITE_FAILED", "Could not save Upcoming accordion state.", error);
+        }
+        return normalized;
     }
 
     #getStorage() {

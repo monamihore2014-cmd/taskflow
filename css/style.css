@@ -1114,14 +1114,16 @@ body.modal-open .tf-feedback { visibility: hidden; }
     --bs-btn-hover-bg: var(--tf-neutral-bg);
     --bs-btn-hover-border-color: var(--tf-control-border);
 }
-.tf-task-actions .btn-outline-primary {
+.tf-task-actions .btn-outline-primary,
+.tf-upcoming-actions .btn-outline-primary {
     --bs-btn-color: var(--tf-link);
     --bs-btn-border-color: var(--tf-link);
     --bs-btn-hover-color: var(--tf-blue-text);
     --bs-btn-hover-bg: var(--tf-blue-bg);
     --bs-btn-hover-border-color: var(--tf-link);
 }
-.tf-task-actions .btn-outline-danger {
+.tf-task-actions .btn-outline-danger,
+.tf-upcoming-actions .btn-outline-danger {
     --bs-btn-color: var(--tf-danger);
     --bs-btn-border-color: var(--tf-danger);
     --bs-btn-hover-color: var(--tf-red-text);
@@ -1164,5 +1166,29 @@ body.modal-open .tf-feedback { visibility: hidden; }
             "priority priority priority priority priority priority category category category category category category"
             "today today today today today today today today today today today today"
             "recent recent recent recent recent recent recent recent recent recent recent recent";
+    }
+}
+
+/* Dynamic Upcoming groups retain the approved layout in both themes. */
+.tf-upcoming-group [hidden] { display: none !important; }
+.tf-upcoming-empty {
+    padding: var(--tf-space-4);
+    border-top: 1px solid var(--tf-border);
+}
+.tf-upcoming-badges { min-width: 0; }
+.tf-upcoming-badges .badge {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+.tf-upcoming-actions { justify-content: flex-end; }
+.tf-upcoming-group-header:focus-visible {
+    outline: 2px solid var(--tf-link);
+    outline-offset: -3px;
+}
+@media (min-width: 1200px) {
+    .tf-upcoming-task-info {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 180px) minmax(0, 180px);
     }
 }

@@ -22,441 +22,68 @@
             </div>
             <div id="app-mobile-action"></div>
             <p id="app-status" class="tf-supporting-text" role="status" aria-live="polite" hidden></p>
-            <!-- Reference date -->
-<div class="tf-upcoming-date card p-3 mb-3">
-    <div class="d-flex align-items-center gap-2">
-        <i class="bi bi-calendar3" aria-hidden="true"></i>
-        <time datetime="2026-12-24">
-            Thursday, 24 Dec 2026
-        </time>
-    </div>
-</div>
-
-<p class="tf-supporting-text">
-    Preview data · Task dates are illustrative.
-</p>
-
-<!-- Upcoming task groups -->
-<section class="tf-upcoming-groups"
-    aria-label="Tasks grouped by due date">
-
-    <!-- Overdue -->
-    <details class="tf-upcoming-group" data-group="overdue" open>
-
-        <summary class="tf-upcoming-group-header">
-            <i class="bi bi-exclamation-circle-fill"
-                aria-hidden="true"></i>
-
-            <span>Overdue (2)</span>
-
-            <i class="bi bi-chevron-down tf-group-chevron"
-                aria-hidden="true"></i>
-        </summary>
-
-        <ul class="tf-upcoming-list list-unstyled mb-0">
-
-            <li class="tf-upcoming-task">
-
-                <input type="checkbox"
-                    class="form-check-input m-0"
-                    aria-label="Complete Finish presentation"
-                    disabled>
-
-                <div class="tf-upcoming-task-info">
-
-                    <span class="fw-semibold">
-                        Finish presentation
-                    </span>
-
-                    <div class="tf-upcoming-badges">
-                        <span class="badge tf-category-work">
-                            Work
-                        </span>
-
-                        <span class="badge tf-priority-high">
-                            High
-                        </span>
-                    </div>
-
-                    <span class="tf-task-overdue">
-                        <i class="bi bi-calendar3"
-                            aria-hidden="true"></i>
-                        <time datetime="2026-12-22">Dec 22</time>
-                        · 2 days overdue
-                    </span>
-
-                </div>
-
-                <div class="tf-upcoming-actions">
-
-                    <button type="button"
-                        class="btn btn-outline-primary btn-sm"
-                        aria-label="Edit Finish presentation"
-                        disabled>
-                        <i class="bi bi-pencil"
-                            aria-hidden="true"></i>
-                    </button>
-
-                    <button type="button"
-                        class="btn btn-outline-danger btn-sm"
-                        aria-label="Delete Finish presentation"
-                        disabled>
-                        <i class="bi bi-trash"
-                            aria-hidden="true"></i>
-                    </button>
-
-                </div>
-
-            </li>
-
-            <li class="tf-upcoming-task">
-                <input type="checkbox"
-                    class="form-check-input m-0"
-                    aria-label="Complete Review project brief" disabled>
-
-                <div class="tf-upcoming-task-info">
-                    <span class="fw-semibold">Review project brief</span>
-                    <div class="tf-upcoming-badges">
-                        <span class="badge tf-category-study">Study</span>
-                        <span class="badge tf-priority-medium">Medium</span>
-                    </div>
-                    <span class="tf-task-overdue">
-                        <i class="bi bi-calendar3" aria-hidden="true"></i>
-                        <time datetime="2026-12-23">Dec 23</time> · 1 day overdue
-                    </span>
-                </div>
-
-                <div class="tf-upcoming-actions">
-                    <button type="button"
-                        class="btn btn-outline-primary btn-sm"
-                        aria-label="Edit Review project brief" disabled>
-                        <i class="bi bi-pencil" aria-hidden="true"></i>
-                    </button>
-                    <button type="button"
-                        class="btn btn-outline-danger btn-sm"
-                        aria-label="Delete Review project brief" disabled>
-                        <i class="bi bi-trash" aria-hidden="true"></i>
-                    </button>
-                </div>
-            </li>
-
-        </ul>
-
-    </details>
-
-    <!-- Today -->
-<details class="tf-upcoming-group" data-group="today" open>
-
-    <summary class="tf-upcoming-group-header">
-        <i class="bi bi-calendar-check" aria-hidden="true"></i>
-        <span>Today (3)</span>
-        <i class="bi bi-chevron-down tf-group-chevron"
-            aria-hidden="true"></i>
-    </summary>
-
-    <ul class="tf-upcoming-list list-unstyled mb-0">
-
-        <!-- Task 1 -->
-        <li class="tf-upcoming-task">
-
-            <input type="checkbox"
-                class="form-check-input m-0"
-                aria-label="Complete Finish database assignment"
-                disabled>
-
-            <div class="tf-upcoming-task-info">
-                <span class="fw-semibold">
-                    Finish database assignment
-                </span>
-
-                <div class="tf-upcoming-badges">
-                    <span class="badge tf-category-study">Study</span>
-                    <span class="badge tf-priority-high">High</span>
-                </div>
-
-                <span class="tf-supporting-text">
+            <div class="tf-upcoming-date card p-3 mb-3">
+                <div class="d-flex align-items-center gap-2">
                     <i class="bi bi-calendar3" aria-hidden="true"></i>
-                    <time datetime="2026-12-24">Dec 24</time> · Today
-                </span>
+                    <time id="upcoming-date"></time>
+                </div>
             </div>
-
-            <div class="tf-upcoming-actions">
-                <button type="button"
-                    class="btn btn-outline-primary btn-sm"
-                    aria-label="Edit Finish database assignment"
-                    disabled>
-                    <i class="bi bi-pencil" aria-hidden="true"></i>
-                </button>
-
-                <button type="button"
-                    class="btn btn-outline-danger btn-sm"
-                    aria-label="Delete Finish database assignment"
-                    disabled>
-                    <i class="bi bi-trash" aria-hidden="true"></i>
-                </button>
-            </div>
-
-        </li>
-
-        <!-- Task 2 -->
-        <li class="tf-upcoming-task">
-
-            <input type="checkbox"
-                class="form-check-input m-0"
-                aria-label="Complete Revise OS concepts"
-                disabled>
-
-            <div class="tf-upcoming-task-info">
-                <span class="fw-semibold">Revise OS concepts</span>
-
-                <div class="tf-upcoming-badges">
-                    <span class="badge tf-category-study">Study</span>
-                    <span class="badge tf-priority-medium">Medium</span>
-                </div>
-
-                <span class="tf-supporting-text">
-                    <i class="bi bi-calendar3" aria-hidden="true"></i>
-                    <time datetime="2026-12-24">Dec 24</time> · Today
-                </span>
-            </div>
-
-            <div class="tf-upcoming-actions">
-                <button type="button"
-                    class="btn btn-outline-primary btn-sm"
-                    aria-label="Edit Revise OS concepts"
-                    disabled>
-                    <i class="bi bi-pencil" aria-hidden="true"></i>
-                </button>
-
-                <button type="button"
-                    class="btn btn-outline-danger btn-sm"
-                    aria-label="Delete Revise OS concepts"
-                    disabled>
-                    <i class="bi bi-trash" aria-hidden="true"></i>
-                </button>
-            </div>
-
-        </li>
-
-        <!-- Task 3 -->
-        <li class="tf-upcoming-task">
-
-            <input type="checkbox"
-                class="form-check-input m-0"
-                aria-label="Complete project presentation"
-                disabled>
-
-            <div class="tf-upcoming-task-info">
-                <span class="fw-semibold">
-                    Complete project presentation
-                </span>
-
-                <div class="tf-upcoming-badges">
-                    <span class="badge tf-category-work">Work</span>
-                    <span class="badge tf-priority-low">Low</span>
-                </div>
-
-                <span class="tf-supporting-text">
-                    <i class="bi bi-calendar3" aria-hidden="true"></i>
-                    <time datetime="2026-12-24">Dec 24</time> · Today
-                </span>
-            </div>
-
-            <div class="tf-upcoming-actions">
-                <button type="button"
-                    class="btn btn-outline-primary btn-sm"
-                    aria-label="Edit Complete project presentation"
-                    disabled>
-                    <i class="bi bi-pencil" aria-hidden="true"></i>
-                </button>
-
-                <button type="button"
-                    class="btn btn-outline-danger btn-sm"
-                    aria-label="Delete Complete project presentation"
-                    disabled>
-                    <i class="bi bi-trash" aria-hidden="true"></i>
-                </button>
-            </div>
-
-        </li>
-
-    </ul>
-
-</details>
-
-    <!-- Tomorrow -->
-    <details class="tf-upcoming-group" data-group="tomorrow">
-        <summary class="tf-upcoming-group-header">
-            <i class="bi bi-calendar-plus" aria-hidden="true"></i>
-            <span>Tomorrow (1)</span>
-            <i class="bi bi-chevron-down tf-group-chevron"
-                aria-hidden="true"></i>
-        </summary>
-
-        <ul class="tf-upcoming-list list-unstyled mb-0">
-            <li class="tf-upcoming-task">
-                <input type="checkbox"
-                    class="form-check-input m-0"
-                    aria-label="Complete Read JavaScript documentation" disabled>
-
-                <div class="tf-upcoming-task-info">
-                    <span class="fw-semibold">Read JavaScript documentation</span>
-                    <div class="tf-upcoming-badges">
-                        <span class="badge tf-category-study">Study</span>
-                        <span class="badge tf-priority-medium">Medium</span>
-                    </div>
-                    <span class="tf-supporting-text">
-                        <i class="bi bi-calendar3" aria-hidden="true"></i>
-                        <time datetime="2026-12-25">Dec 25</time> · Tomorrow
-                    </span>
-                </div>
-
-                <div class="tf-upcoming-actions">
-                    <button type="button"
-                        class="btn btn-outline-primary btn-sm"
-                        aria-label="Edit Read JavaScript documentation" disabled>
-                        <i class="bi bi-pencil" aria-hidden="true"></i>
-                    </button>
-                    <button type="button"
-                        class="btn btn-outline-danger btn-sm"
-                        aria-label="Delete Read JavaScript documentation" disabled>
-                        <i class="bi bi-trash" aria-hidden="true"></i>
-                    </button>
-                </div>
-            </li>
-        </ul>
-    </details>
-
-    <!-- This Week -->
-    <details class="tf-upcoming-group" data-group="this-week">
-        <summary class="tf-upcoming-group-header">
-            <i class="bi bi-calendar-week" aria-hidden="true"></i>
-            <span>This Week (1)</span>
-            <i class="bi bi-chevron-down tf-group-chevron"
-                aria-hidden="true"></i>
-        </summary>
-
-        <ul class="tf-upcoming-list list-unstyled mb-0">
-            <li class="tf-upcoming-task">
-                <input type="checkbox"
-                    class="form-check-input m-0"
-                    aria-label="Complete Plan next week&#x27;s schedule" disabled>
-
-                <div class="tf-upcoming-task-info">
-                    <span class="fw-semibold">Plan next week&#x27;s schedule</span>
-                    <div class="tf-upcoming-badges">
-                        <span class="badge tf-category-personal">Personal</span>
-                        <span class="badge tf-priority-low">Low</span>
-                    </div>
-                    <span class="tf-supporting-text">
-                        <i class="bi bi-calendar3" aria-hidden="true"></i>
-                        <time datetime="2026-12-26">Dec 26</time> · Saturday
-                    </span>
-                </div>
-
-                <div class="tf-upcoming-actions">
-                    <button type="button"
-                        class="btn btn-outline-primary btn-sm"
-                        aria-label="Edit Plan next week&#x27;s schedule" disabled>
-                        <i class="bi bi-pencil" aria-hidden="true"></i>
-                    </button>
-                    <button type="button"
-                        class="btn btn-outline-danger btn-sm"
-                        aria-label="Delete Plan next week&#x27;s schedule" disabled>
-                        <i class="bi bi-trash" aria-hidden="true"></i>
-                    </button>
-                </div>
-            </li>
-        </ul>
-    </details>
-
-    <!-- Later -->
-    <details class="tf-upcoming-group" data-group="later">
-        <summary class="tf-upcoming-group-header">
-            <i class="bi bi-clock" aria-hidden="true"></i>
-            <span>Later (1)</span>
-            <i class="bi bi-chevron-down tf-group-chevron"
-                aria-hidden="true"></i>
-        </summary>
-
-        <ul class="tf-upcoming-list list-unstyled mb-0">
-            <li class="tf-upcoming-task">
-                <input type="checkbox"
-                    class="form-check-input m-0"
-                    aria-label="Complete Explore new design tools" disabled>
-
-                <div class="tf-upcoming-task-info">
-                    <span class="fw-semibold">Explore new design tools</span>
-                    <div class="tf-upcoming-badges">
-                        <span class="badge tf-category-work">Work</span>
-                        <span class="badge tf-priority-low">Low</span>
-                    </div>
-                    <span class="tf-supporting-text">
-                        <i class="bi bi-calendar3" aria-hidden="true"></i>
-                        <time datetime="2026-12-30">Dec 30</time> · Next Wednesday
-                    </span>
-                </div>
-
-                <div class="tf-upcoming-actions">
-                    <button type="button"
-                        class="btn btn-outline-primary btn-sm"
-                        aria-label="Edit Explore new design tools" disabled>
-                        <i class="bi bi-pencil" aria-hidden="true"></i>
-                    </button>
-                    <button type="button"
-                        class="btn btn-outline-danger btn-sm"
-                        aria-label="Delete Explore new design tools" disabled>
-                        <i class="bi bi-trash" aria-hidden="true"></i>
-                    </button>
-                </div>
-            </li>
-        </ul>
-    </details>
-
-    <!-- No Due Date -->
-    <details class="tf-upcoming-group" data-group="no-due-date">
-        <summary class="tf-upcoming-group-header">
-            <i class="bi bi-folder" aria-hidden="true"></i>
-            <span>No Due Date (1)</span>
-            <i class="bi bi-chevron-down tf-group-chevron"
-                aria-hidden="true"></i>
-        </summary>
-
-        <ul class="tf-upcoming-list list-unstyled mb-0">
-            <li class="tf-upcoming-task">
-                <input type="checkbox"
-                    class="form-check-input m-0"
-                    aria-label="Complete Organize project files" disabled>
-
-                <div class="tf-upcoming-task-info">
-                    <span class="fw-semibold">Organize project files</span>
-                    <div class="tf-upcoming-badges">
-                        <span class="badge tf-category-other">Other</span>
-                        <span class="badge tf-priority-low">Low</span>
-                    </div>
-                    <span class="tf-supporting-text">
-                        <i class="bi bi-calendar3" aria-hidden="true"></i>
-                        No due date
-                    </span>
-                </div>
-
-                <div class="tf-upcoming-actions">
-                    <button type="button"
-                        class="btn btn-outline-primary btn-sm"
-                        aria-label="Edit Organize project files" disabled>
-                        <i class="bi bi-pencil" aria-hidden="true"></i>
-                    </button>
-                    <button type="button"
-                        class="btn btn-outline-danger btn-sm"
-                        aria-label="Delete Organize project files" disabled>
-                        <i class="bi bi-trash" aria-hidden="true"></i>
-                    </button>
-                </div>
-            </li>
-        </ul>
-    </details>
-
-</section>
+            <section class="tf-upcoming-groups" aria-label="Tasks grouped by due date">
+                <details class="tf-upcoming-group" data-group="overdue" open>
+                    <summary class="tf-upcoming-group-header">
+                        <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+                        <span>Overdue (<span data-group-count>—</span>)</span>
+                        <i class="bi bi-chevron-down tf-group-chevron" aria-hidden="true"></i>
+                    </summary>
+                    <ul class="tf-upcoming-list list-unstyled mb-0"></ul>
+                    <p class="tf-upcoming-empty tf-supporting-text mb-0" hidden></p>
+                </details>
+                <details class="tf-upcoming-group" data-group="today" open>
+                    <summary class="tf-upcoming-group-header">
+                        <i class="bi bi-calendar-check" aria-hidden="true"></i>
+                        <span>Today (<span data-group-count>—</span>)</span>
+                        <i class="bi bi-chevron-down tf-group-chevron" aria-hidden="true"></i>
+                    </summary>
+                    <ul class="tf-upcoming-list list-unstyled mb-0"></ul>
+                    <p class="tf-upcoming-empty tf-supporting-text mb-0" hidden></p>
+                </details>
+                <details class="tf-upcoming-group" data-group="tomorrow">
+                    <summary class="tf-upcoming-group-header">
+                        <i class="bi bi-calendar-plus" aria-hidden="true"></i>
+                        <span>Tomorrow (<span data-group-count>—</span>)</span>
+                        <i class="bi bi-chevron-down tf-group-chevron" aria-hidden="true"></i>
+                    </summary>
+                    <ul class="tf-upcoming-list list-unstyled mb-0"></ul>
+                    <p class="tf-upcoming-empty tf-supporting-text mb-0" hidden></p>
+                </details>
+                <details class="tf-upcoming-group" data-group="this-week">
+                    <summary class="tf-upcoming-group-header">
+                        <i class="bi bi-calendar-week" aria-hidden="true"></i>
+                        <span>This Week (<span data-group-count>—</span>)</span>
+                        <i class="bi bi-chevron-down tf-group-chevron" aria-hidden="true"></i>
+                    </summary>
+                    <ul class="tf-upcoming-list list-unstyled mb-0"></ul>
+                    <p class="tf-upcoming-empty tf-supporting-text mb-0" hidden></p>
+                </details>
+                <details class="tf-upcoming-group" data-group="later">
+                    <summary class="tf-upcoming-group-header">
+                        <i class="bi bi-clock" aria-hidden="true"></i>
+                        <span>Later (<span data-group-count>—</span>)</span>
+                        <i class="bi bi-chevron-down tf-group-chevron" aria-hidden="true"></i>
+                    </summary>
+                    <ul class="tf-upcoming-list list-unstyled mb-0"></ul>
+                    <p class="tf-upcoming-empty tf-supporting-text mb-0" hidden></p>
+                </details>
+                <details class="tf-upcoming-group" data-group="no-due-date">
+                    <summary class="tf-upcoming-group-header">
+                        <i class="bi bi-folder" aria-hidden="true"></i>
+                        <span>No Due Date (<span data-group-count>—</span>)</span>
+                        <i class="bi bi-chevron-down tf-group-chevron" aria-hidden="true"></i>
+                    </summary>
+                    <ul class="tf-upcoming-list list-unstyled mb-0"></ul>
+                    <p class="tf-upcoming-empty tf-supporting-text mb-0" hidden></p>
+                </details>
+            </section>
         </main>
     </div>
     <div id="app-footer"></div>

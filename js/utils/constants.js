@@ -1,4 +1,9 @@
 export const STORAGE_KEY = "taskflow:data";
+export const UPCOMING_VIEW_KEY = "taskflow:upcoming-view";
+export const UPCOMING_GROUP_KEYS = Object.freeze([
+    "overdue", "today", "tomorrow", "this-week", "later", "no-due-date"
+]);
+export const DEFAULT_UPCOMING_OPEN = Object.freeze(["overdue", "today"]);
 export const SCHEMA_VERSION = 1;
 export const THEME_MODES = Object.freeze(["light", "dark", "system"]);
 export const DEFAULT_THEME = "system";
