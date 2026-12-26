@@ -144,8 +144,8 @@ function updateRow(row, task, { recoveryRequired, dialogsAvailable, today }) {
 // A single responsive table; CSS turns its rows into cards at smaller widths.
 // Reuse rows by ID so committed edits retain the same action buttons and focus.
 export function renderTaskList({
-    list, tableContainer, emptyState, emptyTitle, emptyMessage, emptyAdd, result
-}, tasks, { recoveryRequired = false, dialogsAvailable = true } = {}) {
+    list, tableContainer, emptyState, emptyTitle, emptyMessage, emptyAdd, emptyClear, result
+}, tasks, { recoveryRequired = false, dialogsAvailable = true, totalCount = tasks.length } = {}) {
     const visibleTasks = recoveryRequired ? [] : tasks;
     const today = localDateKey();
     const rows = new Map([...list.children].map((row) => [row.dataset.taskId, row]));
@@ -166,11 +166,15 @@ export function renderTaskList({
     const empty = visibleTasks.length === 0;
     tableContainer.hidden = empty;
     emptyState.hidden = !empty;
-    emptyTitle.textContent = recoveryRequired ? "Tasks unavailable" : "No tasks yet";
+    const noMatch = empty && totalCount > 0 && !recoveryRequired;
+    emptyTitle.textContent = recoveryRequired ? "Tasks unavailable" :
+        noMatch ? "No matching tasks" : "No tasks yet";
     emptyMessage.textContent = recoveryRequired
         ? "Saved tasks could not be loaded. Recover your saved data before making changes."
+        : noMatch ? "Try a different search or clear your filters."
         : "Add your first task to start organizing your day.";
-    emptyAdd.hidden = recoveryRequired || !dialogsAvailable;
+    emptyAdd.hidden = recoveryRequired || noMatch || !dialogsAvailable;
+    emptyClear.hidden = !noMatch;
     if (recoveryRequired) result.textContent = "Task count unavailable";
-    else result.textContent = taskResultCount(visibleTasks.length, tasks.length);
+    else result.textContent = taskResultCount(visibleTasks.length, totalCount);
 }

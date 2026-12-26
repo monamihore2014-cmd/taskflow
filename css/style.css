@@ -1084,6 +1084,7 @@ body.modal-open .tf-feedback { visibility: hidden; }
 #task-table-container[hidden],
 #task-empty-state[hidden],
 #task-empty-add[hidden],
+#task-empty-clear[hidden],
 .tf-task-date [hidden] {
     display: none !important;
 }

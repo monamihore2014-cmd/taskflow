@@ -1,5 +1,6 @@
 import { initializePage } from "../ui/app.js";
 import { renderTaskList } from "../ui/task-renderer.js";
+import { createTaskQuery, isDefaultTaskQuery, queryTasks } from "../utils/task-query.js";
 
 const { state, feedback, taskDialogs } = initializePage("tasks");
 const elements = {
@@ -9,16 +10,91 @@ const elements = {
     emptyTitle: document.querySelector("#task-empty-title"),
     emptyMessage: document.querySelector("#task-empty-message"),
     emptyAdd: document.querySelector("#task-empty-add"),
+    emptyClear: document.querySelector("#task-empty-clear"),
     result: document.querySelector("#task-result-count")
 };
 
+const controls = {
+    search: document.querySelector("#task-search"),
+    status: document.querySelector("#task-status"),
+    category: document.querySelector("#task-category"),
+    priority: document.querySelector("#task-priority"),
+    sortBy: document.querySelector("#task-sort"),
+    direction: document.querySelector("#task-sort-direction")
+};
+const filterFields = document.querySelector("#task-query-fields");
+const clearButton = document.querySelector("#clear-filters");
+let query = createTaskQuery(state.getSettings().defaultSort);
+let previousDefaultSort = state.getSettings().defaultSort;
+let categoryNames = null;
+
+function syncCategories() {
+    const names = state.getCategories().map((category) => category.name);
+    if (categoryNames === null || JSON.stringify(names) !== JSON.stringify(categoryNames)) {
+        const all = new Option("All categories", "");
+        const options = names.map((name) => new Option(name, name));
+        controls.category.replaceChildren(all, ...options);
+        categoryNames = names;
+    }
+    if (query.category !== "" && !names.includes(query.category)) query.category = "";
+}
+
+function syncDefaultSort() {
+    const defaults = state.getSettings().defaultSort;
+    // Follow changed defaults unless the user has overridden the current sort.
+    if (query.sortBy === previousDefaultSort.field &&
+        query.direction === previousDefaultSort.direction) {
+        query.sortBy = defaults.field;
+        query.direction = defaults.direction;
+    }
+    previousDefaultSort = defaults;
+}
+
+function syncControls() {
+    for (const [key, control] of Object.entries(controls)) {
+        // Avoid resetting the cursor in the active search input.
+        if (control.value !== query[key]) control.value = query[key];
+    }
+    controls.search.disabled = state.recoveryRequired;
+    filterFields.disabled = state.recoveryRequired;
+    clearButton.disabled = state.recoveryRequired ||
+        isDefaultTaskQuery(query, state.getSettings().defaultSort);
+}
+
 function render() {
-    // AppState returns validated Task instances with derived status.
-    renderTaskList(elements, state.getTasks(), {
+    syncDefaultSort();
+    syncCategories();
+    syncControls();
+    const allTasks = state.getTasks();
+    const visibleTasks = queryTasks(allTasks, query);
+    const focused = elements.list.contains(document.activeElement) ? document.activeElement : null;
+    renderTaskList(elements, visibleTasks, {
+        totalCount: allTasks.length,
         recoveryRequired: state.recoveryRequired,
         dialogsAvailable: Boolean(taskDialogs)
     });
+    // Filtering a completed task can remove the focused row. Sorting can move it.
+    if (focused && document.activeElement !== focused) {
+        if (focused.isConnected) focused.focus({ preventScroll: true });
+        else controls.search.focus();
+    }
 }
+
+for (const [key, control] of Object.entries(controls)) {
+    control.addEventListener(key === "search" ? "input" : "change", () => {
+        query[key] = control.value;
+        render();
+    });
+}
+
+function clearFilters() {
+    query = createTaskQuery(state.getSettings().defaultSort);
+    render();
+    controls.search.focus();
+}
+
+clearButton.addEventListener("click", clearFilters);
+elements.emptyClear.addEventListener("click", clearFilters);
 
 elements.list.addEventListener("change", (event) => {
     const checkbox = event.target;

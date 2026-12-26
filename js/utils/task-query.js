@@ -1,0 +1,68 @@
+import { TASK_PRIORITIES } from "./constants.js";
+
+const SORT_FIELDS = ["dueDate", "priority", "createdAt", "title"];
+const DIRECTIONS = ["asc", "desc"];
+const titleCollator = new Intl.Collator("en", { sensitivity: "base" });
+const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+
+// The empty category value is reserved for all categories, including when a
+// user creates a category named "all".
+export function createTaskQuery(defaultSort = {}) {
+    return {
+        search: "",
+        status: "all",
+        category: "",
+        priority: "all",
+        sortBy: SORT_FIELDS.includes(defaultSort?.field) ? defaultSort.field : "dueDate",
+        direction: DIRECTIONS.includes(defaultSort?.direction) ? defaultSort.direction : "asc"
+    };
+}
+
+// Clear filters resets both filters and the sort controls to saved defaults.
+export function isDefaultTaskQuery(query, defaultSort) {
+    const defaults = createTaskQuery(defaultSort);
+    return Object.keys(defaults).every((key) => query[key] === defaults[key]);
+}
+
+function compareTasks(a, b, field, direction) {
+    // Undated tasks stay last regardless of sort direction.
+    if (field === "dueDate") {
+        if (a.dueDate === null) return b.dueDate === null ? 0 : 1;
+        if (b.dueDate === null) return -1;
+    }
+
+    let result;
+    switch (field) {
+        case "priority":
+            result = compare(TASK_PRIORITIES.indexOf(a.priority), TASK_PRIORITIES.indexOf(b.priority));
+            break;
+        case "createdAt":
+            result = compare(Date.parse(a.createdAt), Date.parse(b.createdAt));
+            break;
+        case "title":
+            result = titleCollator.compare(a.title, b.title);
+            break;
+        default:
+            result = compare(a.dueDate, b.dueDate);
+    }
+    return direction === "desc" ? -result : result;
+}
+
+// Pure query over validated Task instances. Filters combine with AND;
+// search matches the title OR description. Sort a fresh array, never AppState.
+export function queryTasks(tasks, query = {}) {
+    const { search, status, category, priority, sortBy, direction } = {
+        ...createTaskQuery(), ...query
+    };
+    const term = search.trim().toLowerCase();
+    const field = SORT_FIELDS.includes(sortBy) ? sortBy : "dueDate";
+    const order = DIRECTIONS.includes(direction) ? direction : "asc";
+
+    return tasks.filter((task) =>
+        (!term || task.title.toLowerCase().includes(term) ||
+            task.description.toLowerCase().includes(term)) &&
+        (status === "all" || task.status === status) &&
+        (category === "" || task.category === category) &&
+        (priority === "all" || task.priority === priority)
+    ).sort((a, b) => compareTasks(a, b, field, order));
+}
