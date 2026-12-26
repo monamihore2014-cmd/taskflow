@@ -40,3 +40,15 @@ export function createDefaultData() {
 export function isThemeMode(value) {
     return THEME_MODES.includes(value);
 }
+
+export const API_CACHE_KEY = "taskflow:api-cache";
+export const API_CONFIG = Object.freeze({
+    geocodingUrl: "https://geocoding-api.open-meteo.com/v1/search",
+    weatherUrl: "https://api.open-meteo.com/v1/forecast",
+    quoteUrl: "https://dummyjson.com/quotes/random",
+    timeoutMs: 10_000,
+    weatherTtlMs: 15 * 60_000,
+    weatherStaleMs: 24 * 60 * 60_000,
+    retryMs: 60_000,
+    maxCacheEntries: 20
+});

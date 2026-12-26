@@ -59,17 +59,38 @@
         <section class="card tf-dashboard-card tf-quote-card" id="dashboard-quote" aria-labelledby="quote-heading">
             <h2 id="quote-heading">Daily Motivation</h2>
             <div class="tf-quote-content">
-                <blockquote class="mb-0"><i class="bi bi-quote" aria-hidden="true"></i> Small, consistent efforts today lead to big results tomorrow.</blockquote>
-                <button class="btn btn-primary btn-sm" type="button" disabled title="New quotes will be available when the quote service is connected"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> New quote</button>
+                <blockquote class="mb-0" id="dashboard-quote-body" hidden>
+                    <i class="bi bi-quote" aria-hidden="true"></i> <span id="dashboard-quote-text"></span>
+                    <footer class="tf-supporting-text mt-2" id="dashboard-quote-author"></footer>
+                </blockquote>
+                <button class="btn btn-primary btn-sm" type="button" id="dashboard-new-quote" disabled>
+                    <i class="bi bi-arrow-repeat" aria-hidden="true"></i> <span>New quote</span>
+                </button>
             </div>
-            <p class="tf-supporting-text mb-0 mt-2">Built-in quote</p>
+            <p class="tf-widget-status tf-supporting-text mb-0 mt-2" id="dashboard-quote-status" role="status" aria-live="polite">Loading quote…</p>
+            <small class="tf-supporting-text" id="dashboard-quote-source" hidden>Quote source: <a href="https://dummyjson.com/docs/quotes" target="_blank" rel="noopener noreferrer">DummyJSON</a></small>
         </section>
         <section class="card tf-dashboard-card tf-weather-card" id="dashboard-weather" aria-labelledby="weather-heading">
-            <h2 id="weather-heading">Weather</h2>
-            <div class="tf-weather-content">
-                <i class="bi bi-cloud tf-weather-icon" aria-hidden="true"></i>
-                <div class="tf-weather-current"><span id="dashboard-weather-city"></span><span>Live weather is not available yet.</span></div>
+            <div class="tf-widget-header">
+                <h2 id="weather-heading">Weather</h2>
+                <button class="btn btn-outline-secondary btn-sm tf-widget-refresh" type="button" id="dashboard-refresh-weather" disabled aria-label="Refresh weather" title="Refresh weather">
+                    <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+                </button>
             </div>
+            <div class="tf-weather-content">
+                <i class="bi bi-cloud tf-weather-icon" id="dashboard-weather-icon" aria-hidden="true" hidden></i>
+                <div class="tf-weather-current">
+                    <span id="dashboard-weather-city"></span>
+                    <strong id="dashboard-weather-temperature" hidden></strong>
+                    <span id="dashboard-weather-condition" hidden></span>
+                </div>
+                <div class="tf-weather-range" id="dashboard-weather-range" hidden>
+                    <span id="dashboard-weather-high"></span>
+                    <span id="dashboard-weather-low"></span>
+                </div>
+            </div>
+            <p class="tf-widget-status tf-supporting-text mb-0 mt-2" id="dashboard-weather-status" role="status" aria-live="polite">Loading weather…</p>
+            <small class="tf-supporting-text tf-widget-source">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · City: <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a></small>
         </section>
     </div>
     <section class="card tf-dashboard-card tf-dashboard-priority" aria-labelledby="priority-heading">

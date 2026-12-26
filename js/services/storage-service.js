@@ -1,6 +1,6 @@
 import {
     STORAGE_KEY, SCHEMA_VERSION, createDefaultData, isThemeMode,
-    UPCOMING_VIEW_KEY, UPCOMING_GROUP_KEYS, DEFAULT_UPCOMING_OPEN
+    UPCOMING_VIEW_KEY, UPCOMING_GROUP_KEYS, DEFAULT_UPCOMING_OPEN, API_CACHE_KEY, API_CONFIG
 } from "../utils/constants.js";
 import { validateAppData } from "../utils/data-validation.js";
 
@@ -57,6 +57,44 @@ export class StorageService {
 
     #getStorage() {
         return this.#storage ?? globalThis.localStorage;
+    }
+
+    // Discard malformed cache entries; cache errors never enter data recovery.
+    #readApiEntries() {
+        try {
+            const entries = JSON.parse(this.#getStorage().getItem(API_CACHE_KEY));
+            if (!Array.isArray(entries)) return [];
+            return entries.filter((entry) => entry && typeof entry.key === "string" &&
+                Number.isFinite(entry.savedAt) && Number.isFinite(entry.expiresAt) &&
+                entry.expiresAt > entry.savedAt && entry.value && typeof entry.value === "object");
+        } catch {
+            return [];
+        }
+    }
+
+    readApiCache(key) {
+        return this.#readApiEntries().find((entry) => entry.key === key) ?? null;
+    }
+
+    saveApiCache(entry) {
+        try {
+            const entries = [entry, ...this.#readApiEntries().filter((item) => item.key !== entry.key)]
+                .slice(0, API_CONFIG.maxCacheEntries);
+            this.#getStorage().setItem(API_CACHE_KEY, JSON.stringify(entries));
+            return true;
+        } catch {
+            // API values remain usable through the service's in-memory cache.
+            return false;
+        }
+    }
+
+    clearApiCache() {
+        try {
+            this.#getStorage().removeItem(API_CACHE_KEY);
+            return true;
+        } catch {
+            return false;
+        }
     }
 
     #validate(data) {

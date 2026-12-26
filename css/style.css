@@ -1192,3 +1192,17 @@ body.modal-open .tf-feedback { visibility: hidden; }
         grid-template-columns: minmax(0, 1fr) minmax(0, 180px) minmax(0, 180px);
     }
 }
+
+/* Live widgets retain the existing card grid and theme tokens. */
+.tf-widget-header { display: flex; align-items: center; justify-content: space-between; gap: var(--tf-space-2); }
+.tf-widget-header h2 { margin-bottom: 0; }
+.tf-widget-refresh { min-width: 44px; min-height: 44px; }
+.tf-quote-content blockquote, .tf-weather-current, .tf-widget-status, .tf-widget-source {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.tf-weather-content:has(.tf-weather-icon[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.tf-quote-content blockquote footer { font-style: normal; }
+.tf-widget-source { display: block; margin-top: var(--tf-space-2); }
+.tf-widget-source a { color: var(--tf-link); }
+.tf-widget-status { font-size: .875rem; }
