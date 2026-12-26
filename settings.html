@@ -22,7 +22,6 @@
             </div>
             <div id="app-mobile-action"></div>
             <p id="app-status" class="tf-supporting-text" role="status" aria-live="polite" hidden></p>
-            <p class="tf-supporting-text">Preview settings · Use the header Appearance menu to change the theme. Other settings controls will be enabled in the functionality stage.</p>
 
             <nav class="card tf-settings-nav mb-3 d-none d-xl-flex" aria-label="Settings sections">
                 <a href="#profile-settings"><i class="bi bi-person" aria-hidden="true"></i> Profile</a>
@@ -42,17 +41,21 @@
                     </summary>
                     <div class="tf-settings-body">
                         <p class="tf-supporting-text">Update the name used in your Dashboard greeting.</p>
-                        <fieldset disabled>
+                        <form id="profile-form" novalidate>
+                        <fieldset id="profile-fields" disabled>
                             <legend class="visually-hidden">Profile settings</legend>
                             <div class="tf-profile-layout">
-                                <div class="tf-profile-avatar" aria-hidden="true">M</div>
+                                <div class="tf-profile-avatar" id="profile-initials" aria-hidden="true">TF</div>
                                 <div class="flex-grow-1">
                                     <label for="display-name" class="form-label fw-semibold">Display name</label>
-                                    <input type="text" id="display-name" class="form-control" value="Monami" maxlength="40" autocomplete="nickname">
+                                    <input type="text" id="display-name" class="form-control" maxlength="40" autocomplete="nickname" aria-describedby="display-name-help display-name-error">
+                                    <p id="display-name-help" class="form-text mb-0">Optional, up to 40 characters.</p>
+                                    <p id="display-name-error" class="invalid-feedback" hidden></p>
                                 </div>
                             </div>
-                            <button type="button" class="btn btn-primary mt-3 tf-settings-save" id="save-profile">Save profile</button>
+                            <button type="submit" class="btn btn-primary mt-3 tf-settings-save" id="save-profile">Save profile</button>
                         </fieldset>
+                        </form>
                     </div>
                 </details>
 
@@ -65,7 +68,7 @@
                     </summary>
                     <div class="tf-settings-body">
                         <p class="tf-supporting-text">Choose how TaskFlow looks and how tasks are sorted by default.</p>
-                        <fieldset disabled>
+                        <fieldset id="theme-fields" disabled>
                             <legend class="fs-6 fw-semibold">Theme</legend>
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="settings-theme" id="settings-light" value="light">
@@ -81,7 +84,8 @@
                             </div>
                         </fieldset>
                         <hr>
-                        <fieldset disabled>
+                        <form id="sorting-form" novalidate>
+                        <fieldset id="sorting-fields" disabled>
                             <legend class="fs-6 fw-semibold">Default task sorting</legend>
                             <div class="tf-settings-sort-grid">
                                 <div>
@@ -101,8 +105,9 @@
                                     </select>
                                 </div>
                             </div>
-                            <button type="button" class="btn btn-primary mt-3 tf-settings-save" id="save-sort-preferences">Save sorting</button>
+                            <button type="submit" class="btn btn-primary mt-3 tf-settings-save" id="save-sort-preferences">Save sorting</button>
                         </fieldset>
+                        </form>
                     </div>
                 </details>
 
@@ -115,7 +120,8 @@
                     </summary>
                     <div class="tf-settings-body">
                         <p class="tf-supporting-text">Control which widgets appear on your Dashboard.</p>
-                        <fieldset disabled>
+                        <form id="widgets-form" novalidate>
+                        <fieldset id="widget-fields" disabled>
                             <legend class="visually-hidden">Widget preferences</legend>
                             <div class="tf-settings-switch-row">
                                 <div>
@@ -137,7 +143,10 @@
                             </div>
                             <div class="mt-3">
                                 <label for="weather-city" class="form-label fw-semibold">Weather city</label>
-                                <input type="text" class="form-control" id="weather-city" value="Kolkata">
+                                <input type="text" class="form-control" id="weather-city" maxlength="100" autocomplete="off" aria-describedby="weather-city-help weather-city-error weather-city-status">
+                                <p class="form-text mb-0" id="weather-city-help">A changed city is checked before saving.</p>
+                                <p class="invalid-feedback" id="weather-city-error" hidden></p>
+                                <p class="form-text mb-0" id="weather-city-status" role="status" aria-live="polite"></p>
                             </div>
                             <div class="mt-3">
                                 <label for="temperature-unit" class="form-label fw-semibold">Temperature unit</label>
@@ -146,8 +155,9 @@
                                     <option value="fahrenheit">Fahrenheit (°F)</option>
                                 </select>
                             </div>
-                            <button type="button" class="btn btn-primary mt-3 tf-settings-save" id="save-widget-preferences">Save preferences</button>
+                            <button type="submit" class="btn btn-primary mt-3 tf-settings-save" id="save-widget-preferences">Save preferences</button>
                         </fieldset>
+                        </form>
                     </div>
                 </details>
 
@@ -159,7 +169,7 @@
                         <i class="bi bi-chevron-down tf-settings-chevron" aria-hidden="true"></i>
                     </summary>
                     <div class="tf-settings-body">
-                        <p class="tf-supporting-text">Default categories are protected. Deleting a custom category moves its tasks to Other.</p>
+                        <p class="tf-supporting-text">Default categories are protected. Category editing will be enabled in the next milestone.</p>
                         <ul class="list-unstyled mb-3" id="category-list">
                             <li class="tf-settings-category">
                                 <i class="bi bi-lock" aria-hidden="true"></i>
@@ -186,14 +196,6 @@
                                 <span class="tf-category-name">Other</span>
                                 <span class="badge tf-category-other">Protected</span>
                             </li>
-                            <li class="tf-settings-category">
-                                <i class="bi bi-tag" aria-hidden="true"></i>
-                                <span class="tf-category-name">Projects</span>
-                                <div class="tf-category-actions">
-                                    <button type="button" class="btn btn-outline-primary" aria-label="Edit Projects category" disabled><i class="bi bi-pencil" aria-hidden="true"></i></button>
-                                    <button type="button" class="btn btn-outline-danger" aria-label="Delete Projects category" disabled><i class="bi bi-trash" aria-hidden="true"></i></button>
-                                </div>
-                            </li>
                         </ul>
                         <fieldset disabled>
                             <legend class="visually-hidden">Add a category</legend>
@@ -214,7 +216,7 @@
                         <i class="bi bi-chevron-down tf-settings-chevron" aria-hidden="true"></i>
                     </summary>
                     <div class="tf-settings-body">
-                        <p class="tf-supporting-text">Back up, restore, or reset your TaskFlow data.</p>
+                        <p class="tf-supporting-text">Back up, restore, or reset your TaskFlow data. These actions will be enabled in a later milestone.</p>
                         <fieldset disabled>
                             <legend class="visually-hidden">Data management actions</legend>
                             <div class="tf-settings-data-actions">

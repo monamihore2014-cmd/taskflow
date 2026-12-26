@@ -1206,3 +1206,19 @@ body.modal-open .tf-feedback { visibility: hidden; }
 .tf-widget-source { display: block; margin-top: var(--tf-space-2); }
 .tf-widget-source a { color: var(--tf-link); }
 .tf-widget-status { font-size: .875rem; }
+
+/* Functional settings: keep profile initials within their existing surfaces. */
+.tf-header-profile-initials {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: .875rem;
+    min-width: 1.6rem;
+    max-width: 2.6rem;
+    overflow-wrap: anywhere;
+}
+.tf-profile-avatar { overflow: hidden; overflow-wrap: anywhere; text-align: center; }
+.tf-settings-body .invalid-feedback[hidden] { display: none; }
+.tf-settings-body .invalid-feedback:not([hidden]) { display: block; }
+.tf-settings-card { scroll-margin-top: calc(var(--tf-header-height, 64px) + 1rem); }

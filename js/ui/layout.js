@@ -114,7 +114,7 @@ function profileButton() {
             aria-label="Profile settings"
             title="Profile settings"
         >
-            <i class="bi bi-person-circle" aria-hidden="true"></i>
+            <span class="tf-header-profile-initials" data-profile-initials aria-hidden="true">TF</span>
             <span class="tf-mobile-theme-label">Profile</span>
         </a>
     `;

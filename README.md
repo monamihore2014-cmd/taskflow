@@ -2,16 +2,9 @@
 
 TaskFlow is a personal productivity capstone web application for organizing daily tasks, tracking progress and reviewing upcoming deadlines. It is designed to run entirely in the browser using a modular vanilla JavaScript architecture.
 
-**Status:** Responsive static UI implemented for
-Dashboard, Tasks, Upcoming and Settings.
+**Status:** Responsive Dashboard, Tasks, Upcoming and Settings pages. Dynamic task management, shared navigation, Light/Dark/System themes, Dashboard weather and quote widgets, and profile, appearance, sorting and widget preferences are implemented. Category management, data management, final QA and deployment remain pending.
 
-Shared navigation and Light, Dark and System theme
-preferences are implemented.
-
-Dynamic task management, settings persistence,
-API integration, testing and deployment are pending.
-
-## Planned features
+## Features and remaining scope
 
 - Dashboard with greeting, task statistics, completion progress, today's tasks, recent completions, quote and weather widgets.
 - Tasks page with create/edit/delete/complete actions, search, filters, sorting and bulk actions.
@@ -63,7 +56,19 @@ Dashboard and Tasks use the revised references; Upcoming and Settings retain the
 - Due dates are calendar-only; timestamps record creation, update and completion.
 - Browser storage is local to a browser/origin; no cross-device synchronization.
 - All state must be validated before persistence or import.
-- Theme, API providers, QA results, final screenshots and deployment will be documented after implementation.
+- Settings saves the optional display name (up to 40 characters), derived initials, theme, default sorting, and Dashboard widget preferences through AppState. Theme changes save immediately; the other sections use their existing Save buttons.
+- Changed weather cities are verified via Open-Meteo geocoding before the widget settings group is committed. The first matching place is displayed as verification; the original trimmed city query is saved. A failed lookup or storage write leaves the previous preferences unchanged. Changing units or widget visibility without changing the city works offline.
+- Weather uses model-based current conditions and daily min/max, caches valid results for 15 minutes, and labels saved readings up to 24 hours old if the service fails. Daily quotes use DummyJSON's sample quote collection with provider-supplied author names, cached until browser-local midnight.
+- API cache is separate from task and preference data. Open-Meteo's public endpoint is for non-commercial use; review provider terms before commercial deployment.
+- Final QA results, screenshots and deployment will be documented before submission.
+
+## Automated tests
+
+Run from the project root:
+
+    node --test tests/*.test.mjs
+
+The suite includes 211 tests, including 30 settings preference tests.
 
 ## Live demo
 
@@ -74,7 +79,8 @@ Pending deployment. Add the verified live URL here before submission.
 - [Bootstrap](https://getbootstrap.com/) and [Bootstrap Icons](https://icons.getbootstrap.com/) for styling and icons.
 - Course TaskFlow capstone specification for requirements.
 - AI-assisted wireframe references and planning drafts: review and disclose assistance in accordance with instructor policy; confirm permission before submission.
-- Quote and weather API providers: pending selection and attribution.
+- [Open-Meteo](https://open-meteo.com/) weather ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)); displayed temperatures are rounded and labels interpreted. City lookup uses [GeoNames](https://www.geonames.org/).
+- [DummyJSON Quotes](https://dummyjson.com/docs/quotes) for the sample quote dataset and supplied author names.
 
 ## Future improvements
 

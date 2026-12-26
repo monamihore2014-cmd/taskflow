@@ -77,6 +77,17 @@ export class WeatherService {
         this.cache = cache;
     }
 
+    // Settings can validate a city without requesting or caching a forecast.
+    async lookupCity(city) {
+        const name = typeof city === "string" ? city.trim() : "";
+        if (!name || name.length > 100) {
+            throw new ApiError("INVALID_CITY", "Enter a weather city of 1–100 characters.");
+        }
+        const geo = new URL(API_CONFIG.geocodingUrl);
+        geo.search = new URLSearchParams({ name, count: "1", language: "en", format: "json" });
+        return validateLocation(await this.api.get(geo.href));
+    }
+
     load({ city, unit = "celsius", force = false }) {
         const name = typeof city === "string" ? city.trim() : "";
         if (!name || name.length > 100 || !["celsius", "fahrenheit"].includes(unit)) {
@@ -93,9 +104,7 @@ export class WeatherService {
             maxAge: API_CONFIG.weatherStaleMs,
             force,
             fetchValue: async () => {
-                const geo = new URL(API_CONFIG.geocodingUrl);
-                geo.search = new URLSearchParams({ name, count: "1", language: "en", format: "json" });
-                const location = validateLocation(await this.api.get(geo.href));
+                const location = await this.lookupCity(name);
                 const forecast = new URL(API_CONFIG.weatherUrl);
                 forecast.search = new URLSearchParams({
                     latitude: String(location.latitude), longitude: String(location.longitude),
