@@ -73,6 +73,23 @@ export class TaskManager {
         return { manager, task: manager.getById(task.id) };
     }
 
+    // Rebuild the task collection against the new category catalog. A category
+    // rename or removal is an edit, but preserves identity and completion history.
+    withCategories(categories, replacement = null) {
+        const now = Date.now();
+        const records = this.#tasks.map((task) => {
+            if (!replacement || task.category !== replacement.from || replacement.from === replacement.to) {
+                return task;
+            }
+            return {
+                ...task.toJSON(),
+                category: replacement.to,
+                updatedAt: new Date(Math.max(now, Date.parse(task.updatedAt))).toISOString()
+            };
+        });
+        return new TaskManager(records, categories);
+    }
+
     create(input) {
         const task = Task.create(input, this.#categories);
         const manager = new TaskManager(

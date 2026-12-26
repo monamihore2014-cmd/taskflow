@@ -37,6 +37,18 @@ export function validatePriority(value) {
     return value;
 }
 
+// User-entered names are trimmed before validation; stored data stays canonical.
+export function validateCategoryName(value) {
+    if (typeof value !== "string") {
+        throw new ValidationError("categories", "Category name must be text.");
+    }
+    const name = value.trim();
+    if (name.length < 2 || name.length > 30) {
+        throw new ValidationError("categories", "Category names must contain 2–30 characters.");
+    }
+    return name;
+}
+
 // Category membership is determined by the current category collection.
 export function validateCategory(value, categories) {
     const name = typeof value === "string" ? value.trim() : "";

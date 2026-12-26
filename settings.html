@@ -169,42 +169,20 @@
                         <i class="bi bi-chevron-down tf-settings-chevron" aria-hidden="true"></i>
                     </summary>
                     <div class="tf-settings-body">
-                        <p class="tf-supporting-text">Default categories are protected. Category editing will be enabled in the next milestone.</p>
-                        <ul class="list-unstyled mb-3" id="category-list">
-                            <li class="tf-settings-category">
-                                <i class="bi bi-lock" aria-hidden="true"></i>
-                                <span class="tf-category-name">Work</span>
-                                <span class="badge tf-category-other">Protected</span>
-                            </li>
-                            <li class="tf-settings-category">
-                                <i class="bi bi-lock" aria-hidden="true"></i>
-                                <span class="tf-category-name">Study</span>
-                                <span class="badge tf-category-other">Protected</span>
-                            </li>
-                            <li class="tf-settings-category">
-                                <i class="bi bi-lock" aria-hidden="true"></i>
-                                <span class="tf-category-name">Personal</span>
-                                <span class="badge tf-category-other">Protected</span>
-                            </li>
-                            <li class="tf-settings-category">
-                                <i class="bi bi-lock" aria-hidden="true"></i>
-                                <span class="tf-category-name">Health</span>
-                                <span class="badge tf-category-other">Protected</span>
-                            </li>
-                            <li class="tf-settings-category">
-                                <i class="bi bi-lock" aria-hidden="true"></i>
-                                <span class="tf-category-name">Other</span>
-                                <span class="badge tf-category-other">Protected</span>
-                            </li>
-                        </ul>
-                        <fieldset disabled>
-                            <legend class="visually-hidden">Add a category</legend>
-                            <label for="new-category-name" class="form-label fw-semibold">New category</label>
-                            <div class="tf-category-add">
-                                <input class="form-control" type="text" id="new-category-name" minlength="2" maxlength="30" placeholder="Category name">
-                                <button type="button" class="btn btn-primary" id="add-category">Add</button>
-                            </div>
-                        </fieldset>
+                        <p class="tf-supporting-text">Default categories are protected. Add or manage custom categories.</p>
+                        <ul class="list-unstyled mb-3" id="category-list" aria-label="Task categories"></ul>
+                        <form id="category-form" novalidate>
+                            <fieldset id="category-fields" disabled>
+                                <legend class="visually-hidden">Add a category</legend>
+                                <label for="new-category-name" class="form-label fw-semibold">New category</label>
+                                <div class="tf-category-add">
+                                    <input class="form-control" type="text" id="new-category-name" minlength="2" maxlength="30" required placeholder="Category name" aria-describedby="new-category-help new-category-error">
+                                    <button type="submit" class="btn btn-primary" id="add-category">Add</button>
+                                </div>
+                                <p class="tf-supporting-text mt-1 mb-0" id="new-category-help">2–30 characters. Names must be unique.</p>
+                                <p id="new-category-error" class="text-danger small mt-1 mb-0" role="alert" hidden></p>
+                            </fieldset>
+                        </form>
                     </div>
                 </details>
 

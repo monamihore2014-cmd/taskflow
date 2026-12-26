@@ -1,7 +1,7 @@
 import { TaskManager } from "../models/task-manager.js";
 import { StorageService } from "./storage-service.js";
-import { validateSettings } from "../utils/data-validation.js";
-import { ValidationError } from "../utils/validation.js";
+import { validateSettings, validateCategories } from "../utils/data-validation.js";
+import { ValidationError, validateCategoryName } from "../utils/validation.js";
 
 const SETTINGS_FIELDS = Object.freeze([
     "userName", "theme", "weatherCity", "temperatureUnit",
@@ -155,6 +155,57 @@ export class AppState {
 
     clearCompletedTasks() {
         return this.#changeTasks((manager) => manager.clearCompleted());
+    }
+
+    #requireCustomCategory(id) {
+        const category = this.#data.categories.find((item) => item.id === id);
+        if (!category) throw new ValidationError("categories", "Category not found.");
+        if (category.isDefault) throw new ValidationError("categories", "Protected categories cannot be changed.");
+        return category;
+    }
+
+    #uniqueCategoryName(value, exceptId = null) {
+        const name = validateCategoryName(value);
+        if (this.#data.categories.some((item) =>
+            item.id !== exceptId && item.name.toLowerCase() === name.toLowerCase())) {
+            throw new ValidationError("categories", "A category with this name already exists.");
+        }
+        return name;
+    }
+
+    #commitCategories(candidate, replacement = null) {
+        const categories = validateCategories(candidate);
+        const manager = this.#manager.withCategories(categories, replacement);
+        this.#commit({ ...this.getSnapshot(), categories, tasks: manager.toJSON() }, manager);
+    }
+
+    createCategory(value) {
+        this.#assertWritable();
+        const name = this.#uniqueCategoryName(value);
+        const category = { id: crypto.randomUUID(), name, isDefault: false };
+        this.#commitCategories([...this.#data.categories, category]);
+        return { ...category };
+    }
+
+    renameCategory(id, value) {
+        this.#assertWritable();
+        const current = this.#requireCustomCategory(id);
+        const name = this.#uniqueCategoryName(value, id);
+        if (name === current.name) return { category: { ...current }, updatedCount: 0 };
+        const category = { ...current, name };
+        const updatedCount = this.getTasks().filter((task) => task.category === current.name).length;
+        this.#commitCategories(this.#data.categories.map((item) => item.id === id ? category : item),
+            { from: current.name, to: name });
+        return { category: { ...category }, updatedCount };
+    }
+
+    deleteCategory(id) {
+        this.#assertWritable();
+        const current = this.#requireCustomCategory(id);
+        const reassignedCount = this.getTasks().filter((task) => task.category === current.name).length;
+        this.#commitCategories(this.#data.categories.filter((item) => item.id !== id),
+            { from: current.name, to: "Other" });
+        return { category: { ...current }, reassignedCount };
     }
 
     updateSettings(changes) {

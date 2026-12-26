@@ -924,6 +924,10 @@ section[aria-label="Task list"] .table-responsive {
     gap: var(--tf-space-2);
 }
 
+.tf-category-actions {
+    flex-shrink: 0;
+}
+
 .tf-category-actions .btn {
     min-width: var(--tf-touch-size);
     min-height: var(--tf-touch-size);

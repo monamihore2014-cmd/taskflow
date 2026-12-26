@@ -2,15 +2,15 @@
 
 TaskFlow is a personal productivity capstone web application for organizing daily tasks, tracking progress and reviewing upcoming deadlines. It is designed to run entirely in the browser using a modular vanilla JavaScript architecture.
 
-**Status:** Responsive Dashboard, Tasks, Upcoming and Settings pages. Dynamic task management, shared navigation, Light/Dark/System themes, Dashboard weather and quote widgets, and profile, appearance, sorting and widget preferences are implemented. Category management, data management, final QA and deployment remain pending.
+**Status:** Responsive Dashboard, Tasks, Upcoming and Settings pages. Dynamic task management, shared navigation, Light/Dark/System themes, Dashboard weather and quote widgets, and profile, appearance, sorting and widget preferences, and category management are implemented. Data management, final QA and deployment remain pending.
 
 ## Features and remaining scope
 
 - Dashboard with greeting, task statistics, completion progress, today's tasks, recent completions, quote and weather widgets.
 - Tasks page with create/edit/delete/complete actions, search, filters, sorting and bulk actions.
 - Upcoming page grouping active tasks into Overdue, Today, Tomorrow, This Week, Later and No Due Date.
-- Settings for display name, theme, widget preferences, weather city and units, categories and data management.
-- JSON import/export, sample data, reset confirmation and browser persistence.
+- Settings for display name, theme, widget preferences, weather city and units, default sorting and custom category management.
+- Planned: JSON import/export, sample data and reset confirmation. Browser persistence is implemented.
 
 ## Technology
 
@@ -24,7 +24,7 @@ Clone the repository, enter the project folder, and start a local web server (fo
     cd taskflow
     python -m http.server 8000
 
-Open http://localhost:8000. Do not open the HTML files using file:// because JavaScript modules require a web server. The current pages are starter files, not a finished app. Bootstrap is currently loaded from a CDN.
+Open http://localhost:8000. Do not open the HTML files using file:// because JavaScript modules require a web server. The app is under development. Bootstrap is currently loaded from a CDN.
 
 ## Project structure
 
@@ -60,6 +60,7 @@ Dashboard and Tasks use the revised references; Upcoming and Settings retain the
 - Changed weather cities are verified via Open-Meteo geocoding before the widget settings group is committed. The first matching place is displayed as verification; the original trimmed city query is saved. A failed lookup or storage write leaves the previous preferences unchanged. Changing units or widget visibility without changing the city works offline.
 - Weather uses model-based current conditions and daily min/max, caches valid results for 15 minutes, and labels saved readings up to 24 hours old if the service fails. Daily quotes use DummyJSON's sample quote collection with provider-supplied author names, cached until browser-local midnight.
 - API cache is separate from task and preference data. Open-Meteo's public endpoint is for non-commercial use; review provider terms before commercial deployment.
+- Categories: add custom names of 2–30 trimmed characters, with case-insensitive uniqueness. Work, Study, Personal, Health and Other are protected. Renaming updates associated task category names; deleting moves those tasks to Other after confirmation. Both operations update active and completed tasks with one validated storage commit, preserve completion history, and leave all previous data unchanged if saving fails.
 - Final QA results, screenshots and deployment will be documented before submission.
 
 ## Automated tests
@@ -68,7 +69,7 @@ Run from the project root:
 
     node --test tests/*.test.mjs
 
-The suite includes 211 tests, including 30 settings preference tests.
+The suite includes 249 tests, including 30 settings preference tests and 38 category management tests.
 
 ## Live demo
 

@@ -1,5 +1,5 @@
 import { SCHEMA_VERSION, createDefaultData, isThemeMode } from "./constants.js";
-import { ValidationError, validateId } from "./validation.js";
+import { ValidationError, validateId, validateCategoryName } from "./validation.js";
 import { TaskManager } from "../models/task-manager.js";
 
 function isRecord(value) {
@@ -21,8 +21,8 @@ export function validateCategories(categories) {
         }
 
         const id = validateId(category.id);
-        const name = category.name;
-        if (name !== name.trim() || name.length < 2 || name.length > 30) {
+        const name = validateCategoryName(category.name);
+        if (name !== category.name) {
             throw new ValidationError("categories", "Category names must contain 2–30 characters.");
         }
 
