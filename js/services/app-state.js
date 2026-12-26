@@ -134,6 +134,29 @@ export class AppState {
         return this.#changeTask((manager) => manager.reopen(id));
     }
 
+    // Commit the entire batch once. Failure preserves the previous manager,
+    // persisted snapshot and listener state; no partial updates are published.
+    #changeTasks(command) {
+        this.#assertWritable();
+        const { manager, tasks } = command(this.#manager);
+        if (manager !== this.#manager) {
+            this.#commit({ ...this.getSnapshot(), tasks: manager.toJSON() }, manager);
+        }
+        return tasks;
+    }
+
+    completeTasks(ids) {
+        return this.#changeTasks((manager) => manager.completeMany(ids));
+    }
+
+    deleteTasks(ids) {
+        return this.#changeTasks((manager) => manager.removeMany(ids));
+    }
+
+    clearCompletedTasks() {
+        return this.#changeTasks((manager) => manager.clearCompleted());
+    }
+
     updateSettings(changes) {
         this.#assertWritable();
         if (!changes || typeof changes !== "object" || Array.isArray(changes)) {

@@ -1128,3 +1128,41 @@ body.modal-open .tf-feedback { visibility: hidden; }
     --bs-btn-hover-bg: var(--tf-red-bg);
     --bs-btn-hover-border-color: var(--tf-danger);
 }
+
+/* Dynamic Dashboard: opt-out widgets leave no empty grid track. */
+.tf-dashboard [hidden] { display: none !important; }
+.tf-dashboard-grid.tf-no-widgets {
+    grid-template-areas: "completion" "today" "priority" "category" "recent";
+}
+.tf-dashboard .tf-breakdown-row .badge {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+.tf-dashboard .tf-breakdown-count { overflow-wrap: anywhere; }
+.tf-dashboard-category .tf-breakdown-row { grid-template-columns: minmax(74px, 30%) minmax(0, 1fr) 32px; }
+.tf-dashboard .tf-recent-check.form-check-input {
+    display: block;
+    margin: 0;
+    border: 1px solid var(--tf-control-border);
+    cursor: pointer;
+    background-image: var(--bs-form-check-bg-image);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+}
+.tf-dashboard .tf-recent-check.form-check-input:checked {
+    background-color: #198754;
+    border-color: #198754;
+}
+.tf-dashboard .tf-today-title, .tf-dashboard .tf-recent-title { cursor: pointer; }
+@media (min-width: 992px) {
+    .tf-dashboard-grid.tf-no-widgets {
+        grid-template-areas:
+            "completion completion completion completion completion completion completion completion completion completion completion completion"
+            "priority priority priority priority priority priority category category category category category category"
+            "today today today today today today today today today today today today"
+            "recent recent recent recent recent recent recent recent recent recent recent recent";
+    }
+}

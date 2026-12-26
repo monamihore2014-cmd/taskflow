@@ -2,6 +2,8 @@ import { initializePage } from "../ui/app.js";
 import { renderTaskList } from "../ui/task-renderer.js";
 import { createTaskQuery, isDefaultTaskQuery, queryTasks } from "../utils/task-query.js";
 
+import { TaskSelection } from "../utils/task-selection.js";
+
 const { state, feedback, taskDialogs } = initializePage("tasks");
 const elements = {
     list: document.querySelector("#task-list"),
@@ -27,6 +29,28 @@ const clearButton = document.querySelector("#clear-filters");
 let query = createTaskQuery(state.getSettings().defaultSort);
 let previousDefaultSort = state.getSettings().defaultSort;
 let categoryNames = null;
+const selection = new TaskSelection();
+const bulk = {
+    all: document.querySelector("#select-all-tasks"),
+    count: document.querySelector("#selected-count"),
+    complete: document.querySelector("#complete-selected"),
+    remove: document.querySelector("#delete-selected"),
+    clearCompleted: document.querySelector("#clear-completed")
+};
+
+function syncBulkToolbar(allTasks, visibleTasks) {
+    const { count, allChecked, indeterminate, canComplete } = selection.summary;
+    const unavailable = state.recoveryRequired;
+    bulk.all.checked = allChecked;
+    bulk.all.indeterminate = indeterminate;
+    bulk.all.disabled = unavailable || visibleTasks.length === 0;
+    const label = count + " selected";
+    if (bulk.count.textContent !== label) bulk.count.textContent = label;
+    bulk.complete.disabled = unavailable || !canComplete;
+    bulk.remove.disabled = unavailable || !taskDialogs || count === 0;
+    bulk.clearCompleted.disabled = unavailable || !taskDialogs ||
+        !allTasks.some((task) => task.completed);
+}
 
 function syncCategories() {
     const names = state.getCategories().map((category) => category.name);
@@ -66,10 +90,13 @@ function render() {
     syncCategories();
     syncControls();
     const allTasks = state.getTasks();
-    const visibleTasks = queryTasks(allTasks, query);
+    const visibleTasks = state.recoveryRequired ? [] : queryTasks(allTasks, query);
+    selection.reconcile(visibleTasks);
+    syncBulkToolbar(allTasks, visibleTasks);
     const focused = elements.list.contains(document.activeElement) ? document.activeElement : null;
     renderTaskList(elements, visibleTasks, {
         totalCount: allTasks.length,
+        selectedIds: new Set(selection.ids),
         recoveryRequired: state.recoveryRequired,
         dialogsAvailable: Boolean(taskDialogs)
     });
@@ -96,8 +123,47 @@ function clearFilters() {
 clearButton.addEventListener("click", clearFilters);
 elements.emptyClear.addEventListener("click", clearFilters);
 
+bulk.all.addEventListener("change", () => {
+    if (!bulk.all.disabled) selection.selectAll(bulk.all.checked);
+    render();
+});
+
+bulk.complete.addEventListener("click", () => {
+    if (bulk.complete.disabled) return;
+    let changed;
+    try {
+        changed = state.completeTasks(selection.ids);
+    } catch {
+        feedback.error("Could not complete the selected tasks. No changes were saved.");
+        render();
+        return;
+    }
+    selection.clear();
+    render();
+    controls.search.focus();
+    feedback.success(changed.length + (changed.length === 1 ? " task completed." : " tasks completed."));
+});
+
+bulk.remove.addEventListener("click", () => {
+    if (!bulk.remove.disabled) taskDialogs.openBulkDelete(selection.ids, bulk.remove);
+});
+
+bulk.clearCompleted.addEventListener("click", () => {
+    if (!bulk.clearCompleted.disabled) {
+        const ids = state.getTasks().filter((task) => task.completed).map((task) => task.id);
+        taskDialogs.openBulkDelete(ids, bulk.clearCompleted, { clearCompleted: true });
+    }
+});
+
 elements.list.addEventListener("change", (event) => {
     const checkbox = event.target;
+    if (checkbox.matches("[data-task-selection]")) {
+        if (!state.recoveryRequired) {
+            selection.toggle(checkbox.closest("[data-task-id]")?.dataset.taskId, checkbox.checked);
+        }
+        render();
+        return;
+    }
     if (!checkbox.matches("[data-task-completion]")) return;
     const id = checkbox.closest("[data-task-id]")?.dataset.taskId;
     const task = state.getTask(id);

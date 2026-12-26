@@ -87,12 +87,12 @@ function createRow() {
     return row;
 }
 
-function updateRow(row, task, { recoveryRequired, dialogsAvailable, today }) {
+function updateRow(row, task, { recoveryRequired, dialogsAvailable, today, selectedIds }) {
     row.dataset.taskId = task.id;
     const selection = row.querySelector("[data-task-selection]");
     selection.setAttribute("aria-label", "Select " + task.title);
-    selection.checked = false;
-    selection.disabled = true; // Selection and bulk operations are a later milestone.
+    selection.checked = selectedIds.has(task.id);
+    selection.disabled = recoveryRequired;
 
     const completion = row.querySelector("[data-task-completion]");
     completion.checked = task.completed;
@@ -145,7 +145,7 @@ function updateRow(row, task, { recoveryRequired, dialogsAvailable, today }) {
 // Reuse rows by ID so committed edits retain the same action buttons and focus.
 export function renderTaskList({
     list, tableContainer, emptyState, emptyTitle, emptyMessage, emptyAdd, emptyClear, result
-}, tasks, { recoveryRequired = false, dialogsAvailable = true, totalCount = tasks.length } = {}) {
+}, tasks, { recoveryRequired = false, dialogsAvailable = true, totalCount = tasks.length, selectedIds = new Set() } = {}) {
     const visibleTasks = recoveryRequired ? [] : tasks;
     const today = localDateKey();
     const rows = new Map([...list.children].map((row) => [row.dataset.taskId, row]));
@@ -157,7 +157,7 @@ export function renderTaskList({
 
     visibleTasks.forEach((task, index) => {
         const row = rows.get(task.id) ?? createRow();
-        updateRow(row, task, { recoveryRequired, dialogsAvailable, today });
+        updateRow(row, task, { recoveryRequired, dialogsAvailable, today, selectedIds });
         if (list.children[index] !== row) {
             list.insertBefore(row, list.children[index] ?? null);
         }

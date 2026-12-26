@@ -154,10 +154,10 @@
                 class="form-check-input m-0"
                 disabled
             >
-            Select all
+            Select all visible
         </label>
 
-        <span id="selected-count" class="fw-semibold">
+        <span id="selected-count" class="fw-semibold" role="status" aria-live="polite" aria-atomic="true">
             0 selected
         </span>
 
@@ -183,6 +183,7 @@
             type="button"
             class="btn btn-outline-secondary tf-clear-completed"
             id="clear-completed"
+            title="Delete all completed tasks, including those hidden by filters"
             disabled
         >
             Clear completed

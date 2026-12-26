@@ -308,5 +308,51 @@ export function createTaskDialogs({ state, feedback, Modal = globalThis.bootstra
         show("Delete Task", cancel, trigger);
     }
 
-    return { openAdd, openEdit, openDetails, openDelete };
+    function openBulkDelete(ids, trigger, { clearCompleted = false } = {}) {
+        if (!writable()) return;
+        // Capture exact IDs once so changing queries cannot expand the deletion.
+        const targets = [...new Set(ids)];
+        if (!targets.length) return;
+        const count = targets.length;
+        const noun = count === 1 ? "task" : "tasks";
+        const title = clearCompleted ? "Clear Completed Tasks" : "Delete Selected Tasks";
+        renderConfirmation(body, clearCompleted
+            ? "Permanently delete all " + count + " completed " + noun +
+                ", including tasks hidden by filters? This action cannot be undone."
+            : "Permanently delete " + count + " selected " + noun +
+                "? This action cannot be undone.");
+        const failure = document.createElement("p");
+        failure.className = "alert alert-danger mt-3 mb-0";
+        failure.setAttribute("role", "alert");
+        failure.tabIndex = -1;
+        failure.hidden = true;
+        body.append(failure);
+        footer.replaceChildren();
+        const cancel = button("Cancel", "btn-outline-secondary", () => modal.hide());
+        const remove = button(clearCompleted ? "Clear completed" : "Delete selected", "btn-danger", () => {
+            remove.disabled = true;
+            failure.hidden = true;
+            let deleted;
+            try {
+                if (clearCompleted) {
+                    const current = state.getTasks().filter((task) => task.completed);
+                    const expected = new Set(targets);
+                    if (current.length !== count || current.some((task) => !expected.has(task.id))) {
+                        throw new ValidationError("ids", "Completed tasks have changed. Cancel and open this confirmation again.");
+                    }
+                    deleted = state.clearCompletedTasks();
+                } else {
+                    deleted = state.deleteTasks(targets);
+                }
+            } catch (error) {
+                showFailure(error, failure);
+                remove.disabled = false;
+                return;
+            }
+            saved(deleted.length + (deleted.length === 1 ? " task deleted." : " tasks deleted."));
+        });
+        show(title, cancel, trigger);
+    }
+
+    return { openAdd, openEdit, openDetails, openDelete, openBulkDelete };
 }

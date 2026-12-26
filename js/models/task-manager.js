@@ -125,6 +125,49 @@ export class TaskManager {
         return this.#setCompletion(id, false);
     }
 
+    // Validate the entire batch before creating a candidate collection.
+    #requireTaskIds(ids) {
+        if (!Array.isArray(ids)) {
+            throw new ValidationError("ids", "Task IDs must be an array.");
+        }
+        const unique = new Set();
+        for (const id of ids) {
+            this.#requireTask(id);
+            unique.add(id);
+        }
+        return unique;
+    }
+
+    completeMany(ids) {
+        const selected = this.#requireTaskIds(ids);
+        const changed = this.#tasks.filter((task) => selected.has(task.id) && !task.completed);
+        if (!changed.length) return { manager: this, tasks: [] };
+
+        const changedIds = new Set(changed.map((task) => task.id));
+        const now = Date.now();
+        const records = this.#tasks.map((task) => {
+            if (!changedIds.has(task.id)) return task;
+            const timestamp = new Date(Math.max(now, Date.parse(task.updatedAt))).toISOString();
+            return { ...task.toJSON(), completed: true, completedAt: timestamp, updatedAt: timestamp };
+        });
+        const manager = new TaskManager(records, this.#categories);
+        return { manager, tasks: manager.getAll().filter((task) => changedIds.has(task.id)) };
+    }
+
+    removeMany(ids) {
+        const selected = this.#requireTaskIds(ids);
+        if (!selected.size) return { manager: this, tasks: [] };
+        const removed = this.#tasks.filter((task) => selected.has(task.id));
+        const manager = new TaskManager(
+            this.#tasks.filter((task) => !selected.has(task.id)), this.#categories
+        );
+        return { manager, tasks: removed };
+    }
+
+    clearCompleted() {
+        return this.removeMany(this.#tasks.filter((task) => task.completed).map((task) => task.id));
+    }
+
     #setCompletion(id, completed) {
         const current = this.#requireTask(id);
         if (current.completed === completed) {
