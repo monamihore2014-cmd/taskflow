@@ -46,13 +46,13 @@ function links(activePage, withIcons = false) {
 }
 
 function addTaskButton(className = "") {
-    // Task creation will be enabled during the task-form stage.
     return `
         <button
             type="button"
             class="btn btn-primary ${className}"
+            data-add-task
             disabled
-            title="Task creation will be enabled in the next task-form stage"
+            title="Add a task"
         >
             <i class="bi bi-plus-lg" aria-hidden="true"></i>
             Add Task

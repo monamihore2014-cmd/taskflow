@@ -1,6 +1,8 @@
 import { AppState } from "../services/app-state.js";
 import { createThemeController } from "./theme.js";
 import { renderLayout } from "./layout.js";
+import { createFeedback } from "./feedback.js";
+import { createTaskDialogs } from "./task-form.js";
 
 // Shared initializer for every page; one state owner per page.
 export function initializePage(activePage) {
@@ -43,5 +45,18 @@ export function initializePage(activePage) {
         });
     });
 
-    return { state, theme };
+    const feedback = createFeedback();
+    let taskDialogs = null;
+    if (globalThis.bootstrap?.Modal) {
+        taskDialogs = createTaskDialogs({ state, feedback });
+        document.querySelectorAll("[data-add-task]").forEach((button) => {
+            button.disabled = state.recoveryRequired;
+            button.title = state.recoveryRequired ? "Saved data needs recovery" : "Add a task";
+            button.addEventListener("click", () => taskDialogs.openAdd(button));
+        });
+    } else {
+        feedback.error("Task dialogs could not load. Please refresh the page.");
+    }
+
+    return { state, theme, feedback, taskDialogs };
 }

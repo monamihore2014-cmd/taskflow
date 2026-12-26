@@ -985,3 +985,84 @@ section[aria-label="Task list"] .table-responsive {
         transition: none;
     }
 }
+
+/* Shared task dialogs and feedback. */
+.tf-task-modal .modal-content,
+.tf-feedback-toast {
+    background: var(--tf-surface);
+    color: var(--tf-text);
+    border-color: var(--tf-border);
+    border-radius: var(--tf-card-radius);
+}
+.tf-task-modal .modal-header,
+.tf-task-modal .modal-footer,
+.tf-feedback-toast .toast-header {
+    border-color: var(--tf-border);
+}
+.tf-feedback-toast .toast-header {
+    background: var(--tf-surface);
+    color: var(--tf-text);
+}
+.tf-task-detail-list dd {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    color: var(--tf-muted);
+}
+.tf-task-modal .modal-body p {
+    overflow-wrap: anywhere;
+}
+.tf-feedback {
+    z-index: 1090;
+    width: min(100%, 380px);
+    pointer-events: none;
+}
+/* Keep notifications from covering modal controls on narrow screens. */
+body.modal-open .tf-feedback { visibility: hidden; }
+.tf-feedback-toast {
+    width: 100%;
+    pointer-events: auto;
+    box-shadow: var(--tf-shadow);
+    margin-top: var(--tf-space-2);
+    overflow-wrap: anywhere;
+}
+.tf-feedback [data-feedback="error"] .toast-header strong {
+    color: var(--tf-danger);
+}
+.tf-feedback [data-feedback="success"] .toast-header strong {
+    color: var(--tf-success);
+}
+.tf-task-modal .btn-close,
+.tf-feedback .btn-close {
+    min-width: 32px;
+    min-height: 32px;
+}
+@media (max-width: 575.98px) {
+    .tf-task-modal .modal-dialog { margin: var(--tf-space-3); }
+    .tf-task-modal .modal-footer .btn { flex: 1 0 auto; }
+}
+
+.tf-task-modal .btn-outline-secondary {
+    --bs-btn-color: var(--tf-text);
+    --bs-btn-border-color: var(--tf-control-border);
+    --bs-btn-hover-color: var(--tf-text);
+    --bs-btn-hover-bg: var(--tf-neutral-bg);
+    --bs-btn-hover-border-color: var(--tf-control-border);
+}
+.tf-task-modal .btn-outline-danger {
+    --bs-btn-color: var(--tf-danger);
+    --bs-btn-border-color: var(--tf-danger);
+    --bs-btn-hover-color: var(--tf-red-text);
+    --bs-btn-hover-bg: var(--tf-red-bg);
+    --bs-btn-hover-border-color: var(--tf-danger);
+}
+.tf-feedback .btn-outline-primary {
+    --bs-btn-color: var(--tf-link);
+    --bs-btn-border-color: var(--tf-link);
+    --bs-btn-hover-color: var(--tf-blue-text);
+    --bs-btn-hover-bg: var(--tf-blue-bg);
+    --bs-btn-hover-border-color: var(--tf-link);
+}
+.tf-task-modal .btn-close,
+.tf-feedback .btn-close {
+    opacity: .85;
+}
