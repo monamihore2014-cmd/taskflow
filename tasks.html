@@ -162,7 +162,7 @@
         </label>
 
         <span id="selected-count" class="fw-semibold">
-            2 selected
+            0 selected
         </span>
 
         <button
@@ -194,14 +194,14 @@
 
     </div>
 
-        <div class="table-responsive">
+        <div id="task-table-container" class="table-responsive" hidden>
 
         <table
             class="table align-middle tf-task-table mb-0"
             role="table"
         >
             <caption class="visually-hidden">
-                Task list — static preview
+                Task list
             </caption>
 
             <thead role="rowgroup">
@@ -217,379 +217,20 @@
                 </tr>
             </thead>
 
-            <tbody id="task-list" role="rowgroup">
-
-                <!-- Example task row -->
-                <tr role="row" data-task-id="task-1">
-
-                    <!-- Selection -->
-                    <td role="cell" class="tf-task-selection">
-                        <label class="d-flex align-items-center gap-2">
-                            <input
-                                type="checkbox"
-                                class="form-check-input m-0"
-                                aria-label="Select Finish presentation"
-                                checked
-                                disabled
-                            >
-                            <span class="d-xl-none">Select</span>
-                        </label>
-                    </td>
-
-                    <!-- Completion -->
-                    <td role="cell" class="tf-task-completion">
-                        <label class="d-flex align-items-center gap-2">
-                            <input
-                                type="checkbox"
-                                class="form-check-input m-0"
-                                aria-label="Complete Finish presentation"
-                                disabled
-                            >
-                            <span class="d-xl-none">Done</span>
-                        </label>
-                    </td>
-
-                    <!-- Task title -->
-                    <td role="cell" class="tf-task-title fw-semibold">
-                        Finish presentation
-                    </td>
-
-                    <!-- Category -->
-                    <td role="cell" class="tf-task-category">
-                        <span class="badge tf-category-work">
-                            Work
-                        </span>
-                    </td>
-
-                    <!-- Priority -->
-                    <td role="cell" class="tf-task-priority">
-                        <span class="badge tf-priority-high">
-                            High
-                        </span>
-                    </td>
-
-                    <!-- Due date -->
-                    <td role="cell" class="tf-task-date">
-                        <time datetime="2026-12-22">Dec 22</time>
-                        <small class="tf-task-overdue d-block">
-                            2 days overdue
-                        </small>
-                    </td>
-
-                    <!-- Status -->
-                    <td role="cell" class="tf-task-status">
-                        <span class="badge tf-status-overdue">
-                            Overdue
-                        </span>
-                    </td>
-
-                    <!-- Actions -->
-                    <td role="cell">
-                        <div class="tf-task-actions">
-
-                            <button
-                                type="button"
-                                class="btn btn-outline-secondary btn-sm"
-                                aria-label="Details for Finish presentation"
-                                disabled
-                            >
-                                <i class="bi bi-eye" aria-hidden="true"></i>
-                                <span class="d-xl-none">Details</span>
-                            </button>
-
-                            <button
-                                type="button"
-                                class="btn btn-outline-primary btn-sm"
-                                aria-label="Edit Finish presentation"
-                                disabled
-                            >
-                                <i class="bi bi-pencil" aria-hidden="true"></i>
-                                <span class="d-xl-none">Edit</span>
-                            </button>
-
-                            <button
-                                type="button"
-                                class="btn btn-outline-danger btn-sm"
-                                aria-label="Delete Finish presentation"
-                                disabled
-                            >
-                                <i class="bi bi-trash" aria-hidden="true"></i>
-                                <span class="d-xl-none">Delete</span>
-                            </button>
-
-                        </div>
-                    </td>
-                </tr>
-
-                
-<!-- Task 2 -->
-<tr role="row" data-task-id="task-2">
-    <td role="cell" class="tf-task-selection">
-        <label class="d-flex align-items-center gap-2">
-            <input type="checkbox" class="form-check-input m-0"
-                aria-label="Select Review project brief" checked disabled>
-            <span class="d-xl-none">Select</span>
-        </label>
-    </td>
-    <td role="cell" class="tf-task-completion">
-        <label class="d-flex align-items-center gap-2">
-            <input type="checkbox" class="form-check-input m-0"
-                aria-label="Complete Review project brief" disabled>
-            <span class="d-xl-none">Done</span>
-        </label>
-    </td>
-    <td role="cell" class="tf-task-title fw-semibold">
-        Review project brief
-    </td>
-    <td role="cell" class="tf-task-category">
-        <span class="badge tf-category-study">Study</span>
-    </td>
-    <td role="cell" class="tf-task-priority">
-        <span class="badge tf-priority-medium">Medium</span>
-    </td>
-    <td role="cell" class="tf-task-date">
-        <time datetime="2026-12-23">Dec 23</time>
-        <small class="tf-task-overdue d-block">1 day overdue</small>
-    </td>
-    <td role="cell" class="tf-task-status">
-        <span class="badge tf-status-overdue">Overdue</span>
-    </td>
-    <td role="cell">
-        <div class="tf-task-actions">
-            <button type="button" class="btn btn-outline-secondary btn-sm"
-                aria-label="Details for Review project brief" disabled>
-                <i class="bi bi-eye" aria-hidden="true"></i>
-                <span class="d-xl-none">Details</span>
-            </button>
-            <button type="button" class="btn btn-outline-primary btn-sm"
-                aria-label="Edit Review project brief" disabled>
-                <i class="bi bi-pencil" aria-hidden="true"></i>
-                <span class="d-xl-none">Edit</span>
-            </button>
-            <button type="button" class="btn btn-outline-danger btn-sm"
-                aria-label="Delete Review project brief" disabled>
-                <i class="bi bi-trash" aria-hidden="true"></i>
-                <span class="d-xl-none">Delete</span>
-            </button>
-        </div>
-    </td>
-</tr>
-
-<!-- Task 3 -->
-<tr role="row" data-task-id="task-3">
-    <td role="cell" class="tf-task-selection">
-        <label class="d-flex align-items-center gap-2">
-            <input type="checkbox" class="form-check-input m-0"
-                aria-label="Select Finish database assignment" disabled>
-            <span class="d-xl-none">Select</span>
-        </label>
-    </td>
-    <td role="cell" class="tf-task-completion">
-        <label class="d-flex align-items-center gap-2">
-            <input type="checkbox" class="form-check-input m-0"
-                aria-label="Complete Finish database assignment" disabled>
-            <span class="d-xl-none">Done</span>
-        </label>
-    </td>
-    <td role="cell" class="tf-task-title fw-semibold">
-        Finish database assignment
-    </td>
-    <td role="cell" class="tf-task-category">
-        <span class="badge tf-category-study">Study</span>
-    </td>
-    <td role="cell" class="tf-task-priority">
-        <span class="badge tf-priority-high">High</span>
-    </td>
-    <td role="cell" class="tf-task-date">
-        <time datetime="2026-12-24">Dec 24</time>
-        <small class="d-block tf-supporting-text">Due today</small>
-    </td>
-    <td role="cell" class="tf-task-status">
-        <span class="badge tf-status-active">Active</span>
-    </td>
-    <td role="cell">
-        <div class="tf-task-actions">
-            <button type="button" class="btn btn-outline-secondary btn-sm"
-                aria-label="Details for Finish database assignment" disabled>
-                <i class="bi bi-eye" aria-hidden="true"></i>
-                <span class="d-xl-none">Details</span>
-            </button>
-            <button type="button" class="btn btn-outline-primary btn-sm"
-                aria-label="Edit Finish database assignment" disabled>
-                <i class="bi bi-pencil" aria-hidden="true"></i>
-                <span class="d-xl-none">Edit</span>
-            </button>
-            <button type="button" class="btn btn-outline-danger btn-sm"
-                aria-label="Delete Finish database assignment" disabled>
-                <i class="bi bi-trash" aria-hidden="true"></i>
-                <span class="d-xl-none">Delete</span>
-            </button>
-        </div>
-    </td>
-</tr>
-
-<!-- Task 4 -->
-<tr role="row" data-task-id="task-4">
-    <td role="cell" class="tf-task-selection">
-        <label class="d-flex align-items-center gap-2">
-            <input type="checkbox" class="form-check-input m-0"
-                aria-label="Select Revise OS concepts" disabled>
-            <span class="d-xl-none">Select</span>
-        </label>
-    </td>
-    <td role="cell" class="tf-task-completion">
-        <label class="d-flex align-items-center gap-2">
-            <input type="checkbox" class="form-check-input m-0"
-                aria-label="Complete Revise OS concepts" disabled>
-            <span class="d-xl-none">Done</span>
-        </label>
-    </td>
-    <td role="cell" class="tf-task-title fw-semibold">
-        Revise OS concepts
-    </td>
-    <td role="cell" class="tf-task-category">
-        <span class="badge tf-category-study">Study</span>
-    </td>
-    <td role="cell" class="tf-task-priority">
-        <span class="badge tf-priority-medium">Medium</span>
-    </td>
-    <td role="cell" class="tf-task-date">
-        <time datetime="2026-12-24">Dec 24</time>
-        <small class="d-block tf-supporting-text">Due today</small>
-    </td>
-    <td role="cell" class="tf-task-status">
-        <span class="badge tf-status-active">Active</span>
-    </td>
-    <td role="cell">
-        <div class="tf-task-actions">
-            <button type="button" class="btn btn-outline-secondary btn-sm"
-                aria-label="Details for Revise OS concepts" disabled>
-                <i class="bi bi-eye" aria-hidden="true"></i>
-                <span class="d-xl-none">Details</span>
-            </button>
-            <button type="button" class="btn btn-outline-primary btn-sm"
-                aria-label="Edit Revise OS concepts" disabled>
-                <i class="bi bi-pencil" aria-hidden="true"></i>
-                <span class="d-xl-none">Edit</span>
-            </button>
-            <button type="button" class="btn btn-outline-danger btn-sm"
-                aria-label="Delete Revise OS concepts" disabled>
-                <i class="bi bi-trash" aria-hidden="true"></i>
-                <span class="d-xl-none">Delete</span>
-            </button>
-        </div>
-    </td>
-</tr>
-
-<!-- Task 5 -->
-<tr role="row" data-task-id="task-5">
-    <td role="cell" class="tf-task-selection">
-        <label class="d-flex align-items-center gap-2">
-            <input type="checkbox" class="form-check-input m-0"
-                aria-label="Select Complete project presentation" disabled>
-            <span class="d-xl-none">Select</span>
-        </label>
-    </td>
-    <td role="cell" class="tf-task-completion">
-        <label class="d-flex align-items-center gap-2">
-            <input type="checkbox" class="form-check-input m-0"
-                aria-label="Complete project presentation" disabled>
-            <span class="d-xl-none">Done</span>
-        </label>
-    </td>
-    <td role="cell" class="tf-task-title fw-semibold">
-        Complete project presentation
-    </td>
-    <td role="cell" class="tf-task-category">
-        <span class="badge tf-category-work">Work</span>
-    </td>
-    <td role="cell" class="tf-task-priority">
-        <span class="badge tf-priority-low">Low</span>
-    </td>
-    <td role="cell" class="tf-task-date">
-        <time datetime="2026-12-24">Dec 24</time>
-        <small class="d-block tf-supporting-text">Due today</small>
-    </td>
-    <td role="cell" class="tf-task-status">
-        <span class="badge tf-status-active">Active</span>
-    </td>
-    <td role="cell">
-        <div class="tf-task-actions">
-            <button type="button" class="btn btn-outline-secondary btn-sm"
-                aria-label="Details for Complete project presentation" disabled>
-                <i class="bi bi-eye" aria-hidden="true"></i>
-                <span class="d-xl-none">Details</span>
-            </button>
-            <button type="button" class="btn btn-outline-primary btn-sm"
-                aria-label="Edit Complete project presentation" disabled>
-                <i class="bi bi-pencil" aria-hidden="true"></i>
-                <span class="d-xl-none">Edit</span>
-            </button>
-            <button type="button" class="btn btn-outline-danger btn-sm"
-                aria-label="Delete Complete project presentation" disabled>
-                <i class="bi bi-trash" aria-hidden="true"></i>
-                <span class="d-xl-none">Delete</span>
-            </button>
-        </div>
-    </td>
-</tr>
-
-<!-- Task 6 -->
-<tr role="row" data-task-id="task-6">
-    <td role="cell" class="tf-task-selection">
-        <label class="d-flex align-items-center gap-2">
-            <input type="checkbox" class="form-check-input m-0"
-                aria-label="Select Review project requirements" disabled>
-            <span class="d-xl-none">Select</span>
-        </label>
-    </td>
-    <td role="cell" class="tf-task-completion">
-        <label class="d-flex align-items-center gap-2">
-            <input type="checkbox" class="form-check-input m-0"
-                aria-label="Reopen Review project requirements" checked disabled>
-            <span class="d-xl-none">Done</span>
-        </label>
-    </td>
-    <td role="cell" class="tf-task-title fw-semibold">
-        Review project requirements
-    </td>
-    <td role="cell" class="tf-task-category">
-        <span class="badge tf-category-study">Study</span>
-    </td>
-    <td role="cell" class="tf-task-priority">
-        <span class="badge tf-priority-low">Low</span>
-    </td>
-    <td role="cell" class="tf-task-date">
-        <time datetime="2026-12-23">Dec 23</time>
-    </td>
-    <td role="cell" class="tf-task-status">
-        <span class="badge tf-status-completed">Completed</span>
-    </td>
-    <td role="cell">
-        <div class="tf-task-actions">
-            <button type="button" class="btn btn-outline-secondary btn-sm"
-                aria-label="Details for Review project requirements" disabled>
-                <i class="bi bi-eye" aria-hidden="true"></i>
-                <span class="d-xl-none">Details</span>
-            </button>
-            <button type="button" class="btn btn-outline-primary btn-sm"
-                aria-label="Edit Review project requirements" disabled>
-                <i class="bi bi-pencil" aria-hidden="true"></i>
-                <span class="d-xl-none">Edit</span>
-            </button>
-            <button type="button" class="btn btn-outline-danger btn-sm"
-                aria-label="Delete Review project requirements" disabled>
-                <i class="bi bi-trash" aria-hidden="true"></i>
-                <span class="d-xl-none">Delete</span>
-            </button>
-        </div>
-    </td>
-</tr>
-
-
-            </tbody>
+            <tbody id="task-list" role="rowgroup"></tbody>
         </table>
 
+    </div>
+
+    <div id="task-empty-state" class="tf-task-empty text-center py-4" hidden>
+        <i class="bi bi-check2-square tf-task-empty-icon mb-3" aria-hidden="true"></i>
+        <h2 id="task-empty-title" class="h5 mb-2">No tasks yet</h2>
+        <p id="task-empty-message" class="tf-supporting-text mb-3">
+            Add your first task to start organizing your day.
+        </p>
+        <button type="button" class="btn btn-primary" data-add-task id="task-empty-add" disabled>
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Add Task
+        </button>
     </div>
 
     <!-- Result count -->
@@ -598,7 +239,7 @@
         class="tf-supporting-text mt-3 mb-0"
         aria-live="polite"
     >
-        Showing 6 of 6 tasks
+        Loading tasks…
     </p>
 
 </section>

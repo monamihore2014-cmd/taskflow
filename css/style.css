@@ -1066,3 +1066,64 @@ body.modal-open .tf-feedback { visibility: hidden; }
 .tf-feedback .btn-close {
     opacity: .85;
 }
+
+/* Dynamic task list: keep the approved table/card layout and theme tokens. */
+.tf-task-empty {
+    color: var(--tf-text);
+}
+.tf-task-empty-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--tf-card-radius);
+    background: var(--tf-blue-bg);
+    color: var(--tf-blue-text);
+    font-size: 1.5rem;
+}
+#task-table-container[hidden],
+#task-empty-state[hidden],
+#task-empty-add[hidden],
+.tf-task-date [hidden] {
+    display: none !important;
+}
+.tf-task-date [data-relative-date]:not([hidden]) {
+    display: block;
+}
+.tf-task-table .tf-task-category .badge {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.tf-task-table .tf-task-priority .badge,
+.tf-task-table .tf-task-status .badge {
+    white-space: nowrap;
+    overflow-wrap: normal;
+}
+@media (min-width: 1200px) {
+    .tf-task-table .tf-task-date time,
+    .tf-task-table .tf-task-date [data-no-due-date] {
+        white-space: nowrap;
+    }
+}
+.tf-task-actions .btn-outline-secondary {
+    --bs-btn-color: var(--tf-text);
+    --bs-btn-border-color: var(--tf-control-border);
+    --bs-btn-hover-color: var(--tf-text);
+    --bs-btn-hover-bg: var(--tf-neutral-bg);
+    --bs-btn-hover-border-color: var(--tf-control-border);
+}
+.tf-task-actions .btn-outline-primary {
+    --bs-btn-color: var(--tf-link);
+    --bs-btn-border-color: var(--tf-link);
+    --bs-btn-hover-color: var(--tf-blue-text);
+    --bs-btn-hover-bg: var(--tf-blue-bg);
+    --bs-btn-hover-border-color: var(--tf-link);
+}
+.tf-task-actions .btn-outline-danger {
+    --bs-btn-color: var(--tf-danger);
+    --bs-btn-border-color: var(--tf-danger);
+    --bs-btn-hover-color: var(--tf-red-text);
+    --bs-btn-hover-bg: var(--tf-red-bg);
+    --bs-btn-hover-border-color: var(--tf-danger);
+}
