@@ -6,6 +6,18 @@ import { localDateKey } from "./dates.js";
 export const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
 export const RESET_CONFIRMATION = "RESET";
 
+export function validateBackupFile(file) {
+    if (!file || typeof file.name !== "string" || !/\.json$/i.test(file.name)) {
+        throw new ValidationError("backup", "Choose a JSON backup file (.json).");
+    }
+    if (!Number.isFinite(file.size) || file.size <= 0) {
+        throw new ValidationError("backup", "Choose a non-empty TaskFlow JSON backup.");
+    }
+    if (file.size > MAX_BACKUP_BYTES) {
+        throw new ValidationError("backup", "The backup exceeds the 5 MB import limit.");
+    }
+}
+
 export function parseBackup(text) {
     if (typeof text !== "string" || !text.trim()) {
         throw new ValidationError("backup", "Choose a non-empty TaskFlow JSON backup.");

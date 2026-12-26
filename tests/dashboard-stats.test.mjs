@@ -115,8 +115,8 @@ test("greetings use local time and trimmed name, with a generic fallback", () =>
     assert.equal(dashboardGreeting("  ", new Date(2026, 11, 26, 19)), "Good evening!");
 });
 test("dashboard local date formatter supports full and short weekday", () => {
-    assert.equal(dashboardDateLabel(now), "Saturday, 26 Dec 2026");
-    assert.equal(dashboardDateLabel(now, true), "Sat, 26 Dec 2026");
+    assert.equal(dashboardDateLabel(now), new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "short", year: "numeric" }).format(now));
+    assert.equal(dashboardDateLabel(now, true), new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(now));
 });
 
 function setup() {

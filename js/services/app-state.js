@@ -106,7 +106,7 @@ export class AppState {
     }
 
     #commit(candidate, manager) {
-        const saved = this.#storage.saveData(candidate);
+        const saved = this.#storage.saveDataChange(candidate, this.getSnapshot());
         this.#data = saved;
         this.#manager = manager;
         this.#revision++;

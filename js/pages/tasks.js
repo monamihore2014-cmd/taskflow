@@ -2,6 +2,8 @@ import { initializePage } from "../ui/app.js";
 import { renderTaskList } from "../ui/task-renderer.js";
 import { createTaskQuery, isDefaultTaskQuery, queryTasks } from "../utils/task-query.js";
 
+import { StorageService } from "../services/storage-service.js";
+import { debounce } from "../utils/debounce.js";
 import { TaskSelection } from "../utils/task-selection.js";
 
 const { state, feedback, taskDialogs } = initializePage("tasks");
@@ -26,7 +28,8 @@ const controls = {
 };
 const filterFields = document.querySelector("#task-query-fields");
 const clearButton = document.querySelector("#clear-filters");
-let query = createTaskQuery(state.getSettings().defaultSort);
+const viewStorage = new StorageService();
+let query = viewStorage.readTasksView(state.getSettings().defaultSort);
 let previousDefaultSort = state.getSettings().defaultSort;
 let categoryNames = null;
 const selection = new TaskSelection();
@@ -107,15 +110,31 @@ function render() {
     }
 }
 
+let viewWarningShown = false;
+function persistView() {
+    if (!viewStorage.saveTasksView(query, state.getSettings().defaultSort) && !viewWarningShown) {
+        viewWarningShown = true;
+        feedback.error("Filters work now, but could not be remembered for this session.");
+    }
+}
+const renderSearch = debounce(render);
 for (const [key, control] of Object.entries(controls)) {
     control.addEventListener(key === "search" ? "input" : "change", () => {
         query[key] = control.value;
-        render();
+        // Persist immediately so a refresh during the debounce still restores input.
+        persistView();
+        if (key === "search") renderSearch();
+        else {
+            renderSearch.cancel();
+            render();
+        }
     });
 }
 
 function clearFilters() {
+    renderSearch.cancel();
     query = createTaskQuery(state.getSettings().defaultSort);
+    persistView();
     render();
     controls.search.focus();
 }
@@ -199,7 +218,7 @@ elements.list.addEventListener("click", (event) => {
 });
 
 // Only successful AppState commits trigger list updates.
-state.subscribe(render);
+state.subscribe(() => { renderSearch.cancel(); render(); });
 render();
 
 // Recheck local due dates when returning to this page.

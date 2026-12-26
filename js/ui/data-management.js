@@ -1,4 +1,4 @@
-import { parseBackup, MAX_BACKUP_BYTES, RESET_CONFIRMATION } from "../utils/data-management.js";
+import { parseBackup, validateBackupFile, RESET_CONFIRMATION } from "../utils/data-management.js";
 import { ValidationError } from "../utils/validation.js";
 import { localDateKey } from "../utils/dates.js";
 
@@ -62,7 +62,7 @@ export function bindDataManagement({ state, feedback, root = document, Modal = g
     dialog.setAttribute("aria-hidden", "true");
     // Static markup only. Backup contents and errors are inserted as text.
     dialog.innerHTML = `
-        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
             <div class="modal-content">
                 <div class="modal-header">
                     <h2 class="modal-title fs-5" id="tf-data-dialog-title"></h2>
@@ -235,7 +235,7 @@ export function bindDataManagement({ state, feedback, root = document, Modal = g
         reading = true;
         sync();
         try {
-            if (selected.size > MAX_BACKUP_BYTES) throw new ValidationError("backup", "The backup exceeds the 5 MB import limit.");
+            validateBackupFile(selected);
             showImport(parseBackup(await selected.text()), selected.name);
         } catch (error) { feedback.error(fileError(error)); }
         finally {

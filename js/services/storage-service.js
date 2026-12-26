@@ -1,7 +1,8 @@
 import {
     STORAGE_KEY, SCHEMA_VERSION, createDefaultData, isThemeMode,
-    UPCOMING_VIEW_KEY, UPCOMING_GROUP_KEYS, DEFAULT_UPCOMING_OPEN, API_CACHE_KEY, API_CONFIG
+    TASKS_VIEW_KEY, UPCOMING_VIEW_KEY, UPCOMING_GROUP_KEYS, DEFAULT_UPCOMING_OPEN, API_CACHE_KEY, API_CONFIG
 } from "../utils/constants.js";
+import { normalizeTaskQuery } from "../utils/task-query.js";
 import { validateAppData } from "../utils/data-validation.js";
 
 export class StorageError extends Error {
@@ -24,6 +25,25 @@ export class StorageService {
 
     #getSessionStorage() {
         return this.#sessionStorage ?? globalThis.sessionStorage;
+    }
+
+    readTasksView(defaultSort) {
+        try {
+            return normalizeTaskQuery(JSON.parse(this.#getSessionStorage().getItem(TASKS_VIEW_KEY)), defaultSort);
+        } catch {
+            return normalizeTaskQuery(null, defaultSort);
+        }
+    }
+
+    saveTasksView(query, defaultSort) {
+        const normalized = normalizeTaskQuery(query, defaultSort);
+        try {
+            this.#getSessionStorage().setItem(TASKS_VIEW_KEY, JSON.stringify(normalized));
+            return true;
+        } catch {
+            // Session view persistence is optional if storage is unavailable.
+            return false;
+        }
     }
 
     #normalizeUpcomingView(openGroups) {
@@ -195,7 +215,7 @@ export class StorageService {
         for (const [key, getStorage] of [
             [API_CACHE_KEY, () => this.#getStorage()],
             [UPCOMING_VIEW_KEY, () => this.#getSessionStorage()],
-            ["taskflow:tasks-view", () => this.#getSessionStorage()]
+            [TASKS_VIEW_KEY, () => this.#getSessionStorage()]
         ]) {
             try { getStorage().removeItem(key); }
             catch { failed.push(key); }

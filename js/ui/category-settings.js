@@ -134,7 +134,7 @@ export function bindCategorySettings({ state, feedback, root = document, Modal =
         dialog.setAttribute("aria-labelledby", "tf-category-dialog-title");
         dialog.setAttribute("aria-hidden", "true");
         dialog.innerHTML = `
-            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h2 class="modal-title fs-5" id="tf-category-dialog-title"></h2>

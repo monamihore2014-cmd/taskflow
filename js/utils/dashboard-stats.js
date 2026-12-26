@@ -12,7 +12,7 @@ export function dashboardGreeting(userName, now = new Date()) {
 }
 
 export function dashboardDateLabel(date, short = false) {
-    return new Intl.DateTimeFormat("en-GB", {
+    return new Intl.DateTimeFormat(undefined, {
         weekday: short ? "short" : "long", day: "numeric", month: "short", year: "numeric"
     }).format(date);
 }

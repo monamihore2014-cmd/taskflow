@@ -1,4 +1,5 @@
 export const STORAGE_KEY = "taskflow:data";
+export const TASKS_VIEW_KEY = "taskflow:tasks-view";
 export const UPCOMING_VIEW_KEY = "taskflow:upcoming-view";
 export const UPCOMING_GROUP_KEYS = Object.freeze([
     "overdue", "today", "tomorrow", "this-week", "later", "no-due-date"

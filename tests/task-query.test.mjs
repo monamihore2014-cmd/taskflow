@@ -43,8 +43,8 @@ test("search matches description and title with surrounding whitespace", () => {
 test("blank search returns all tasks", () => {
     assert.deepEqual(run({ search: "   " }), ["c", "a", "b", "d", "e"]);
 });
-test("active status excludes overdue and completed tasks", () => {
-    assert.deepEqual(run({ status: "active" }), ["b", "d", "e"]);
+test("active status includes overdue and excludes completed tasks", () => {
+    assert.deepEqual(run({ status: "active" }), ["a", "b", "d", "e"]);
 });
 test("completed status includes completed tasks with past due dates", () => {
     assert.deepEqual(run({ status: "completed" }), ["c"]);

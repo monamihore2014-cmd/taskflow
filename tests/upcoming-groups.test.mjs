@@ -112,7 +112,7 @@ test("shared due-date presentation covers relative, overdue, undated and cross-y
     assert.equal(taskDueDate("2026-12-20", false, "2026-12-21").relative, "1 day overdue");
     assert.equal(taskDueDate("2026-12-21", false, "2026-12-21").relative, "Due today");
     assert.equal(taskDueDate("2026-12-22", false, "2026-12-21").relative, "Due tomorrow");
-    assert.equal(taskDueDate("2027-01-01", false, "2026-12-21").absolute, "Jan 1, 2027");
+    assert.equal(taskDueDate("2027-01-01", false, "2026-12-21").absolute, new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date("2027-01-01T00:00:00Z")));
     assert.equal(taskDueDate(null, false, "2026-12-21").absolute, "No due date");
 });
 function memory() {

@@ -1,3 +1,4 @@
+import { localDateKey } from "../utils/dates.js";
 import { DEFAULT_PRIORITY, TASK_PRIORITIES, TASK_LIMITS } from "../utils/constants.js";
 import {
     ValidationError, validateTitle, validateDescription, validateCategory,
@@ -39,7 +40,7 @@ export function createTaskDialogs({ state, feedback, Modal = globalThis.bootstra
     dialog.setAttribute("aria-labelledby", "tf-task-dialog-title");
     dialog.setAttribute("aria-hidden", "true");
     dialog.innerHTML = `
-        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
             <div class="modal-content">
                 <div class="modal-header">
                     <h2 class="modal-title fs-5" id="tf-task-dialog-title"></h2>
@@ -111,7 +112,7 @@ export function createTaskDialogs({ state, feedback, Modal = globalThis.bootstra
 
     function showFailure(error, area) {
         const message = error instanceof StorageError
-            ? "Your changes could not be saved. The previous data was kept. Please try again."
+            ? (error.code === "STALE_DATA" ? error.message : "Your changes could not be saved. The previous data was kept. Please try again.")
             : error instanceof ValidationError
                 ? error.message
                 : "Something went wrong. Please try again.";
@@ -144,7 +145,8 @@ export function createTaskDialogs({ state, feedback, Modal = globalThis.bootstra
                 <div class="mb-3">
                     <label for="tf-task-description" class="form-label">Description</label>
                     <textarea id="tf-task-description" name="description" class="form-control"
-                              rows="3" maxlength="${TASK_LIMITS.DESCRIPTION_MAX}" aria-describedby="tf-error-description"></textarea>
+                              rows="3" maxlength="${TASK_LIMITS.DESCRIPTION_MAX}" aria-describedby="tf-description-count tf-error-description"></textarea>
+                    <p id="tf-description-count" class="form-text mb-0"></p>
                     <div id="tf-error-description" class="invalid-feedback"></div>
                 </div>
                 <div class="row g-3 mb-3">
@@ -161,7 +163,8 @@ export function createTaskDialogs({ state, feedback, Modal = globalThis.bootstra
                 </div>
                 <div>
                     <label for="tf-task-dueDate" class="form-label">Due date</label>
-                    <input id="tf-task-dueDate" name="dueDate" type="date" class="form-control" aria-describedby="tf-error-dueDate">
+                    <input id="tf-task-dueDate" name="dueDate" type="date" class="form-control" aria-describedby="tf-due-warning tf-error-dueDate">
+                    <p id="tf-due-warning" class="form-text text-warning-emphasis mb-0" role="status" hidden>This date is in the past. The task will be overdue if it is incomplete.</p>
                     <div id="tf-error-dueDate" class="invalid-feedback"></div>
                 </div>
             </form>
@@ -187,6 +190,17 @@ export function createTaskDialogs({ state, feedback, Modal = globalThis.bootstra
         control("category").value = task?.category ?? "";
         control("priority").value = task?.priority ?? DEFAULT_PRIORITY;
         control("dueDate").value = task?.dueDate ?? "";
+
+        function updateFormHints() {
+            form.querySelector("#tf-description-count").textContent =
+                control("description").value.length + " / " + TASK_LIMITS.DESCRIPTION_MAX + " characters";
+            const dueDate = control("dueDate").value;
+            form.querySelector("#tf-due-warning").hidden = !dueDate || dueDate >= localDateKey();
+        }
+        control("description").addEventListener("input", updateFormHints);
+        control("dueDate").addEventListener("input", updateFormHints);
+        control("dueDate").addEventListener("change", updateFormHints);
+        updateFormHints();
 
         function fieldError(name, message = "") {
             const input = control(name);

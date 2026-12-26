@@ -2,7 +2,7 @@ import { TASK_PRIORITIES } from "./constants.js";
 
 const SORT_FIELDS = ["dueDate", "priority", "createdAt", "title"];
 const DIRECTIONS = ["asc", "desc"];
-const titleCollator = new Intl.Collator("en", { sensitivity: "base" });
+const titleCollator = new Intl.Collator(undefined, { sensitivity: "base" });
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 
 // The empty category value is reserved for all categories, including when a
@@ -61,8 +61,21 @@ export function queryTasks(tasks, query = {}) {
     return tasks.filter((task) =>
         (!term || task.title.toLowerCase().includes(term) ||
             task.description.toLowerCase().includes(term)) &&
-        (status === "all" || task.status === status) &&
+        (status === "all" || (status === "active" ? !task.completed : task.status === status)) &&
         (category === "" || task.category === category) &&
         (priority === "all" || task.priority === priority)
     ).sort((a, b) => compareTasks(a, b, field, order));
+}
+// Validate session-only query state before restoring it into controls.
+export function normalizeTaskQuery(value, defaultSort) {
+    const defaults = createTaskQuery(defaultSort);
+    if (!value || typeof value !== "object" || Array.isArray(value)) return defaults;
+    return {
+        search: typeof value.search === "string" ? value.search : defaults.search,
+        status: ["all", "active", "completed", "overdue"].includes(value.status) ? value.status : defaults.status,
+        category: typeof value.category === "string" ? value.category : defaults.category,
+        priority: ["all", ...TASK_PRIORITIES].includes(value.priority) ? value.priority : defaults.priority,
+        sortBy: SORT_FIELDS.includes(value.sortBy) ? value.sortBy : defaults.sortBy,
+        direction: DIRECTIONS.includes(value.direction) ? value.direction : defaults.direction
+    };
 }

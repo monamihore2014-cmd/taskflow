@@ -1041,7 +1041,8 @@ body.modal-open .tf-feedback { visibility: hidden; }
     min-height: 32px;
 }
 @media (max-width: 575.98px) {
-    .tf-task-modal .modal-dialog { margin: var(--tf-space-3); }
+    .modal-fullscreen-sm-down { margin: 0; }
+    .modal-fullscreen-sm-down .modal-content { border-radius: 0; }
     .tf-task-modal .modal-footer .btn { flex: 1 0 auto; }
 }
 
@@ -1226,3 +1227,20 @@ body.modal-open .tf-feedback { visibility: hidden; }
 .tf-settings-body .invalid-feedback[hidden] { display: none; }
 .tf-settings-body .invalid-feedback:not([hidden]) { display: block; }
 .tf-settings-card { scroll-margin-top: calc(var(--tf-header-height, 64px) + 1rem); }
+
+
+/* Make frequently used mobile controls easier to operate without changing layout. */
+@media (max-width: 767.98px) {
+    .tf-app .btn, .modal .btn, .modal .btn-close, .tf-feedback .btn-close {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    .tf-task-selection label, .tf-task-completion label,
+    .tf-task-bulk-toolbar label {
+        min-height: 44px;
+    }
+    .tf-app .form-control, .tf-app .form-select,
+    .modal .form-control, .modal .form-select {
+        min-height: 44px;
+    }
+}

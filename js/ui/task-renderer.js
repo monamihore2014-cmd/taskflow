@@ -15,7 +15,7 @@ export function taskDueDate(dueDate, completed, today = localDateKey()) {
         return { absolute: "No due date", relative: "", overdue: false };
     }
     const date = new Date(dueDate + "T00:00:00.000Z");
-    const absolute = new Intl.DateTimeFormat("en-US", {
+    const absolute = new Intl.DateTimeFormat(undefined, {
         month: "short", day: "numeric",
         ...(dueDate.slice(0, 4) === today.slice(0, 4) ? {} : { year: "numeric" }),
         timeZone: "UTC"

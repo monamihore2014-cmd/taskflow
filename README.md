@@ -2,7 +2,7 @@
 
 TaskFlow is a personal productivity capstone web application for organizing daily tasks, tracking progress and reviewing upcoming deadlines. It is designed to run entirely in the browser using a modular vanilla JavaScript architecture.
 
-**Status:** Responsive Dashboard, Tasks, Upcoming and Settings pages. Dynamic task management, shared navigation, Light/Dark/System themes, Dashboard weather and quote widgets, and profile, appearance, sorting and widget preferences, category management, and JSON backup/import, sample data and reset are implemented. Final QA and deployment remain pending.
+**Status:** Responsive Dashboard, Tasks, Upcoming and Settings pages. Dynamic task management, shared navigation, Light/Dark/System themes, Dashboard weather and quote widgets, and profile, appearance, sorting and widget preferences, category management, and JSON backup/import, sample data and reset are implemented. Functional regression and source audit completed on the working snapshot; real-browser QA, Lighthouse and deployment remain pending.
 
 ## Features and remaining scope
 
@@ -55,7 +55,9 @@ Dashboard and Tasks use the revised references; Upcoming and Settings retain the
 
 - Due dates are calendar-only; timestamps record creation, update and completion.
 - Browser storage is local to a browser/origin; no cross-device synchronization.
-- All state must be validated before persistence or import.
+- All state must be validated before persistence or import. Ordinary writes compare the last loaded snapshot with current storage to reject stale-tab writes; refresh after another tab changes data. This comparison is not a distributed lock.
+- Task search is debounced (200 ms). Search, filters and sort are stored for the current browser session; a new session starts from the saved default sorting preference. Active includes all incomplete tasks (including overdue). Clear filters restores saved defaults.
+- Past due dates are accepted with an inline warning; descriptions show a character limit counter. Dates use the browser locale.
 - Settings saves the optional display name (up to 40 characters), derived initials, theme, default sorting, and Dashboard widget preferences through AppState. Theme changes save immediately; the other sections use their existing Save buttons.
 - Changed weather cities are verified via Open-Meteo geocoding before the widget settings group is committed. The first matching place is displayed as verification; the original trimmed city query is saved. A failed lookup or storage write leaves the previous preferences unchanged. Changing units or widget visibility without changing the city works offline.
 - Weather uses model-based current conditions and daily min/max, caches valid results for 15 minutes, and labels saved readings up to 24 hours old if the service fails. Daily quotes use DummyJSON's sample quote collection with provider-supplied author names, cached until browser-local midnight.
@@ -71,7 +73,7 @@ Run from the project root:
 
     node --test tests/*.test.mjs
 
-The suite includes 304 tests, including 30 settings preference tests, 38 category management tests and 55 data management tests.
+The suite includes 318 tests, including 14 new functional audit regression tests. See [functional audit](docs/functional-audit.md) and [manual test plan](docs/test-plan.md).
 
 ## Live demo
 

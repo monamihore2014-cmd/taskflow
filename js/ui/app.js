@@ -1,3 +1,4 @@
+import { STORAGE_KEY } from "../utils/constants.js";
 import { AppState } from "../services/app-state.js";
 import { createThemeController } from "./theme.js";
 import { renderLayout } from "./layout.js";
@@ -19,6 +20,14 @@ export function initializePage(activePage) {
         report("Saved data could not be loaded. Using temporary defaults. Changes are disabled until recovery.");
     }
 
+    // Keep the current page stable if another tab writes, but make the conflict clear.
+    // AppState compares its persisted baseline before every write.
+    window.addEventListener("storage", (event) => {
+        if (event.key === STORAGE_KEY || event.key === null) {
+            report("TaskFlow data changed in another tab. Refresh this page before making changes.");
+        }
+    });
+
     const theme = createThemeController({
         initialPreference: state.getSettings().theme
     });
@@ -30,6 +39,7 @@ export function initializePage(activePage) {
             try {
                 state.updateSettings({ theme: next });
                 report("");
+                feedback.success("Appearance preference saved.");
             } catch {
                 report("Could not save the theme. Your previous preference was kept.");
             }
