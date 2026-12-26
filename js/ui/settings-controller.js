@@ -33,6 +33,7 @@ export function createSettingsController({ state, weatherService }) {
             assertWritable();
             if (pending) throw new Error("Weather city validation is already in progress.");
             const previous = state.getSettings();
+            const generation = state.dataGeneration;
             const candidate = validateSettings({
                 ...previous,
                 weatherCity: input.weatherCity,
@@ -59,7 +60,7 @@ export function createSettingsController({ state, weatherService }) {
 
                 // If another commit changed this group while the lookup was pending,
                 // do not overwrite it. Unrelated theme/profile/task commits are safe.
-                if (!sameWidgetPreferences(previous, state.getSettings())) {
+                if (generation !== state.dataGeneration || !sameWidgetPreferences(previous, state.getSettings())) {
                     throw new Error("Widget preferences changed while checking the city. Review them and try again.");
                 }
                 const patch = Object.fromEntries(WIDGET_FIELDS.map((field) => [field, candidate[field]]));

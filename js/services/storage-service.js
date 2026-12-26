@@ -168,6 +168,41 @@ export class StorageService {
         return snapshot;
     }
 
+    // Explicitly confirmed data-management operations compare the saved baseline.
+    // Recovery may replace unreadable/unsupported data, but never a valid record
+    // that appeared after opening the recovery screen, nor a failed storage read.
+    saveDataChange(data, expected, { recovery = false } = {}) {
+        const snapshot = this.#validate(data);
+        let current = null;
+        try {
+            current = this.#readExisting();
+        } catch (error) {
+            if (!recovery || !["CORRUPT_JSON", "INVALID_DATA", "UNSUPPORTED_SCHEMA"].includes(error.code)) {
+                throw error;
+            }
+        }
+        if (recovery ? current !== null : current === null || JSON.stringify(current) !== JSON.stringify(expected)) {
+            throw new StorageError("STALE_DATA", "Saved data changed. Refresh the page before trying again.");
+        }
+        this.#write(snapshot);
+        return snapshot;
+    }
+
+    // These are auxiliary records, not part of the atomic primary snapshot.
+    // Never call clear(); unrelated same-origin storage must be preserved.
+    clearDataManagementExtras() {
+        const failed = [];
+        for (const [key, getStorage] of [
+            [API_CACHE_KEY, () => this.#getStorage()],
+            [UPCOMING_VIEW_KEY, () => this.#getSessionStorage()],
+            ["taskflow:tasks-view", () => this.#getSessionStorage()]
+        ]) {
+            try { getStorage().removeItem(key); }
+            catch { failed.push(key); }
+        }
+        return failed;
+    }
+
     // Keep the existing shared app/theme interface.
     readTheme() {
         return this.initialize().settings.theme;

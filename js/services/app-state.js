@@ -1,6 +1,8 @@
 import { TaskManager } from "../models/task-manager.js";
 import { StorageService } from "./storage-service.js";
-import { validateSettings, validateCategories } from "../utils/data-validation.js";
+import { validateSettings, validateCategories, validateAppData } from "../utils/data-validation.js";
+import { createDefaultData } from "../utils/constants.js";
+import { buildImport, backupSummary, createSampleData, RESET_CONFIRMATION, serializeBackup } from "../utils/data-management.js";
 import { ValidationError, validateCategoryName } from "../utils/validation.js";
 
 const SETTINGS_FIELDS = Object.freeze([
@@ -16,6 +18,9 @@ export class AppState {
     #recoveryError;
     #listeners = new Set();
     #publishing = false;
+    #revision = 0;
+    #dataGeneration = 0;
+    #plans = new WeakMap();
     #onListenerError;
 
     constructor(storage = new StorageService(), {
@@ -32,6 +37,8 @@ export class AppState {
     get recoveryRequired() {
         return this.#recoveryError !== null;
     }
+
+    get dataGeneration() { return this.#dataGeneration; }
 
     get recoveryError() {
         return this.#recoveryError;
@@ -81,13 +88,13 @@ export class AppState {
         }
     }
 
-    #publish() {
+    #publish(event = { type: "change" }) {
         this.#publishing = true;
         try {
             for (const listener of [...this.#listeners]) {
                 if (!this.#listeners.has(listener)) continue;
                 try {
-                    listener(this.getSnapshot());
+                    listener(this.getSnapshot(), event);
                 } catch (error) {
                     // The commit already succeeded; an observer cannot undo it.
                     try { this.#onListenerError(error); } catch { /* isolate reporter */ }
@@ -102,6 +109,7 @@ export class AppState {
         const saved = this.#storage.saveData(candidate);
         this.#data = saved;
         this.#manager = manager;
+        this.#revision++;
         this.#publish();
     }
 
@@ -206,6 +214,76 @@ export class AppState {
         this.#commitCategories(this.#data.categories.filter((item) => item.id !== id),
             { from: current.name, to: "Other" });
         return { category: { ...current }, reassignedCount };
+    }
+
+    exportData() {
+        if (this.recoveryRequired) throw this.#recoveryError;
+        return serializeBackup(this.getSnapshot());
+    }
+
+    #prepareDataChange(kind, candidate, details = {}) {
+        if (this.#publishing) throw new Error("State cannot be changed during a state notification.");
+        const expected = this.getSnapshot();
+        const plan = Object.freeze({
+            kind,
+            recovery: this.recoveryRequired,
+            before: Object.freeze(backupSummary(expected)),
+            after: Object.freeze(backupSummary(candidate)),
+            ...details
+        });
+        // Only plans created by this AppState can be committed. The candidate and
+        // revision are private, so modifying visible preview fields cannot alter data.
+        this.#plans.set(plan, { candidate, expected, revision: this.#revision });
+        return plan;
+    }
+
+    previewImport(backup, options = {}) {
+        const mode = options.mode ?? "merge";
+        if (this.recoveryRequired && mode !== "replace") throw this.#recoveryError;
+        const validated = validateAppData(backup);
+        const result = buildImport(this.getSnapshot(), validated, options);
+        return this.#prepareDataChange("import", result.data, {
+            mode, useImportedSettings: mode === "replace" || options.useImportedSettings === true,
+            incoming: Object.freeze(backupSummary(validated)),
+            categoryMatches: result.categoryMatches, categoryIdCollisions: result.categoryIdCollisions,
+            taskIdCollisions: result.taskIdCollisions, addedCategories: result.addedCategories
+        });
+    }
+
+    previewSampleData(now = new Date()) {
+        this.#assertWritable();
+        const sample = createSampleData(now);
+        const { data } = buildImport(this.getSnapshot(), sample);
+        return this.#prepareDataChange("sample", data, { incoming: Object.freeze(backupSummary(sample)) });
+    }
+
+    previewReset() {
+        return this.#prepareDataChange("reset", createDefaultData());
+    }
+
+    confirmDataChange(plan, confirmation = "") {
+        if (this.#publishing) throw new Error("State cannot be changed during a state notification.");
+        const prepared = this.#plans.get(plan);
+        if (!prepared || prepared.revision !== this.#revision || plan.recovery !== this.recoveryRequired) {
+            throw new ValidationError("backup", "This preview is no longer current. Close it and review the operation again.");
+        }
+        if (plan.kind === "reset" && confirmation !== RESET_CONFIRMATION) {
+            throw new ValidationError("confirmation", "Type RESET exactly to confirm.");
+        }
+        const { candidate, expected } = prepared;
+        const manager = new TaskManager(candidate.tasks, candidate.categories);
+        // A failed primary write leaves all state and auxiliary records untouched.
+        const saved = this.#storage.saveDataChange(candidate, expected, { recovery: plan.recovery });
+        this.#data = saved;
+        this.#manager = manager;
+        this.#recoveryError = null;
+        this.#revision++;
+        this.#dataGeneration++;
+        this.#plans.delete(plan);
+        const cleanupFailures = plan.kind === "reset" ? this.#storage.clearDataManagementExtras() : [];
+        this.#publish(Object.freeze({ type: "data-replaced", kind: plan.kind, mode: plan.mode,
+            restorePreferences: plan.kind === "reset" || plan.useImportedSettings === true }));
+        return { snapshot: this.getSnapshot(), cleanupFailures };
     }
 
     updateSettings(changes) {

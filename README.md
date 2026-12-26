@@ -2,7 +2,7 @@
 
 TaskFlow is a personal productivity capstone web application for organizing daily tasks, tracking progress and reviewing upcoming deadlines. It is designed to run entirely in the browser using a modular vanilla JavaScript architecture.
 
-**Status:** Responsive Dashboard, Tasks, Upcoming and Settings pages. Dynamic task management, shared navigation, Light/Dark/System themes, Dashboard weather and quote widgets, and profile, appearance, sorting and widget preferences, and category management are implemented. Data management, final QA and deployment remain pending.
+**Status:** Responsive Dashboard, Tasks, Upcoming and Settings pages. Dynamic task management, shared navigation, Light/Dark/System themes, Dashboard weather and quote widgets, and profile, appearance, sorting and widget preferences, category management, and JSON backup/import, sample data and reset are implemented. Final QA and deployment remain pending.
 
 ## Features and remaining scope
 
@@ -10,7 +10,7 @@ TaskFlow is a personal productivity capstone web application for organizing dail
 - Tasks page with create/edit/delete/complete actions, search, filters, sorting and bulk actions.
 - Upcoming page grouping active tasks into Overdue, Today, Tomorrow, This Week, Later and No Due Date.
 - Settings for display name, theme, widget preferences, weather city and units, default sorting and custom category management.
-- Planned: JSON import/export, sample data and reset confirmation. Browser persistence is implemented.
+- JSON import/export (merge or replace), sample tasks and typed reset confirmation. Browser persistence is implemented.
 
 ## Technology
 
@@ -61,6 +61,8 @@ Dashboard and Tasks use the revised references; Upcoming and Settings retain the
 - Weather uses model-based current conditions and daily min/max, caches valid results for 15 minutes, and labels saved readings up to 24 hours old if the service fails. Daily quotes use DummyJSON's sample quote collection with provider-supplied author names, cached until browser-local midnight.
 - API cache is separate from task and preference data. Open-Meteo's public endpoint is for non-commercial use; review provider terms before commercial deployment.
 - Categories: add custom names of 2–30 trimmed characters, with case-insensitive uniqueness. Work, Study, Personal, Health and Other are protected. Renaming updates associated task category names; deleting moves those tasks to Other after confirmation. Both operations update active and completed tasks with one validated storage commit, preserve completion history, and leave all previous data unchanged if saving fails.
+- Data management: export a schema-versioned JSON backup (tasks, categories and settings only). Import files up to 5 MB with a preview and explicit confirmation. Merge appends tasks, allocates fresh IDs on collisions, reconciles category names case-insensitively and preserves settings unless the user opts to restore them. Replace restores the validated backup. Duplicate IDs within a backup are invalid. Weather city text is validated against the data schema, not a live API, so backups work offline.
+- Sample data adds 12 relative-date tasks (six completed) without overwriting existing records; repeated loads add another set. Reset requires typing RESET and restores the empty default snapshot before clearing only TaskFlow API cache and session view keys. Auxiliary cleanup failures are reported separately; unrelated browser storage is preserved. Explicit replace or reset can recover unreadable saved data.
 - Final QA results, screenshots and deployment will be documented before submission.
 
 ## Automated tests
@@ -69,7 +71,7 @@ Run from the project root:
 
     node --test tests/*.test.mjs
 
-The suite includes 249 tests, including 30 settings preference tests and 38 category management tests.
+The suite includes 304 tests, including 30 settings preference tests, 38 category management tests and 55 data management tests.
 
 ## Live demo
 

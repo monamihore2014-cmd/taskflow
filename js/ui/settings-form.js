@@ -48,22 +48,24 @@ export function bindSettingsForm({ state, controller, feedback, root = document 
         clearError(city, "weather-city-error");
     }
 
-    function sync({ settings }) {
-        if (!previous || previous.userName !== settings.userName) {
+    function sync({ settings }, event) {
+        const replaced = event?.type === "data-replaced" && event.restorePreferences;
+        if (replaced || !previous || previous.userName !== settings.userName) {
             name.value = settings.userName;
             byId("profile-initials").textContent = profileInitials(settings.userName);
             clearError(name, "display-name-error");
         }
         syncTheme(settings);
-        if (!previous || previous.defaultSort.field !== settings.defaultSort.field ||
+        if (replaced || !previous || previous.defaultSort.field !== settings.defaultSort.field ||
             previous.defaultSort.direction !== settings.defaultSort.direction) {
             sort.value = settings.defaultSort.field;
             direction.value = settings.defaultSort.direction;
         }
-        if (!previous || ["weatherCity", "temperatureUnit", "showQuote", "showWeather"].some(
+        if (replaced || !previous || ["weatherCity", "temperatureUnit", "showQuote", "showWeather"].some(
             (key) => previous[key] !== settings[key])) {
             syncWidgets(settings);
         }
+        if (replaced) widgetStatus.textContent = "";
         previous = settings;
         fields.forEach((field) => { field.disabled = state.recoveryRequired || (field.id === "widget-fields" && busy); });
     }

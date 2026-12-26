@@ -194,9 +194,11 @@
                         <i class="bi bi-chevron-down tf-settings-chevron" aria-hidden="true"></i>
                     </summary>
                     <div class="tf-settings-body">
-                        <p class="tf-supporting-text">Back up, restore, or reset your TaskFlow data. These actions will be enabled in a later milestone.</p>
-                        <fieldset disabled>
+                        <p class="tf-supporting-text">Back up, restore, or reset your TaskFlow data.</p>
+                        <fieldset id="data-fields" disabled>
                             <legend class="visually-hidden">Data management actions</legend>
+                            <input type="file" id="import-file" accept=".json,application/json" hidden>
+                            <p id="data-recovery-note" class="tf-supporting-text" role="status" hidden>Saved data needs recovery. Import a valid backup in Replace mode or reset TaskFlow.</p>
                             <div class="tf-settings-data-actions">
                                 <div>
                                     <button type="button" class="btn btn-outline-primary w-100" id="export-data"><i class="bi bi-download" aria-hidden="true"></i> Export JSON</button>
@@ -208,11 +210,11 @@
                                 </div>
                                 <div>
                                     <button type="button" class="btn btn-outline-primary w-100" id="load-sample-data"><i class="bi bi-layers" aria-hidden="true"></i> Load sample data</button>
-                                    <p class="tf-supporting-text mt-2 mb-0">Explore the app with demo tasks.</p>
+                                    <p class="tf-supporting-text mt-2 mb-0">Add demo tasks without replacing existing data.</p>
                                 </div>
                                 <div>
                                     <button type="button" class="btn btn-outline-danger w-100" id="reset-app"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Reset app</button>
-                                    <p class="tf-supporting-text mt-2 mb-0">Clear TaskFlow data after confirmation.</p>
+                                    <p class="tf-supporting-text mt-2 mb-0">Restore default settings and remove tasks and custom categories.</p>
                                 </div>
                             </div>
                         </fieldset>

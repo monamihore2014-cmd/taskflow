@@ -75,8 +75,12 @@ export function bindCategorySettings({ state, feedback, root = document, Modal =
         return button;
     }
 
-    function render({ categories }) {
-        const signature = JSON.stringify(categories);
+    function render({ categories }, event) {
+        const signature = JSON.stringify([categories, state.recoveryRequired]);
+        if (event?.type === "data-replaced" && (event.kind === "reset" || event.mode === "replace")) {
+            input.value = "";
+            clearError(input, error);
+        }
         fields.disabled = state.recoveryRequired;
         if (signature === rendered) return;
         rendered = signature;

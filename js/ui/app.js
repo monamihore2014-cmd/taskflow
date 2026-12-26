@@ -47,14 +47,24 @@ export function initializePage(activePage) {
         document.querySelectorAll('#app-header input[name="app-theme"]').forEach((input) => { input.disabled = true; });
     }
 
-    state.subscribe(({ settings }) => {
+    state.subscribe(({ settings }, event) => {
         syncProfile(settings);
         if (theme.preference !== settings.theme) {
             theme.setPreference(settings.theme);
         }
         document.querySelectorAll('#app-header input[name="app-theme"]').forEach((input) => {
             input.checked = input.value === settings.theme;
+            input.disabled = state.recoveryRequired;
         });
+        if (!state.recoveryRequired && event?.type === "data-replaced") {
+            report("");
+            if (globalThis.bootstrap?.Modal) {
+                document.querySelectorAll("[data-add-task]").forEach((button) => {
+                    button.disabled = false;
+                    button.title = "Add a task";
+                });
+            }
+        }
     });
 
     const feedback = createFeedback();
