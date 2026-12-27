@@ -51,8 +51,8 @@ function syncBulkToolbar(allTasks, visibleTasks) {
     if (bulk.count.textContent !== label) bulk.count.textContent = label;
     bulk.complete.disabled = unavailable || !canComplete;
     bulk.remove.disabled = unavailable || !taskDialogs || count === 0;
-    bulk.clearCompleted.disabled = unavailable || !taskDialogs ||
-        !allTasks.some((task) => task.completed);
+    bulk.clearCompleted.disabled =
+        unavailable || !taskDialogs || !allTasks.some((task) => task.completed);
 }
 
 function syncCategories() {
@@ -69,8 +69,10 @@ function syncCategories() {
 function syncDefaultSort() {
     const defaults = state.getSettings().defaultSort;
     // Follow changed defaults unless the user has overridden the current sort.
-    if (query.sortBy === previousDefaultSort.field &&
-        query.direction === previousDefaultSort.direction) {
+    if (
+        query.sortBy === previousDefaultSort.field &&
+        query.direction === previousDefaultSort.direction
+    ) {
         query.sortBy = defaults.field;
         query.direction = defaults.direction;
     }
@@ -84,8 +86,8 @@ function syncControls() {
     }
     controls.search.disabled = state.recoveryRequired;
     filterFields.disabled = state.recoveryRequired;
-    clearButton.disabled = state.recoveryRequired ||
-        isDefaultTaskQuery(query, state.getSettings().defaultSort);
+    clearButton.disabled =
+        state.recoveryRequired || isDefaultTaskQuery(query, state.getSettings().defaultSort);
 }
 
 function render() {
@@ -160,7 +162,9 @@ bulk.complete.addEventListener("click", () => {
     selection.clear();
     render();
     controls.search.focus();
-    feedback.success(changed.length + (changed.length === 1 ? " task completed." : " tasks completed."));
+    feedback.success(
+        changed.length + (changed.length === 1 ? " task completed." : " tasks completed.")
+    );
 });
 
 bulk.remove.addEventListener("click", () => {
@@ -169,7 +173,10 @@ bulk.remove.addEventListener("click", () => {
 
 bulk.clearCompleted.addEventListener("click", () => {
     if (!bulk.clearCompleted.disabled) {
-        const ids = state.getTasks().filter((task) => task.completed).map((task) => task.id);
+        const ids = state
+            .getTasks()
+            .filter((task) => task.completed)
+            .map((task) => task.id);
         taskDialogs.openBulkDelete(ids, bulk.clearCompleted, { clearCompleted: true });
     }
 });
@@ -201,7 +208,9 @@ elements.list.addEventListener("change", (event) => {
         return;
     }
     if (completed !== task.completed) {
-        feedback.success(completed ? "Task completed successfully." : "Task reopened successfully.");
+        feedback.success(
+            completed ? "Task completed successfully." : "Task reopened successfully."
+        );
     }
 });
 
@@ -211,14 +220,23 @@ elements.list.addEventListener("click", (event) => {
     const id = button.closest("[data-task-id]")?.dataset.taskId;
     if (!state.getTask(id)) return;
     switch (button.dataset.taskAction) {
-        case "details": taskDialogs.openDetails(id, button); break;
-        case "edit": taskDialogs.openEdit(id, button); break;
-        case "delete": taskDialogs.openDelete(id, button); break;
+        case "details":
+            taskDialogs.openDetails(id, button);
+            break;
+        case "edit":
+            taskDialogs.openEdit(id, button);
+            break;
+        case "delete":
+            taskDialogs.openDelete(id, button);
+            break;
     }
 });
 
 // Only successful AppState commits trigger list updates.
-state.subscribe(() => { renderSearch.cancel(); render(); });
+state.subscribe(() => {
+    renderSearch.cancel();
+    render();
+});
 render();
 
 // Recheck local due dates when returning to this page.

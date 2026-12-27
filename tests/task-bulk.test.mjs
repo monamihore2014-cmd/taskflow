@@ -12,8 +12,15 @@ function fixture() {
     const make = (id, completed, day) => {
         const timestamp = "2020-01-0" + day + "T00:00:00.000Z";
         return {
-            id, title: "Task " + id, description: "", category: "Work", priority: "Medium",
-            dueDate: null, completed, createdAt: timestamp, updatedAt: timestamp,
+            id,
+            title: "Task " + id,
+            description: "",
+            category: "Work",
+            priority: "Medium",
+            dueDate: null,
+            completed,
+            createdAt: timestamp,
+            updatedAt: timestamp,
             completedAt: completed ? timestamp : null
         };
     };
@@ -40,8 +47,20 @@ function setup(initial = JSON.stringify(fixture())) {
         notifications++;
     });
     return {
-        state, storage, get raw() { return raw; }, get writes() { return writes; },
-        get notifications() { return notifications; }, failWrites() { fail = true; }
+        state,
+        storage,
+        get raw() {
+            return raw;
+        },
+        get writes() {
+            return writes;
+        },
+        get notifications() {
+            return notifications;
+        },
+        failWrites() {
+            fail = true;
+        }
     };
 }
 
@@ -49,7 +68,10 @@ test("bulk completion validates IDs and updates only incomplete selected tasks",
     const data = fixture();
     const manager = new TaskManager(data.tasks, data.categories);
     const result = manager.completeMany(["a", "b", "a"]);
-    assert.deepEqual(result.tasks.map((task) => task.id), ["a"]);
+    assert.deepEqual(
+        result.tasks.map((task) => task.id),
+        ["a"]
+    );
     assert.equal(result.manager.getById("a").completed, true);
     assert.equal(result.manager.getById("a").completedAt, result.manager.getById("a").updatedAt);
     assert.deepEqual(result.manager.getById("b").toJSON(), data.tasks[1]);
@@ -66,20 +88,30 @@ test("bulk deletion keeps original manager, ignores duplicate IDs and retains or
     const data = fixture();
     const manager = new TaskManager(data.tasks, data.categories);
     const result = manager.removeMany(["c", "a", "c"]);
-    assert.deepEqual(result.tasks.map((task) => task.id), ["a", "c"]);
+    assert.deepEqual(
+        result.tasks.map((task) => task.id),
+        ["a", "c"]
+    );
     assert.deepEqual(result.manager.toJSON(), [data.tasks[1]]);
     assert.deepEqual(manager.toJSON(), data.tasks);
 });
 test("clear completed removes only completed tasks", () => {
     const data = fixture();
     const result = new TaskManager(data.tasks, data.categories).clearCompleted();
-    assert.deepEqual(result.tasks.map((task) => task.id), ["b"]);
+    assert.deepEqual(
+        result.tasks.map((task) => task.id),
+        ["b"]
+    );
     assert.deepEqual(result.manager.toJSON(), [data.tasks[0], data.tasks[2]]);
 });
 test("empty and already-completed batches do not construct new managers", () => {
     const data = fixture();
     const manager = new TaskManager(data.tasks, data.categories);
-    for (const result of [manager.completeMany([]), manager.completeMany(["b"]), manager.removeMany([])]) {
+    for (const result of [
+        manager.completeMany([]),
+        manager.completeMany(["b"]),
+        manager.removeMany([])
+    ]) {
         assert.equal(result.manager, manager);
         assert.deepEqual(result.tasks, []);
     }
@@ -107,11 +139,17 @@ test("AppState deletes multiple tasks with exactly one save and notification", (
     assert.equal(f.state.deleteTasks(["a", "c"]).length, 2);
     assert.equal(f.writes, 1);
     assert.equal(f.notifications, 1);
-    assert.deepEqual(new AppState(f.storage).getTasks().map((task) => task.id), ["b"]);
+    assert.deepEqual(
+        new AppState(f.storage).getTasks().map((task) => task.id),
+        ["b"]
+    );
 });
 test("AppState clears all completed tasks, independent of the current query", () => {
     const f = setup();
-    assert.deepEqual(queryTasks(f.state.getTasks(), { status: "active" }).map((task) => task.id), ["a", "c"]);
+    assert.deepEqual(
+        queryTasks(f.state.getTasks(), { status: "active" }).map((task) => task.id),
+        ["a", "c"]
+    );
     assert.equal(f.state.clearCompletedTasks().length, 1);
     assert.equal(f.writes, 1);
     assert.equal(f.notifications, 1);
@@ -138,7 +176,10 @@ for (const [name, operation] of [
         const before = f.state.getSnapshot();
         const raw = f.raw;
         f.failWrites();
-        assert.throws(() => operation(f.state), (error) => error.code === "WRITE_FAILED");
+        assert.throws(
+            () => operation(f.state),
+            (error) => error.code === "WRITE_FAILED"
+        );
         assert.deepEqual(f.state.getSnapshot(), before);
         assert.equal(f.raw, raw);
         assert.equal(f.writes, 0);
@@ -166,7 +207,12 @@ test("individual selection is independent of completion and reports mixed state"
     const selection = new TaskSelection();
     selection.reconcile(fixture().tasks);
     selection.toggle("a", true);
-    assert.deepEqual(selection.summary, { count: 1, allChecked: false, indeterminate: true, canComplete: true });
+    assert.deepEqual(selection.summary, {
+        count: 1,
+        allChecked: false,
+        indeterminate: true,
+        canComplete: true
+    });
     selection.toggle("a", false);
     selection.toggle("b", true);
     assert.equal(selection.summary.canComplete, false);
@@ -212,7 +258,12 @@ test("empty lists and unknown IDs cannot become selected; clearing does not muta
     selection.reconcile([]);
     selection.selectAll(true);
     selection.toggle("unknown", true);
-    assert.deepEqual(selection.summary, { count: 0, allChecked: false, indeterminate: false, canComplete: false });
+    assert.deepEqual(selection.summary, {
+        count: 0,
+        allChecked: false,
+        indeterminate: false,
+        canComplete: false
+    });
     selection.reconcile(fixture().tasks);
     selection.selectAll(true);
     selection.ids.pop();

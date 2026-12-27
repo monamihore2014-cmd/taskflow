@@ -6,14 +6,11 @@ export function createThemeController({
     mediaQuery = window.matchMedia("(prefers-color-scheme: dark)"),
     initialPreference = DEFAULT_THEME
 } = {}) {
-    let preference = isThemeMode(initialPreference)
-        ? initialPreference
-        : DEFAULT_THEME;
+    let preference = isThemeMode(initialPreference) ? initialPreference : DEFAULT_THEME;
 
     function apply() {
-        const resolved = preference === "system"
-            ? (mediaQuery.matches ? "dark" : "light")
-            : preference;
+        const resolved =
+            preference === "system" ? (mediaQuery.matches ? "dark" : "light") : preference;
         root.setAttribute("data-bs-theme", resolved);
     }
 

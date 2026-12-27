@@ -1,0 +1,77 @@
+# TaskFlow — Technical QA and manual acceptance results
+
+Snapshot date: 27 December 2026. This is a real automated-results record plus an **unfinished manual acceptance record**. Fill all pending entries with observed evidence on the Windows project. Do not substitute planned expectations for actual results.
+
+## Recorded evidence
+
+| Check                                         | Actual                                                                           | Status                  |
+| --------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------- |
+| Node domain, service, UI and regression tests | 327 passed, 0 failed, 0 skipped                                                  | Pass                    |
+| ESLint                                        | 0 errors, 0 warnings                                                             | Pass                    |
+| Prettier                                      | All matched files use configured code style                                      | Pass                    |
+| Static HTML validation                        | All 4 files pass html-validate                                                   | Pass                    |
+| Bootstrap dropdown and toast DOM smoke test   | Real Bootstrap JS, jsdom; display, selection, Escape focus return, toast dismiss | Pass (DOM only)         |
+| Contrast token pairs                          | Light minimum text 5.13, badges 5.49, controls/focus 3.34; dark 7.70, 7.93, 4.64 | Pass (token pairs only) |
+| 220 Task list regression                      | All rows rendered, row reuse, query to one result                                | Pass (DOM only)         |
+| Real Chromium and Firefox                     | Missing executable; download blocked                                             | Blocked                 |
+| Lighthouse                                    | Chrome debugging port could not be obtained                                      | Blocked                 |
+| Manual acceptance                             | 50 planned cases in test-plan.md, none executed manually here                    | Pending                 |
+
+## Required real browser matrix
+
+Repeat on each of the four pages, each theme (Light, Dark and Follow system; change OS preference in system mode), each viewport, and both browsers. Record browser version, OS, actual outcome and screenshot/evidence reference. Mark failures, not just passes. Browser runner is a starting point; inspect results and visually verify.
+
+| Viewport | Chrome  | Firefox/Edge | Evidence / notes |
+| -------: | ------- | ------------ | ---------------- |
+|    320px | Pending | Pending      |                  |
+|    375px | Pending | Pending      |                  |
+|    768px | Pending | Pending      |                  |
+|   1024px | Pending | Pending      |                  |
+|   1440px | Pending | Pending      |                  |
+|   1920px | Pending | Pending      |                  |
+
+## Keyboard and accessibility checks
+
+| Check                                     | Expected                                                                                              | Actual  | Status  |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------- | ------- |
+| Skip link                                 | Visible when focused; goes to main                                                                    | Pending | Pending |
+| Navigation                                | All routes selectable; one active item; sticky desktop sidebar                                        | Pending | Pending |
+| Mobile menu and Appearance                | Keyboard opening/closing, radio arrow keys, Escape, correct focus order                               | Pending | Pending |
+| Add, edit, details and delete modal       | Focus enters appropriate control; Tab/Shift+Tab contained; Escape closes; focus returns appropriately | Pending | Pending |
+| Category, import, sample and reset modals | Correct initial focus, focus trap/return, errors announced                                            | Pending | Pending |
+| Toast close and action                    | Accessible label, status/error announcement, sensible focus return                                    | Pending | Pending |
+| Form errors                               | Labels associated, text messages clear, focus first invalid control                                   | Pending | Pending |
+| Real computed contrast/axe                | Review Light/Dark/System and all report violations/incomplete checks                                  | Pending | Pending |
+| 44px targets & zoom                       | Touch controls usable at 320/375px; 200% zoom no clipped content                                      | Pending | Pending |
+| Screen reader                             | Table/card labels, groups, progress and live regions intelligible                                     | Pending | Pending |
+| 220 tasks                                 | Measure real render, filter latency, sticky layout, scroll, long title                                | Pending | Pending |
+
+## Lighthouse evidence
+
+Targets: Performance >= 85; Accessibility >= 90; Best Practices >= 90; SEO >= 80. Record actual numeric scores, not estimated values.
+
+| Page      | Mode    | Performance | Accessibility | Best Practices | SEO | Result  |
+| --------- | ------- | ----------: | ------------: | -------------: | --: | ------- |
+| Dashboard | Mobile  |           — |             — |              — |   — | Blocked |
+| Dashboard | Desktop |           — |             — |              — |   — | Blocked |
+| Tasks     | Mobile  |           — |             — |              — |   — | Blocked |
+| Tasks     | Desktop |           — |             — |              — |   — | Blocked |
+| Upcoming  | Mobile  |           — |             — |              — |   — | Blocked |
+| Upcoming  | Desktop |           — |             — |              — |   — | Blocked |
+| Settings  | Mobile  |           — |             — |              — |   — | Blocked |
+| Settings  | Desktop |           — |             — |              — |   — | Blocked |
+
+## Final manual test sign-off
+
+- Tester: Monami Hore
+- Tested commit SHA: Pending
+- Date and environment: Pending
+- Chrome version: Pending
+- Second browser/version: Pending
+- 50 functional cases: fill actual and status columns in [test-plan.md](test-plan.md).
+- Critical failures and fixes: Pending
+- Retest outcome: Pending
+- Deployment URL and deployed regression: Pending
+- Release decision: Pending — browser and manual checks not completed.
+
+See [technical-qa.md](technical-qa.md) for implementation decisions and reproducible verification steps.

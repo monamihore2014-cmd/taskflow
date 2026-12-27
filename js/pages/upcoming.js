@@ -23,7 +23,10 @@ for (const group of details) {
             viewStorage.saveUpcomingView(open);
             warned = false;
         } catch {
-            if (!warned) feedback.error("Could not remember expanded groups. You can still use all task actions.");
+            if (!warned)
+                feedback.error(
+                    "Could not remember expanded groups. You can still use all task actions."
+                );
             warned = true;
         }
     });

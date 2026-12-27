@@ -3,8 +3,12 @@ import assert from "node:assert/strict";
 import { Task } from "../js/models/task.js";
 import { createDefaultData, isThemeMode } from "../js/utils/constants.js";
 import {
-    validateTitle, validateDescription, validateDueDate,
-    validatePriority, validateCategory, ValidationError
+    validateTitle,
+    validateDescription,
+    validateDueDate,
+    validatePriority,
+    validateCategory,
+    ValidationError
 } from "../js/utils/validation.js";
 import { localDateKey } from "../js/utils/dates.js";
 
@@ -54,14 +58,23 @@ test("creation produces exactly ten stored properties and defaults", () => {
 });
 test("rehydration preserves persisted identity and times", () => {
     const task = Task.create(input, categories);
-    assert.deepEqual(Task.fromJSON(JSON.parse(JSON.stringify(task)), categories).toJSON(), task.toJSON());
+    assert.deepEqual(
+        Task.fromJSON(JSON.parse(JSON.stringify(task)), categories).toJSON(),
+        task.toJSON()
+    );
     assert.throws(() => Task.fromJSON({ title: "Only title" }, categories), ValidationError);
 });
 test("completion and timestamp invariants", () => {
     const raw = Task.create(input, categories).toJSON();
     assert.throws(() => Task.fromJSON({ ...raw, completed: true }, categories), ValidationError);
-    assert.throws(() => Task.fromJSON({ ...raw, updatedAt: "2000-01-01T00:00:00.000Z" }, categories), ValidationError);
-    assert.throws(() => Task.fromJSON({ ...raw, createdAt: "not a date" }, categories), ValidationError);
+    assert.throws(
+        () => Task.fromJSON({ ...raw, updatedAt: "2000-01-01T00:00:00.000Z" }, categories),
+        ValidationError
+    );
+    assert.throws(
+        () => Task.fromJSON({ ...raw, createdAt: "not a date" }, categories),
+        ValidationError
+    );
     const done = Task.fromJSON({ ...raw, completed: true, completedAt: raw.updatedAt }, categories);
     assert.equal(done.status, "completed");
 });
@@ -75,5 +88,7 @@ test("serialization cannot mutate the underlying snapshot", () => {
     const record = task.toJSON();
     record.title = "Changed";
     assert.equal(task.title, "Review notes");
-    assert.throws(() => { task.id = "replacement"; }, TypeError);
+    assert.throws(() => {
+        task.id = "replacement";
+    }, TypeError);
 });

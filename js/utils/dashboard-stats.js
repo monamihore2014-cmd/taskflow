@@ -13,7 +13,10 @@ export function dashboardGreeting(userName, now = new Date()) {
 
 export function dashboardDateLabel(date, short = false) {
     return new Intl.DateTimeFormat(undefined, {
-        weekday: short ? "short" : "long", day: "numeric", month: "short", year: "numeric"
+        weekday: short ? "short" : "long",
+        day: "numeric",
+        month: "short",
+        year: "numeric"
     }).format(date);
 }
 
@@ -48,12 +51,14 @@ export function getDashboardStats(tasks, categories, now = new Date()) {
         completed,
         overdue,
         dueToday: todayTasks.length,
-        completionPercent: total ? Math.round(completed / total * 100) : 0,
+        completionPercent: total ? Math.round((completed / total) * 100) : 0,
         priorities: [...priorityCounts].map(([label, count]) => ({ label, count })),
         categories: [...categoryCounts].map(([label, count]) => ({ label, count })),
-        todayTasks: todayTasks.sort((a, b) =>
-            PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority)),
-        recentTasks: completedTasks.sort((a, b) =>
-            Date.parse(b.completedAt) - Date.parse(a.completedAt)).slice(0, RECENT_TASK_LIMIT)
+        todayTasks: todayTasks.sort(
+            (a, b) => PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority)
+        ),
+        recentTasks: completedTasks
+            .sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt))
+            .slice(0, RECENT_TASK_LIMIT)
     };
 }

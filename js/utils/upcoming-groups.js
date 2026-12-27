@@ -37,9 +37,12 @@ function compare(a, b) {
 
 function compareTasks(a, b) {
     // Soonest first, then highest priority, oldest creation and stable ID.
-    return compare(a.dueDate ?? "", b.dueDate ?? "") ||
+    return (
+        compare(a.dueDate ?? "", b.dueDate ?? "") ||
         TASK_PRIORITIES.indexOf(b.priority) - TASK_PRIORITIES.indexOf(a.priority) ||
-        compare(a.createdAt, b.createdAt) || compare(a.id, b.id);
+        compare(a.createdAt, b.createdAt) ||
+        compare(a.id, b.id)
+    );
 }
 
 // One local date reference for the entire projection. Completed tasks never

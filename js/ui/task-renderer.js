@@ -1,11 +1,16 @@
 import { localDateKey } from "../utils/dates.js";
 
 const CATEGORY_STYLES = new Map([
-    ["Work", "work"], ["Study", "study"], ["Personal", "personal"],
-    ["Health", "health"], ["Other", "other"]
+    ["Work", "work"],
+    ["Study", "study"],
+    ["Personal", "personal"],
+    ["Health", "health"],
+    ["Other", "other"]
 ]);
 const STATUS_LABELS = new Map([
-    ["active", "Active"], ["completed", "Completed"], ["overdue", "Overdue"]
+    ["active", "Active"],
+    ["completed", "Completed"],
+    ["overdue", "Overdue"]
 ]);
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -16,7 +21,8 @@ export function taskDueDate(dueDate, completed, today = localDateKey()) {
     }
     const date = new Date(dueDate + "T00:00:00.000Z");
     const absolute = new Intl.DateTimeFormat(undefined, {
-        month: "short", day: "numeric",
+        month: "short",
+        day: "numeric",
         ...(dueDate.slice(0, 4) === today.slice(0, 4) ? {} : { year: "numeric" }),
         timeZone: "UTC"
     }).format(date);
@@ -134,7 +140,8 @@ function updateRow(row, task, { recoveryRequired, dialogsAvailable, today, selec
 
     for (const button of row.querySelectorAll("[data-task-action]")) {
         const action = button.dataset.taskAction;
-        const label = action === "details" ? "Details for " : action === "edit" ? "Edit " : "Delete ";
+        const label =
+            action === "details" ? "Details for " : action === "edit" ? "Edit " : "Delete ";
         button.setAttribute("aria-label", label + task.title);
         button.title = label + task.title;
         button.disabled = !dialogsAvailable || (action !== "details" && recoveryRequired);
@@ -143,9 +150,16 @@ function updateRow(row, task, { recoveryRequired, dialogsAvailable, today, selec
 
 // A single responsive table; CSS turns its rows into cards at smaller widths.
 // Reuse rows by ID so committed edits retain the same action buttons and focus.
-export function renderTaskList({
-    list, tableContainer, emptyState, emptyTitle, emptyMessage, emptyAdd, emptyClear, result
-}, tasks, { recoveryRequired = false, dialogsAvailable = true, totalCount = tasks.length, selectedIds = new Set() } = {}) {
+export function renderTaskList(
+    { list, tableContainer, emptyState, emptyTitle, emptyMessage, emptyAdd, emptyClear, result },
+    tasks,
+    {
+        recoveryRequired = false,
+        dialogsAvailable = true,
+        totalCount = tasks.length,
+        selectedIds = new Set()
+    } = {}
+) {
     const visibleTasks = recoveryRequired ? [] : tasks;
     const today = localDateKey();
     const rows = new Map([...list.children].map((row) => [row.dataset.taskId, row]));
@@ -167,12 +181,16 @@ export function renderTaskList({
     tableContainer.hidden = empty;
     emptyState.hidden = !empty;
     const noMatch = empty && totalCount > 0 && !recoveryRequired;
-    emptyTitle.textContent = recoveryRequired ? "Tasks unavailable" :
-        noMatch ? "No matching tasks" : "No tasks yet";
+    emptyTitle.textContent = recoveryRequired
+        ? "Tasks unavailable"
+        : noMatch
+          ? "No matching tasks"
+          : "No tasks yet";
     emptyMessage.textContent = recoveryRequired
         ? "Saved tasks could not be loaded. Recover your saved data before making changes."
-        : noMatch ? "Try a different search or clear your filters."
-        : "Add your first task to start organizing your day.";
+        : noMatch
+          ? "Try a different search or clear your filters."
+          : "Add your first task to start organizing your day.";
     emptyAdd.hidden = recoveryRequired || noMatch || !dialogsAvailable;
     emptyClear.hidden = !noMatch;
     if (recoveryRequired) result.textContent = "Task count unavailable";

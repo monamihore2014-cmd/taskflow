@@ -16,8 +16,12 @@ const widgets = createWidgetController({
     weatherService: new WeatherService({ api, cache }),
     render: renderWidget
 });
-document.getElementById("dashboard-new-quote").addEventListener("click", () => widgets.refresh("quote"));
-document.getElementById("dashboard-refresh-weather").addEventListener("click", () => widgets.refresh("weather"));
+document
+    .getElementById("dashboard-new-quote")
+    .addEventListener("click", () => widgets.refresh("quote"));
+document
+    .getElementById("dashboard-refresh-weather")
+    .addEventListener("click", () => widgets.refresh("weather"));
 
 function render(now = new Date()) {
     clockKey = localDateKey(now) + ":" + now.getHours();

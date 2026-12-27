@@ -66,8 +66,8 @@ function updateRow(row, task, todayKey, dialogsAvailable) {
         time.dateTime = task.dueDate;
         time.textContent = due.absolute;
     }
-    dueArea.querySelector("[data-due-label]").textContent = task.dueDate === null ?
-        " No due date" : " · " + due.relative;
+    dueArea.querySelector("[data-due-label]").textContent =
+        task.dueDate === null ? " No due date" : " · " + due.relative;
 
     for (const button of row.querySelectorAll("[data-upcoming-action]")) {
         const label = (button.dataset.upcomingAction === "edit" ? "Edit " : "Delete ") + task.title;
@@ -79,7 +79,12 @@ function updateRow(row, task, todayKey, dialogsAvailable) {
 
 // Preserve details nodes and row identity across renders. The same row can
 // move between groups after edits; accordion state stays untouched.
-export function renderUpcoming({ tasks, recoveryRequired = false, dialogsAvailable = true, now = new Date() }) {
+export function renderUpcoming({
+    tasks,
+    recoveryRequired = false,
+    dialogsAvailable = true,
+    now = new Date()
+}) {
     const container = document.querySelector(".tf-upcoming-groups");
     const { todayKey, groups } = groupUpcomingTasks(recoveryRequired ? [] : tasks, now);
     const date = document.getElementById("upcoming-date");
@@ -88,8 +93,14 @@ export function renderUpcoming({ tasks, recoveryRequired = false, dialogsAvailab
 
     const focused = document.activeElement;
     const focusedGroup = focused?.closest(".tf-upcoming-task")?.closest("details");
-    const rows = new Map([...container.querySelectorAll("[data-task-id]")].map((row) => [row.dataset.taskId, row]));
-    const visibleIds = new Set(Object.values(groups).flat().map((task) => task.id));
+    const rows = new Map(
+        [...container.querySelectorAll("[data-task-id]")].map((row) => [row.dataset.taskId, row])
+    );
+    const visibleIds = new Set(
+        Object.values(groups)
+            .flat()
+            .map((task) => task.id)
+    );
     for (const [id, row] of rows) {
         if (!visibleIds.has(id)) row.remove();
     }
@@ -98,10 +109,14 @@ export function renderUpcoming({ tasks, recoveryRequired = false, dialogsAvailab
         const details = container.querySelector('[data-group="' + key + '"]');
         const list = details.querySelector("ul");
         const groupTasks = groups[key];
-        details.querySelector("[data-group-count]").textContent = recoveryRequired ? "—" : String(groupTasks.length);
+        details.querySelector("[data-group-count]").textContent = recoveryRequired
+            ? "—"
+            : String(groupTasks.length);
         const empty = details.querySelector(".tf-upcoming-empty");
         empty.hidden = groupTasks.length > 0;
-        empty.textContent = recoveryRequired ? "Saved task data is unavailable." : EMPTY_MESSAGES[key];
+        empty.textContent = recoveryRequired
+            ? "Saved task data is unavailable."
+            : EMPTY_MESSAGES[key];
         list.hidden = groupTasks.length === 0;
 
         groupTasks.forEach((task, index) => {
@@ -112,7 +127,8 @@ export function renderUpcoming({ tasks, recoveryRequired = false, dialogsAvailab
     }
 
     if (focusedGroup && document.activeElement !== focused) {
-        if (focused.isConnected && focused.closest("details").open) focused.focus({ preventScroll: true });
+        if (focused.isConnected && focused.closest("details").open)
+            focused.focus({ preventScroll: true });
         else focusedGroup.querySelector("summary").focus();
     }
 }

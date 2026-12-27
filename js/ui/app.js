@@ -17,14 +17,18 @@ export function initializePage(activePage) {
     }
 
     if (state.recoveryRequired) {
-        report("Saved data could not be loaded. Using temporary defaults. Changes are disabled until recovery.");
+        report(
+            "Saved data could not be loaded. Using temporary defaults. Changes are disabled until recovery."
+        );
     }
 
     // Keep the current page stable if another tab writes, but make the conflict clear.
     // AppState compares its persisted baseline before every write.
     window.addEventListener("storage", (event) => {
         if (event.key === STORAGE_KEY || event.key === null) {
-            report("TaskFlow data changed in another tab. Refresh this page before making changes.");
+            report(
+                "TaskFlow data changed in another tab. Refresh this page before making changes."
+            );
         }
     });
 
@@ -54,7 +58,9 @@ export function initializePage(activePage) {
     }
     syncProfile(state.getSettings());
     if (state.recoveryRequired) {
-        document.querySelectorAll('#app-header input[name="app-theme"]').forEach((input) => { input.disabled = true; });
+        document.querySelectorAll('#app-header input[name="app-theme"]').forEach((input) => {
+            input.disabled = true;
+        });
     }
 
     state.subscribe(({ settings }, event) => {

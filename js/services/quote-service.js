@@ -9,8 +9,14 @@ export const FALLBACK_QUOTE = Object.freeze({
 });
 
 export function validateQuote(value) {
-    if (typeof value?.quote !== "string" || typeof value?.author !== "string" ||
-        !value.quote.trim() || !value.author.trim() || value.quote.length > 1000 || value.author.length > 150) {
+    if (
+        typeof value?.quote !== "string" ||
+        typeof value?.author !== "string" ||
+        !value.quote.trim() ||
+        !value.author.trim() ||
+        value.quote.length > 1000 ||
+        value.author.length > 150
+    ) {
         throw new ApiError("INVALID_RESPONSE", "The quote service returned invalid data.");
     }
     return { quote: value.quote.trim(), author: value.author.trim() };
@@ -42,7 +48,8 @@ export class QuoteService {
         });
         // A response initiated before midnight must not become the next day's quote.
         if (day !== localDateKey(new Date(this.clock()))) return this.load();
-        if (result.status === "error") return { ...result, status: "fallback", value: FALLBACK_QUOTE };
+        if (result.status === "error")
+            return { ...result, status: "fallback", value: FALLBACK_QUOTE };
         return result;
     }
 }

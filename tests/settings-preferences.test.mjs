@@ -11,14 +11,22 @@ import { createTaskQuery, queryTasks } from "../js/utils/task-query.js";
 import { dashboardGreeting } from "../js/utils/dashboard-stats.js";
 
 const location = { label: "Delhi, India", latitude: 28.6, longitude: 77.2 };
-const input = { weatherCity: "Kolkata", temperatureUnit: "celsius", showQuote: true, showWeather: true };
+const input = {
+    weatherCity: "Kolkata",
+    temperatureUnit: "celsius",
+    showQuote: true,
+    showWeather: true
+};
 function setup({ initial = null, lookup = async () => location } = {}) {
     let raw = initial;
     let writes = 0;
     let fail = false;
     const calls = [];
     const storage = new StorageService({
-        getItem: (key) => { assert.equal(key, STORAGE_KEY); return raw; },
+        getItem: (key) => {
+            assert.equal(key, STORAGE_KEY);
+            return raw;
+        },
         setItem: (key, value) => {
             assert.equal(key, STORAGE_KEY);
             if (fail) throw Error("quota");
@@ -27,16 +35,38 @@ function setup({ initial = null, lookup = async () => location } = {}) {
         }
     });
     const state = new AppState(storage);
-    const controller = createSettingsController({ state, weatherService: {
-        lookupCity(city) { calls.push(city); return lookup(city); }
-    } });
-    return { state, controller, storage, calls, get writes() { return writes; },
-        get raw() { return raw; }, failWrites() { fail = true; } };
+    const controller = createSettingsController({
+        state,
+        weatherService: {
+            lookupCity(city) {
+                calls.push(city);
+                return lookup(city);
+            }
+        }
+    });
+    return {
+        state,
+        controller,
+        storage,
+        calls,
+        get writes() {
+            return writes;
+        },
+        get raw() {
+            return raw;
+        },
+        failWrites() {
+            fail = true;
+        }
+    };
 }
 const field = (expected) => (error) => error.field === expected;
 function deferred() {
     let resolve, reject;
-    const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
+    const promise = new Promise((yes, no) => {
+        resolve = yes;
+        reject = no;
+    });
     return { promise, resolve, reject };
 }
 
@@ -85,7 +115,9 @@ test("no-op trimmed profile saves do not republish or write", () => {
     assert.equal(events, 0);
 });
 test("profile save failure keeps previous committed name", () => {
-    const h = setup(); h.controller.saveProfile("Monami"); const raw = h.raw;
+    const h = setup();
+    h.controller.saveProfile("Monami");
+    const raw = h.raw;
     h.failWrites();
     assert.throws(() => h.controller.saveProfile("New name"));
     assert.equal(h.raw, raw);
@@ -125,19 +157,34 @@ test("saved sorting is applied to actual Tasks projection", () => {
     h.state.createTask({ title: "Zulu task", category: "Study" });
     h.controller.saveSorting("title", "desc");
     const state = new AppState(h.storage);
-    assert.deepEqual(queryTasks(state.getTasks(), createTaskQuery(state.getSettings().defaultSort)).map(t => t.title), ["Zulu task", "Alpha task"]);
+    assert.deepEqual(
+        queryTasks(state.getTasks(), createTaskQuery(state.getSettings().defaultSort)).map(
+            (t) => t.title
+        ),
+        ["Zulu task", "Alpha task"]
+    );
 });
 test("invalid sorting is rejected before persistence", () => {
-    const h = setup(); const raw = h.raw;
+    const h = setup();
+    const raw = h.raw;
     assert.throws(() => h.controller.saveSorting("status", "asc"), field("defaultSort"));
     assert.throws(() => h.controller.saveSorting("title", "sideways"), field("defaultSort"));
     assert.equal(h.raw, raw);
 });
 test("widget toggles and Fahrenheit save together without checking unchanged city", async () => {
-    const h = setup(); const writes = h.writes;
-    await h.controller.saveWidgets({ ...input, temperatureUnit: "fahrenheit", showQuote: false, showWeather: false });
+    const h = setup();
+    const writes = h.writes;
+    await h.controller.saveWidgets({
+        ...input,
+        temperatureUnit: "fahrenheit",
+        showQuote: false,
+        showWeather: false
+    });
     const saved = new AppState(h.storage).getSettings();
-    assert.deepEqual([saved.temperatureUnit, saved.showQuote, saved.showWeather], ["fahrenheit", false, false]);
+    assert.deepEqual(
+        [saved.temperatureUnit, saved.showQuote, saved.showWeather],
+        ["fahrenheit", false, false]
+    );
     assert.equal(h.calls.length, 0);
     assert.equal(h.writes, writes + 1);
 });
@@ -149,8 +196,15 @@ test("case and whitespace changes to existing city need no verification request"
     assert.deepEqual(h.calls, []);
 });
 test("changed city waits for API validation then saves all four widget fields once", async () => {
-    const d = deferred(); const h = setup({ lookup: () => d.promise }); const raw = h.raw;
-    const pending = h.controller.saveWidgets({ ...input, weatherCity: " Delhi ", temperatureUnit: "fahrenheit", showQuote: false });
+    const d = deferred();
+    const h = setup({ lookup: () => d.promise });
+    const raw = h.raw;
+    const pending = h.controller.saveWidgets({
+        ...input,
+        weatherCity: " Delhi ",
+        temperatureUnit: "fahrenheit",
+        showQuote: false
+    });
     assert.equal(h.raw, raw);
     assert.deepEqual(h.calls, ["Delhi"]);
     d.resolve(location);
@@ -169,48 +223,84 @@ test("changed city is checked even when weather widget is switched off", async (
 });
 test("empty or overlong city rejected before lookup", async () => {
     const h = setup();
-    for (const weatherCity of [" ", "x".repeat(101)]) await assert.rejects(h.controller.saveWidgets({ ...input, weatherCity }), field("weatherCity"));
+    for (const weatherCity of [" ", "x".repeat(101)])
+        await assert.rejects(
+            h.controller.saveWidgets({ ...input, weatherCity }),
+            field("weatherCity")
+        );
     assert.deepEqual(h.calls, []);
     assert.equal(h.writes, 1);
 });
 test("invalid unit and non-boolean toggles rejected before lookup", async () => {
     const h = setup();
-    await assert.rejects(h.controller.saveWidgets({ ...input, weatherCity: "Delhi", temperatureUnit: "kelvin" }), field("temperatureUnit"));
-    await assert.rejects(h.controller.saveWidgets({ ...input, showQuote: "false" }), field("widgets"));
+    await assert.rejects(
+        h.controller.saveWidgets({ ...input, weatherCity: "Delhi", temperatureUnit: "kelvin" }),
+        field("temperatureUnit")
+    );
+    await assert.rejects(
+        h.controller.saveWidgets({ ...input, showQuote: "false" }),
+        field("widgets")
+    );
     await assert.rejects(h.controller.saveWidgets({ ...input, showWeather: 0 }), field("widgets"));
     assert.deepEqual(h.calls, []);
 });
 test("unknown city preserves entire widget group", async () => {
-    const h = setup({ lookup: async () => { throw new ApiError("CITY_NOT_FOUND", "missing"); } });
+    const h = setup({
+        lookup: async () => {
+            throw new ApiError("CITY_NOT_FOUND", "missing");
+        }
+    });
     const raw = h.raw;
-    await assert.rejects(h.controller.saveWidgets({ ...input, weatherCity: "Missing", showQuote: false }), /No matching city/);
+    await assert.rejects(
+        h.controller.saveWidgets({ ...input, weatherCity: "Missing", showQuote: false }),
+        /No matching city/
+    );
     assert.equal(h.raw, raw);
     assert.deepEqual(h.state.getSettings(), createDefaultData().settings);
 });
 test("offline, timeout, HTTP and malformed responses are recoverable validation failures", async () => {
     for (const code of ["NETWORK", "TIMEOUT", "HTTP", "INVALID_RESPONSE"]) {
-        const h = setup({ lookup: async () => { throw new ApiError(code, "failure"); } });
-        await assert.rejects(h.controller.saveWidgets({ ...input, weatherCity: "Delhi" }), /Could not verify the city/);
+        const h = setup({
+            lookup: async () => {
+                throw new ApiError(code, "failure");
+            }
+        });
+        await assert.rejects(
+            h.controller.saveWidgets({ ...input, weatherCity: "Delhi" }),
+            /Could not verify the city/
+        );
         assert.equal(h.writes, 1);
     }
 });
 test("same city preferences can save offline", async () => {
-    const h = setup({ lookup: async () => { throw Error("offline"); } });
+    const h = setup({
+        lookup: async () => {
+            throw Error("offline");
+        }
+    });
     await h.controller.saveWidgets({ ...input, showWeather: false });
     assert.equal(h.state.getSettings().showWeather, false);
     assert.equal(h.calls.length, 0);
 });
 test("lookup success followed by storage failure preserves previous settings", async () => {
-    const h = setup(); h.failWrites(); const raw = h.raw;
-    await assert.rejects(h.controller.saveWidgets({ ...input, weatherCity: "Delhi", showQuote: false }));
+    const h = setup();
+    h.failWrites();
+    const raw = h.raw;
+    await assert.rejects(
+        h.controller.saveWidgets({ ...input, weatherCity: "Delhi", showQuote: false })
+    );
     assert.equal(h.raw, raw);
     assert.equal(h.state.getSettings().weatherCity, "Kolkata");
 });
 test("pending city check prevents duplicate saves and unlocks after failure", async () => {
-    const d = deferred(); let count = 0;
-    const h = setup({ lookup: () => ++count === 1 ? d.promise : Promise.resolve(location) });
+    const d = deferred();
+    let count = 0;
+    const h = setup({ lookup: () => (++count === 1 ? d.promise : Promise.resolve(location)) });
     const p = h.controller.saveWidgets({ ...input, weatherCity: "Delhi" });
-    await assert.rejects(h.controller.saveWidgets({ ...input, weatherCity: "Delhi" }), /already in progress/);
+    await assert.rejects(
+        h.controller.saveWidgets({ ...input, weatherCity: "Delhi" }),
+        /already in progress/
+    );
     assert.equal(h.calls.length, 1);
     d.reject(new ApiError("NETWORK", "offline"));
     await assert.rejects(p);
@@ -218,7 +308,8 @@ test("pending city check prevents duplicate saves and unlocks after failure", as
     assert.equal(h.calls.length, 2);
 });
 test("pending city check preserves concurrent profile, theme and task commits", async () => {
-    const d = deferred(); const h = setup({ lookup: () => d.promise });
+    const d = deferred();
+    const h = setup({ lookup: () => d.promise });
     const p = h.controller.saveWidgets({ ...input, weatherCity: "Delhi" });
     h.controller.saveProfile("Monami");
     h.controller.saveTheme("dark");
@@ -232,7 +323,8 @@ test("pending city check preserves concurrent profile, theme and task commits", 
     assert.equal(state.getTasks().length, 1);
 });
 test("pending city check cannot overwrite newer widget state", async () => {
-    const d = deferred(); const h = setup({ lookup: () => d.promise });
+    const d = deferred();
+    const h = setup({ lookup: () => d.promise });
     const p = h.controller.saveWidgets({ ...input, weatherCity: "Delhi" });
     h.state.updateSettings({ temperatureUnit: "fahrenheit" });
     d.resolve(location);
@@ -246,17 +338,34 @@ test("settings recovery mode blocks all mutations and provider lookups", async (
     assert.throws(() => h.controller.saveProfile("Monami"), /needs recovery/);
     assert.throws(() => h.controller.saveTheme("light"), /needs recovery/);
     assert.throws(() => h.controller.saveSorting("title", "desc"), /needs recovery/);
-    await assert.rejects(h.controller.saveWidgets({ ...input, weatherCity: "Delhi" }), /needs recovery/);
+    await assert.rejects(
+        h.controller.saveWidgets({ ...input, weatherCity: "Delhi" }),
+        /needs recovery/
+    );
     assert.deepEqual(h.calls, []);
     assert.equal(h.raw, "{corrupt");
     assert.equal(h.writes, 0);
 });
 test("weather lookup uses only existing geocoding endpoint and encoded city name", async () => {
     const requests = [];
-    const api = new ApiService({ fetcher: async (url) => {
-        requests.push(new URL(url));
-        return { ok: true, json: async () => ({ results: [{ name: "São Paulo", country: "Brazil", latitude: -23.55, longitude: -46.63 }] }) };
-    } });
+    const api = new ApiService({
+        fetcher: async (url) => {
+            requests.push(new URL(url));
+            return {
+                ok: true,
+                json: async () => ({
+                    results: [
+                        {
+                            name: "São Paulo",
+                            country: "Brazil",
+                            latitude: -23.55,
+                            longitude: -46.63
+                        }
+                    ]
+                })
+            };
+        }
+    });
     const result = await new WeatherService({ api }).lookupCity(" São Paulo ");
     assert.equal(result.label, "São Paulo, Brazil");
     assert.equal(requests.length, 1);
@@ -264,14 +373,25 @@ test("weather lookup uses only existing geocoding endpoint and encoded city name
     assert.equal(requests[0].searchParams.get("name"), "São Paulo");
 });
 test("weather lookup rejects no match and invalid coordinates", async () => {
-    for (const [payload, code] of [[{}, "CITY_NOT_FOUND"], [{ results: [{ name: "Delhi", latitude: 180, longitude: 77 }] }, "INVALID_RESPONSE"]]) {
+    for (const [payload, code] of [
+        [{}, "CITY_NOT_FOUND"],
+        [{ results: [{ name: "Delhi", latitude: 180, longitude: 77 }] }, "INVALID_RESPONSE"]
+    ]) {
         const service = new WeatherService({ api: { get: async () => payload } });
         await assert.rejects(service.lookupCity("Delhi"), { code });
     }
 });
 test("direct city lookup rejects blank and oversized strings without network calls", async () => {
     let count = 0;
-    const service = new WeatherService({ api: { get: async () => { count++; return {}; } } });
-    for (const city of ["", "x".repeat(101), null]) await assert.rejects(service.lookupCity(city), { code: "INVALID_CITY" });
+    const service = new WeatherService({
+        api: {
+            get: async () => {
+                count++;
+                return {};
+            }
+        }
+    });
+    for (const city of ["", "x".repeat(101), null])
+        await assert.rejects(service.lookupCity(city), { code: "INVALID_CITY" });
     assert.equal(count, 0);
 });

@@ -67,13 +67,25 @@ Dashboard and Tasks use the revised references; Upcoming and Settings retain the
 - Sample data adds 12 relative-date tasks (six completed) without overwriting existing records; repeated loads add another set. Reset requires typing RESET and restores the empty default snapshot before clearing only TaskFlow API cache and session view keys. Auxiliary cleanup failures are reported separately; unrelated browser storage is preserved. Explicit replace or reset can recover unreadable saved data.
 - Final QA results, screenshots and deployment will be documented before submission.
 
-## Automated tests
+## Automated tests and technical QA
 
-Run from the project root:
+Use Node.js 24.15+ LTS (development tools only; TaskFlow still runs as static HTML/CSS/JS). From the project root:
 
-    node --test tests/*.test.mjs
+    npm ci
+    npm test
+    npm run lint
+    npm run format:check
+    npm run qa:html
 
-The suite includes 318 tests, including 14 new functional audit regression tests. See [functional audit](docs/functional-audit.md) and [manual test plan](docs/test-plan.md).
+For isolated browser QA, launch Live Server at http://127.0.0.1:5500/ (or set TASKFLOW_QA_URL to your local server):
+
+    npx playwright install chromium firefox
+    npm run qa:browser
+    npm run qa:lighthouse
+
+The browser runner uses synthetic data and writes evidence to the ignored qa-results directory. Lighthouse requires a working local Chrome installation. Neither runner substitutes for a hands-on review of normal, empty, loading/error and actual API states.
+
+See [technical QA report](docs/technical-qa.md), [functional audit](docs/functional-audit.md), and [manual test plan](docs/test-plan.md). Browser certification and deployment are pending until actual results are recorded.
 
 ## Live demo
 

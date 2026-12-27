@@ -1,9 +1,7 @@
 import { Task } from "./task.js";
 import { ValidationError } from "../utils/validation.js";
 
-const EDITABLE_FIELDS = Object.freeze([
-    "title", "description", "category", "priority", "dueDate"
-]);
+const EDITABLE_FIELDS = Object.freeze(["title", "description", "category", "priority", "dueDate"]);
 
 // Use a non-decreasing timestamp even if the device clock moves backward.
 function nextTimestamp(task) {
@@ -22,9 +20,15 @@ export class TaskManager {
         if (!Array.isArray(tasks) || !Array.isArray(categories)) {
             throw new ValidationError("tasks", "Tasks and categories must be arrays.");
         }
-        if (categories.some((category) =>
-            !category || typeof category.name !== "string" ||
-            !category.name.trim() || category.name !== category.name.trim())) {
+        if (
+            categories.some(
+                (category) =>
+                    !category ||
+                    typeof category.name !== "string" ||
+                    !category.name.trim() ||
+                    category.name !== category.name.trim()
+            )
+        ) {
             throw new ValidationError("category", "Invalid category collection.");
         }
 
@@ -33,17 +37,19 @@ export class TaskManager {
         );
         const ids = new Set();
 
-        this.#tasks = Object.freeze(tasks.map((record) => {
-            const task = Task.fromJSON(
-                record instanceof Task ? record.toJSON() : record,
-                this.#categories
-            );
-            if (ids.has(task.id)) {
-                throw new ValidationError("id", "Duplicate task ID.");
-            }
-            ids.add(task.id);
-            return Object.freeze(task);
-        }));
+        this.#tasks = Object.freeze(
+            tasks.map((record) => {
+                const task = Task.fromJSON(
+                    record instanceof Task ? record.toJSON() : record,
+                    this.#categories
+                );
+                if (ids.has(task.id)) {
+                    throw new ValidationError("id", "Duplicate task ID.");
+                }
+                ids.add(task.id);
+                return Object.freeze(task);
+            })
+        );
     }
 
     getAll() {
@@ -67,7 +73,7 @@ export class TaskManager {
 
     #replace(task) {
         const manager = new TaskManager(
-            this.#tasks.map((current) => current.id === task.id ? task : current),
+            this.#tasks.map((current) => (current.id === task.id ? task : current)),
             this.#categories
         );
         return { manager, task: manager.getById(task.id) };
@@ -78,7 +84,11 @@ export class TaskManager {
     withCategories(categories, replacement = null) {
         const now = Date.now();
         const records = this.#tasks.map((task) => {
-            if (!replacement || task.category !== replacement.from || replacement.from === replacement.to) {
+            if (
+                !replacement ||
+                task.category !== replacement.from ||
+                replacement.from === replacement.to
+            ) {
                 return task;
             }
             return {
@@ -92,10 +102,7 @@ export class TaskManager {
 
     create(input) {
         const task = Task.create(input, this.#categories);
-        const manager = new TaskManager(
-            [...this.#tasks, task],
-            this.#categories
-        );
+        const manager = new TaskManager([...this.#tasks, task], this.#categories);
         return { manager, task: manager.getById(task.id) };
     }
 
@@ -119,10 +126,15 @@ export class TaskManager {
             return { manager: this, task: current };
         }
 
-        return this.#replace(Task.fromJSON({
-            ...validated.toJSON(),
-            updatedAt: nextTimestamp(current)
-        }, this.#categories));
+        return this.#replace(
+            Task.fromJSON(
+                {
+                    ...validated.toJSON(),
+                    updatedAt: nextTimestamp(current)
+                },
+                this.#categories
+            )
+        );
     }
 
     remove(id) {
@@ -165,7 +177,12 @@ export class TaskManager {
         const records = this.#tasks.map((task) => {
             if (!changedIds.has(task.id)) return task;
             const timestamp = new Date(Math.max(now, Date.parse(task.updatedAt))).toISOString();
-            return { ...task.toJSON(), completed: true, completedAt: timestamp, updatedAt: timestamp };
+            return {
+                ...task.toJSON(),
+                completed: true,
+                completedAt: timestamp,
+                updatedAt: timestamp
+            };
         });
         const manager = new TaskManager(records, this.#categories);
         return { manager, tasks: manager.getAll().filter((task) => changedIds.has(task.id)) };
@@ -176,7 +193,8 @@ export class TaskManager {
         if (!selected.size) return { manager: this, tasks: [] };
         const removed = this.#tasks.filter((task) => selected.has(task.id));
         const manager = new TaskManager(
-            this.#tasks.filter((task) => !selected.has(task.id)), this.#categories
+            this.#tasks.filter((task) => !selected.has(task.id)),
+            this.#categories
         );
         return { manager, tasks: removed };
     }
@@ -192,11 +210,16 @@ export class TaskManager {
         }
 
         const timestamp = nextTimestamp(current);
-        return this.#replace(Task.fromJSON({
-            ...current.toJSON(),
-            completed,
-            completedAt: completed ? timestamp : null,
-            updatedAt: timestamp
-        }, this.#categories));
+        return this.#replace(
+            Task.fromJSON(
+                {
+                    ...current.toJSON(),
+                    completed,
+                    completedAt: completed ? timestamp : null,
+                    updatedAt: timestamp
+                },
+                this.#categories
+            )
+        );
     }
 }

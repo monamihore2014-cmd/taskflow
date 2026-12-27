@@ -4,7 +4,12 @@ import { weatherCondition } from "../services/weather-service.js";
 
 // One independent request lifecycle per widget. Generation checks stop a slow
 // old city/unit request from overwriting the latest preferences.
-export function createWidgetController({ quoteService, weatherService, render, clock = () => Date.now() }) {
+export function createWidgetController({
+    quoteService,
+    weatherService,
+    render,
+    clock = () => Date.now()
+}) {
     const slots = {
         quote: { key: null, version: 0, pending: false, nextAt: 0, retry: false },
         weather: { key: null, version: 0, pending: false, nextAt: 0, retry: false }
@@ -18,8 +23,13 @@ export function createWidgetController({ quoteService, weatherService, render, c
         for (const kind of ["quote", "weather"]) {
             const slot = slots[kind];
             const enabled = kind === "quote" ? settings.showQuote : settings.showWeather;
-            const key = !enabled ? null : recoveryRequired ? "recovery" : kind === "quote" ?
-                localDateKey(new Date(now)) : JSON.stringify([settings.weatherCity, settings.temperatureUnit]);
+            const key = !enabled
+                ? null
+                : recoveryRequired
+                  ? "recovery"
+                  : kind === "quote"
+                    ? localDateKey(new Date(now))
+                    : JSON.stringify([settings.weatherCity, settings.temperatureUnit]);
             const changed = key !== slot.key;
             if (changed) {
                 slot.key = key;
@@ -35,14 +45,31 @@ export function createWidgetController({ quoteService, weatherService, render, c
             }
             const requestedForce = forceKind === kind;
             // A refresh of one widget must not trigger a request for the other.
-            if ((forceKind && !requestedForce) || slot.pending || (!changed && !requestedForce && now < slot.nextAt)) continue;
+            if (
+                (forceKind && !requestedForce) ||
+                slot.pending ||
+                (!changed && !requestedForce && now < slot.nextAt)
+            )
+                continue;
             const force = requestedForce || slot.retry;
             const version = ++slot.version;
             slot.pending = true;
             render(kind, { status: "loading", preserve: !changed }, settings);
-            const request = Promise.resolve().then(() => kind === "quote" ? quoteService.load({ force }) :
-                weatherService.load({ city: settings.weatherCity, unit: settings.temperatureUnit, force }))
-                .catch((error) => ({ status: "error", error, nextAt: clock() + API_CONFIG.retryMs }))
+            const request = Promise.resolve()
+                .then(() =>
+                    kind === "quote"
+                        ? quoteService.load({ force })
+                        : weatherService.load({
+                              city: settings.weatherCity,
+                              unit: settings.temperatureUnit,
+                              force
+                          })
+                )
+                .catch((error) => ({
+                    status: "error",
+                    error,
+                    nextAt: clock() + API_CONFIG.retryMs
+                }))
                 .then((result) => {
                     if (version !== slot.version) return;
                     slot.pending = false;
@@ -75,9 +102,12 @@ export function renderWidget(kind, result, settings) {
     const section = byId(kind);
     const button = byId(kind === "quote" ? "new-quote" : "refresh-weather");
     section.setAttribute("aria-busy", String(loading));
+    byId(kind + "-spinner").hidden = !loading;
     button.disabled = loading || result.status === "unavailable";
-    const errorMessage = result.error?.code === "CITY_NOT_FOUND" || result.error?.code === "INVALID_CITY" ?
-        result.error.message : "Service unavailable. Please try again.";
+    const errorMessage =
+        result.error?.code === "CITY_NOT_FOUND" || result.error?.code === "INVALID_CITY"
+            ? result.error.message
+            : "Service unavailable. Please try again.";
 
     if (kind === "quote") {
         const body = byId("quote-body");
@@ -89,18 +119,26 @@ export function renderWidget(kind, result, settings) {
             byId("quote-text").textContent = result.value.quote;
             byId("quote-author").textContent = "— " + result.value.author;
         }
-        button.querySelector("span").textContent = result.status === "fallback" || result.status === "error" ? "Retry quote" : "New quote";
-        status.textContent = loading ? "Loading quote…" :
-            result.status === "unavailable" ? "Saved widget preferences are unavailable." :
-            result.status === "fallback" ? "Quote service unavailable. Showing a built-in quote." :
-            result.status === "stale" ? "Refresh failed. Showing the saved quote." :
-            result.status === "error" ? errorMessage : "Daily quote";
+        button.querySelector("span").textContent =
+            result.status === "fallback" || result.status === "error" ? "Retry quote" : "New quote";
+        status.textContent = loading
+            ? "Loading quote…"
+            : result.status === "unavailable"
+              ? "Saved widget preferences are unavailable."
+              : result.status === "fallback"
+                ? "Quote service unavailable. Showing a built-in quote."
+                : result.status === "stale"
+                  ? "Refresh failed. Showing the saved quote."
+                  : result.status === "error"
+                    ? errorMessage
+                    : "Daily quote";
         return;
     }
 
     if (!preserve) {
         byId("weather-city").textContent = hasValue ? result.value.city : settings.weatherCity;
-        for (const field of ["icon", "temperature", "condition", "range"]) byId("weather-" + field).hidden = !hasValue;
+        for (const field of ["icon", "temperature", "condition", "range"])
+            byId("weather-" + field).hidden = !hasValue;
     }
     if (hasValue) {
         const value = result.value;
@@ -113,10 +151,16 @@ export function renderWidget(kind, result, settings) {
         byId("weather-high").textContent = "High: " + format(value.maximum);
         byId("weather-low").textContent = "Low: " + format(value.minimum);
     }
-    const observation = hasValue ? result.value.time.replace("T", " ") + " (" + result.value.timezone + ")" : "";
-    status.textContent = loading ? "Loading weather…" :
-        result.status === "unavailable" ? "Saved widget preferences are unavailable." :
-        result.status === "stale" ? "Update failed. Showing saved weather from " + observation + "." :
-        result.status === "error" ? errorMessage :
-        "Conditions as of " + observation + (result.cached ? " · Cached" : "");
+    const observation = hasValue
+        ? result.value.time.replace("T", " ") + " (" + result.value.timezone + ")"
+        : "";
+    status.textContent = loading
+        ? "Loading weather…"
+        : result.status === "unavailable"
+          ? "Saved widget preferences are unavailable."
+          : result.status === "stale"
+            ? "Update failed. Showing saved weather from " + observation + "."
+            : result.status === "error"
+              ? errorMessage
+              : "Conditions as of " + observation + (result.cached ? " · Cached" : "");
 }

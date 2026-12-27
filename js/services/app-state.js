@@ -1,18 +1,24 @@
 import { TaskManager } from "../models/task-manager.js";
 import { StorageService } from "./storage-service.js";
-import { validateSettings, validateCategories, validateAppData } from "../utils/data-validation.js";
-import { createDefaultData } from "../utils/constants.js";
-import { buildImport, backupSummary, createSampleData, RESET_CONFIRMATION, serializeBackup } from "../utils/data-management.js";
+import { validateSettings, validateCategories } from "../utils/data-validation.js";
+import { RESET_CONFIRMATION } from "../utils/data-management.js";
+import { DataService } from "./data-service.js";
 import { ValidationError, validateCategoryName } from "../utils/validation.js";
 
 const SETTINGS_FIELDS = Object.freeze([
-    "userName", "theme", "weatherCity", "temperatureUnit",
-    "showQuote", "showWeather", "defaultSort"
+    "userName",
+    "theme",
+    "weatherCity",
+    "temperatureUnit",
+    "showQuote",
+    "showWeather",
+    "defaultSort"
 ]);
 
 // One instance per page. Storage commits must succeed before state is published.
 export class AppState {
     #storage;
+    #dataService;
     #data;
     #manager;
     #recoveryError;
@@ -23,10 +29,15 @@ export class AppState {
     #plans = new WeakMap();
     #onListenerError;
 
-    constructor(storage = new StorageService(), {
-        onListenerError = (error) => console.error("TaskFlow state listener failed.", error)
-    } = {}) {
+    constructor(
+        storage = new StorageService(),
+        {
+            dataService = new DataService(),
+            onListenerError = (error) => console.error("TaskFlow state listener failed.", error)
+        } = {}
+    ) {
         this.#storage = storage;
+        this.#dataService = dataService;
         this.#onListenerError = onListenerError;
         const { data, error } = storage.loadData();
         this.#data = data;
@@ -38,7 +49,9 @@ export class AppState {
         return this.#recoveryError !== null;
     }
 
-    get dataGeneration() { return this.#dataGeneration; }
+    get dataGeneration() {
+        return this.#dataGeneration;
+    }
 
     get recoveryError() {
         return this.#recoveryError;
@@ -97,7 +110,11 @@ export class AppState {
                     listener(this.getSnapshot(), event);
                 } catch (error) {
                     // The commit already succeeded; an observer cannot undo it.
-                    try { this.#onListenerError(error); } catch { /* isolate reporter */ }
+                    try {
+                        this.#onListenerError(error);
+                    } catch {
+                        /* isolate reporter */
+                    }
                 }
             }
         } finally {
@@ -168,14 +185,18 @@ export class AppState {
     #requireCustomCategory(id) {
         const category = this.#data.categories.find((item) => item.id === id);
         if (!category) throw new ValidationError("categories", "Category not found.");
-        if (category.isDefault) throw new ValidationError("categories", "Protected categories cannot be changed.");
+        if (category.isDefault)
+            throw new ValidationError("categories", "Protected categories cannot be changed.");
         return category;
     }
 
     #uniqueCategoryName(value, exceptId = null) {
         const name = validateCategoryName(value);
-        if (this.#data.categories.some((item) =>
-            item.id !== exceptId && item.name.toLowerCase() === name.toLowerCase())) {
+        if (
+            this.#data.categories.some(
+                (item) => item.id !== exceptId && item.name.toLowerCase() === name.toLowerCase()
+            )
+        ) {
             throw new ValidationError("categories", "A category with this name already exists.");
         }
         return name;
@@ -201,34 +222,47 @@ export class AppState {
         const name = this.#uniqueCategoryName(value, id);
         if (name === current.name) return { category: { ...current }, updatedCount: 0 };
         const category = { ...current, name };
-        const updatedCount = this.getTasks().filter((task) => task.category === current.name).length;
-        this.#commitCategories(this.#data.categories.map((item) => item.id === id ? category : item),
-            { from: current.name, to: name });
+        const updatedCount = this.getTasks().filter(
+            (task) => task.category === current.name
+        ).length;
+        this.#commitCategories(
+            this.#data.categories.map((item) => (item.id === id ? category : item)),
+            { from: current.name, to: name }
+        );
         return { category: { ...category }, updatedCount };
     }
 
     deleteCategory(id) {
         this.#assertWritable();
         const current = this.#requireCustomCategory(id);
-        const reassignedCount = this.getTasks().filter((task) => task.category === current.name).length;
-        this.#commitCategories(this.#data.categories.filter((item) => item.id !== id),
-            { from: current.name, to: "Other" });
+        const reassignedCount = this.getTasks().filter(
+            (task) => task.category === current.name
+        ).length;
+        this.#commitCategories(
+            this.#data.categories.filter((item) => item.id !== id),
+            { from: current.name, to: "Other" }
+        );
         return { category: { ...current }, reassignedCount };
     }
 
     exportData() {
         if (this.recoveryRequired) throw this.#recoveryError;
-        return serializeBackup(this.getSnapshot());
+        return this.#dataService.export(this.getSnapshot());
+    }
+
+    readBackup(file) {
+        return this.#dataService.readFile(file);
     }
 
     #prepareDataChange(kind, candidate, details = {}) {
-        if (this.#publishing) throw new Error("State cannot be changed during a state notification.");
+        if (this.#publishing)
+            throw new Error("State cannot be changed during a state notification.");
         const expected = this.getSnapshot();
         const plan = Object.freeze({
             kind,
             recovery: this.recoveryRequired,
-            before: Object.freeze(backupSummary(expected)),
-            after: Object.freeze(backupSummary(candidate)),
+            before: Object.freeze(this.#dataService.summarize(expected)),
+            after: Object.freeze(this.#dataService.summarize(candidate)),
             ...details
         });
         // Only plans created by this AppState can be committed. The candidate and
@@ -240,32 +274,41 @@ export class AppState {
     previewImport(backup, options = {}) {
         const mode = options.mode ?? "merge";
         if (this.recoveryRequired && mode !== "replace") throw this.#recoveryError;
-        const validated = validateAppData(backup);
-        const result = buildImport(this.getSnapshot(), validated, options);
+        const result = this.#dataService.prepareImport(this.getSnapshot(), backup, options);
         return this.#prepareDataChange("import", result.data, {
-            mode, useImportedSettings: mode === "replace" || options.useImportedSettings === true,
-            incoming: Object.freeze(backupSummary(validated)),
-            categoryMatches: result.categoryMatches, categoryIdCollisions: result.categoryIdCollisions,
-            taskIdCollisions: result.taskIdCollisions, addedCategories: result.addedCategories
+            mode: result.mode,
+            useImportedSettings: result.useImportedSettings,
+            incoming: result.incoming,
+            categoryMatches: result.categoryMatches,
+            categoryIdCollisions: result.categoryIdCollisions,
+            taskIdCollisions: result.taskIdCollisions,
+            addedCategories: result.addedCategories
         });
     }
 
     previewSampleData(now = new Date()) {
         this.#assertWritable();
-        const sample = createSampleData(now);
-        const { data } = buildImport(this.getSnapshot(), sample);
-        return this.#prepareDataChange("sample", data, { incoming: Object.freeze(backupSummary(sample)) });
+        const { data, incoming } = this.#dataService.prepareSample(this.getSnapshot(), now);
+        return this.#prepareDataChange("sample", data, { incoming });
     }
 
     previewReset() {
-        return this.#prepareDataChange("reset", createDefaultData());
+        return this.#prepareDataChange("reset", this.#dataService.prepareReset());
     }
 
     confirmDataChange(plan, confirmation = "") {
-        if (this.#publishing) throw new Error("State cannot be changed during a state notification.");
+        if (this.#publishing)
+            throw new Error("State cannot be changed during a state notification.");
         const prepared = this.#plans.get(plan);
-        if (!prepared || prepared.revision !== this.#revision || plan.recovery !== this.recoveryRequired) {
-            throw new ValidationError("backup", "This preview is no longer current. Close it and review the operation again.");
+        if (
+            !prepared ||
+            prepared.revision !== this.#revision ||
+            plan.recovery !== this.recoveryRequired
+        ) {
+            throw new ValidationError(
+                "backup",
+                "This preview is no longer current. Close it and review the operation again."
+            );
         }
         if (plan.kind === "reset" && confirmation !== RESET_CONFIRMATION) {
             throw new ValidationError("confirmation", "Type RESET exactly to confirm.");
@@ -273,16 +316,25 @@ export class AppState {
         const { candidate, expected } = prepared;
         const manager = new TaskManager(candidate.tasks, candidate.categories);
         // A failed primary write leaves all state and auxiliary records untouched.
-        const saved = this.#storage.saveDataChange(candidate, expected, { recovery: plan.recovery });
+        const saved = this.#storage.saveDataChange(candidate, expected, {
+            recovery: plan.recovery
+        });
         this.#data = saved;
         this.#manager = manager;
         this.#recoveryError = null;
         this.#revision++;
         this.#dataGeneration++;
         this.#plans.delete(plan);
-        const cleanupFailures = plan.kind === "reset" ? this.#storage.clearDataManagementExtras() : [];
-        this.#publish(Object.freeze({ type: "data-replaced", kind: plan.kind, mode: plan.mode,
-            restorePreferences: plan.kind === "reset" || plan.useImportedSettings === true }));
+        const cleanupFailures =
+            plan.kind === "reset" ? this.#storage.clearDataManagementExtras() : [];
+        this.#publish(
+            Object.freeze({
+                type: "data-replaced",
+                kind: plan.kind,
+                mode: plan.mode,
+                restorePreferences: plan.kind === "reset" || plan.useImportedSettings === true
+            })
+        );
         return { snapshot: this.getSnapshot(), cleanupFailures };
     }
 

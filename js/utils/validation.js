@@ -52,8 +52,11 @@ export function validateCategoryName(value) {
 // Category membership is determined by the current category collection.
 export function validateCategory(value, categories) {
     const name = typeof value === "string" ? value.trim() : "";
-    if (!name || !Array.isArray(categories) ||
-        !categories.some((category) => category.name === name)) {
+    if (
+        !name ||
+        !Array.isArray(categories) ||
+        !categories.some((category) => category.name === name)
+    ) {
         throw new ValidationError("category", "Choose an existing category.");
     }
     return name;
@@ -61,15 +64,16 @@ export function validateCategory(value, categories) {
 
 export function validateDueDate(value) {
     if (value === null) return null;
-    if (typeof value !== "string" ||
+    if (
+        typeof value !== "string" ||
         !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
-        value.startsWith("0000-")) {
+        value.startsWith("0000-")
+    ) {
         throw new ValidationError("dueDate", "Enter a valid date.");
     }
     // UTC is used only to validate the calendar date, not to store a due time.
     const date = new Date(value + "T00:00:00.000Z");
-    if (!Number.isFinite(date.getTime()) ||
-        date.toISOString().slice(0, 10) !== value) {
+    if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
         throw new ValidationError("dueDate", "Enter a valid calendar date.");
     }
     return value;

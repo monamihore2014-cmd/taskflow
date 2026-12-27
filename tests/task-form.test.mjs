@@ -22,11 +22,23 @@ test("valid form input is normalized with an optional empty due date", () => {
 });
 
 test("collects all field errors rather than stopping at the first error", () => {
-    const { errors } = validateTaskForm({
-        title: "  ", description: "x".repeat(501), category: "",
-        priority: "Urgent", dueDate: "2026-02-30"
-    }, categories);
-    assert.deepEqual(Object.keys(errors), ["title", "description", "category", "priority", "dueDate"]);
+    const { errors } = validateTaskForm(
+        {
+            title: "  ",
+            description: "x".repeat(501),
+            category: "",
+            priority: "Urgent",
+            dueDate: "2026-02-30"
+        },
+        categories
+    );
+    assert.deepEqual(Object.keys(errors), [
+        "title",
+        "description",
+        "category",
+        "priority",
+        "dueDate"
+    ]);
 });
 
 test("accepts a valid leap day and rejects an impossible date", () => {
@@ -46,10 +58,14 @@ test("editing to an empty due date clears it and retains task identity", () => {
     let raw = null;
     const storage = new StorageService({
         getItem: () => raw,
-        setItem: (_, value) => { raw = value; }
+        setItem: (_, value) => {
+            raw = value;
+        }
     });
     const state = new AppState(storage);
-    const created = state.createTask(validateTaskForm({ ...valid, dueDate: "2027-01-01" }, categories).values);
+    const created = state.createTask(
+        validateTaskForm({ ...valid, dueDate: "2027-01-01" }, categories).values
+    );
     const updated = state.updateTask(created.id, validateTaskForm(valid, categories).values);
     assert.equal(updated.id, created.id);
     assert.equal(updated.dueDate, null);

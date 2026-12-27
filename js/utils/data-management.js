@@ -26,8 +26,11 @@ export function parseBackup(text) {
         throw new ValidationError("backup", "The backup exceeds the 5 MB import limit.");
     }
     let data;
-    try { data = JSON.parse(text.replace(/^\uFEFF/, "")); }
-    catch { throw new ValidationError("backup", "The file is not valid JSON."); }
+    try {
+        data = JSON.parse(text.replace(/^\uFEFF/, ""));
+    } catch {
+        throw new ValidationError("backup", "The file is not valid JSON.");
+    }
     return validateAppData(data);
 }
 
@@ -48,25 +51,38 @@ function freshId(used, reserved, generateId) {
     // Bound retries even if a custom ID generator is defective.
     for (let n = 0; n < 100; n++) {
         const id = generateId();
-        if (typeof id === "string" && id.trim() && id === id.trim() &&
-            !used.has(id) && !reserved.has(id)) return id;
+        if (
+            typeof id === "string" &&
+            id.trim() &&
+            id === id.trim() &&
+            !used.has(id) &&
+            !reserved.has(id)
+        )
+            return id;
     }
     throw new ValidationError("id", "Could not allocate a unique import ID.");
 }
 
 // Both inputs independently satisfy the schema. Reconcile by category NAME,
 // not ID; a category ID collision with a different name gets a fresh ID.
-export function buildImport(currentData, importedData, {
-    mode = "merge", useImportedSettings = false, generateId = () => crypto.randomUUID()
-} = {}) {
+export function buildImport(
+    currentData,
+    importedData,
+    { mode = "merge", useImportedSettings = false, generateId = () => crypto.randomUUID() } = {}
+) {
     if (!["merge", "replace"].includes(mode) || typeof useImportedSettings !== "boolean") {
         throw new ValidationError("backup", "Choose a valid import mode.");
     }
     const current = validateAppData(currentData);
     const imported = validateAppData(importedData);
     if (mode === "replace") {
-        return { data: imported, categoryMatches: 0, categoryIdCollisions: 0,
-            taskIdCollisions: 0, addedCategories: imported.categories.filter((cat) => !cat.isDefault).length };
+        return {
+            data: imported,
+            categoryMatches: 0,
+            categoryIdCollisions: 0,
+            taskIdCollisions: 0,
+            addedCategories: imported.categories.filter((cat) => !cat.isDefault).length
+        };
     }
 
     const categories = current.categories.map((cat) => ({ ...cat }));
@@ -74,7 +90,9 @@ export function buildImport(currentData, importedData, {
     const categoryIds = new Set(categories.map((cat) => cat.id));
     const reservedCategories = new Set(imported.categories.map((cat) => cat.id));
     const nameMap = new Map();
-    let categoryMatches = 0, categoryIdCollisions = 0, addedCategories = 0;
+    let categoryMatches = 0,
+        categoryIdCollisions = 0,
+        addedCategories = 0;
 
     for (const entry of imported.categories) {
         const normalized = entry.name.toLowerCase();
@@ -111,9 +129,16 @@ export function buildImport(currentData, importedData, {
     }
 
     return {
-        data: validateAppData({ ...current, categories, tasks,
-            settings: useImportedSettings ? imported.settings : current.settings }),
-        categoryMatches, categoryIdCollisions, taskIdCollisions, addedCategories
+        data: validateAppData({
+            ...current,
+            categories,
+            tasks,
+            settings: useImportedSettings ? imported.settings : current.settings
+        }),
+        categoryMatches,
+        categoryIdCollisions,
+        taskIdCollisions,
+        addedCategories
     };
 }
 
@@ -143,9 +168,15 @@ export function createSampleData(now = new Date(), generateId = () => crypto.ran
         ["Organize study notes", "Study", "Medium", -1, true]
     ];
     data.tasks = examples.map(([title, category, priority, offset, completed]) => ({
-        id: generateId(), title, description: "Sample task", category, priority,
-        dueDate: offset === null ? null : date(offset), completed,
-        completedAt: completed ? updatedAt : null, createdAt,
+        id: generateId(),
+        title,
+        description: "Sample task",
+        category,
+        priority,
+        dueDate: offset === null ? null : date(offset),
+        completed,
+        completedAt: completed ? updatedAt : null,
+        createdAt,
         updatedAt: completed ? updatedAt : createdAt
     }));
     return validateAppData(data);

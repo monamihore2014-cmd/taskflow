@@ -7,7 +7,7 @@ import { TaskManager } from "../js/models/task-manager.js";
 function memoryStorage(initial = null) {
     const entries = new Map(initial === null ? [] : [[STORAGE_KEY, initial]]);
     return {
-        getItem: (key) => entries.has(key) ? entries.get(key) : null,
+        getItem: (key) => (entries.has(key) ? entries.get(key) : null),
         setItem: (key, value) => entries.set(key, String(value))
     };
 }
@@ -17,7 +17,8 @@ const errorCode = (code) => (error) => error instanceof StorageError && error.co
 function populatedData() {
     const data = createDefaultData();
     const result = new TaskManager([], data.categories).create({
-        title: "Review storage", category: "Study"
+        title: "Review storage",
+        category: "Study"
     });
     data.tasks = result.manager.toJSON();
     return data;
@@ -83,12 +84,14 @@ test("invalid task references and duplicate IDs are rejected before saving", () 
     const data = populatedData();
     const mem = stored(data);
     const service = new StorageService(mem);
-    assert.throws(() => service.saveData({ ...data, tasks: [
-        { ...data.tasks[0], category: "Unknown" }
-    ] }), errorCode("INVALID_DATA"));
-    assert.throws(() => service.saveData({ ...data, tasks: [
-        data.tasks[0], data.tasks[0]
-    ] }), errorCode("INVALID_DATA"));
+    assert.throws(
+        () => service.saveData({ ...data, tasks: [{ ...data.tasks[0], category: "Unknown" }] }),
+        errorCode("INVALID_DATA")
+    );
+    assert.throws(
+        () => service.saveData({ ...data, tasks: [data.tasks[0], data.tasks[0]] }),
+        errorCode("INVALID_DATA")
+    );
     assert.equal(mem.getItem(STORAGE_KEY), JSON.stringify(data));
 });
 
@@ -107,8 +110,8 @@ test("protected category IDs, names and flags cannot be changed or removed", () 
     const service = new StorageService(stored(data));
     for (const categories of [
         data.categories.slice(1),
-        data.categories.map((c, i) => i === 0 ? { ...c, name: "Renamed" } : c),
-        data.categories.map((c, i) => i === 0 ? { ...c, isDefault: false } : c),
+        data.categories.map((c, i) => (i === 0 ? { ...c, name: "Renamed" } : c)),
+        data.categories.map((c, i) => (i === 0 ? { ...c, isDefault: false } : c)),
         [...data.categories, { id: "custom", name: "work", isDefault: false }],
         [...data.categories, { id: "work", name: "Projects", isDefault: false }]
     ]) {
@@ -126,8 +129,10 @@ test("custom category names and IDs must be unique, names are case insensitive",
         { id: "projects", name: "Research", isDefault: false },
         { id: "research", name: "PROJECTS", isDefault: false }
     ]) {
-        assert.throws(() => service.saveData({ ...next, categories: [...next.categories, duplicate] }),
-            errorCode("INVALID_DATA"));
+        assert.throws(
+            () => service.saveData({ ...next, categories: [...next.categories, duplicate] }),
+            errorCode("INVALID_DATA")
+        );
     }
 });
 
@@ -145,8 +150,10 @@ test("invalid settings are rejected without changing saved bytes", () => {
         { defaultSort: { field: "status", direction: "asc" } },
         { defaultSort: { field: "title", direction: "up" } }
     ]) {
-        assert.throws(() => service.saveData({ ...data, settings: { ...data.settings, ...patch } }),
-            errorCode("INVALID_DATA"));
+        assert.throws(
+            () => service.saveData({ ...data, settings: { ...data.settings, ...patch } }),
+            errorCode("INVALID_DATA")
+        );
     }
     assert.equal(mem.getItem(STORAGE_KEY), JSON.stringify(data));
 });
@@ -169,14 +176,21 @@ test("theme updates preserve tasks, categories, and other settings", () => {
     data.settings.defaultSort = { field: "priority", direction: "desc" };
     const service = new StorageService(stored(data));
     service.saveTheme("dark");
-    assert.deepEqual(service.readData(), { ...data, settings: { ...data.settings, theme: "dark" } });
+    assert.deepEqual(service.readData(), {
+        ...data,
+        settings: { ...data.settings, theme: "dark" }
+    });
 });
 
 test("read failure returns explicit recovery state and does not write", () => {
     let writes = 0;
     const service = new StorageService({
-        getItem() { throw new Error("Access denied"); },
-        setItem() { writes++; }
+        getItem() {
+            throw new Error("Access denied");
+        },
+        setItem() {
+            writes++;
+        }
     });
     assert.equal(service.loadData().error.code, "READ_FAILED");
     assert.throws(() => service.saveData(createDefaultData()), errorCode("READ_FAILED"));
@@ -188,7 +202,9 @@ test("write failures report a typed error and leave earlier data intact", () => 
     const mem = stored(data);
     const service = new StorageService({
         getItem: mem.getItem,
-        setItem() { throw new Error("Quota exceeded"); }
+        setItem() {
+            throw new Error("Quota exceeded");
+        }
     });
     assert.throws(() => service.saveTheme("dark"), errorCode("WRITE_FAILED"));
     assert.throws(() => service.saveData(createDefaultData()), errorCode("WRITE_FAILED"));
@@ -197,8 +213,12 @@ test("write failures report a typed error and leave earlier data intact", () => 
 
 test("initialization write failure produces temporary defaults with recovery flag", () => {
     const service = new StorageService({
-        getItem() { return null; },
-        setItem() { throw new Error("Disabled"); }
+        getItem() {
+            return null;
+        },
+        setItem() {
+            throw new Error("Disabled");
+        }
     });
     const result = service.loadData();
     assert.equal(result.recoveryRequired, true);

@@ -11,7 +11,10 @@ function setup(initial = null, options) {
     let writes = 0;
     let fail = false;
     const memory = {
-        getItem(key) { assert.equal(key, STORAGE_KEY); return raw; },
+        getItem(key) {
+            assert.equal(key, STORAGE_KEY);
+            return raw;
+        },
         setItem(key, value) {
             assert.equal(key, STORAGE_KEY);
             if (fail) throw new Error("Storage quota");
@@ -22,10 +25,17 @@ function setup(initial = null, options) {
     const storage = new StorageService(memory);
     const state = new AppState(storage, options);
     return {
-        state, storage,
-        get raw() { return raw; },
-        get writes() { return writes; },
-        failWrites(value) { fail = value; }
+        state,
+        storage,
+        get raw() {
+            return raw;
+        },
+        get writes() {
+            return writes;
+        },
+        failWrites(value) {
+            fail = value;
+        }
     };
 }
 const input = { title: "Review TaskFlow", category: "Study" };
@@ -87,7 +97,9 @@ test("snapshots, settings, categories and task arrays are detached", () => {
     snapshot.categories[0].name = "Changed";
     snapshot.settings.defaultSort.field = "title";
     state.getTasks().pop();
-    assert.throws(() => { task.title = "Changed"; }, TypeError);
+    assert.throws(() => {
+        task.title = "Changed";
+    }, TypeError);
     assert.equal(state.getTask(task.id).title, input.title);
     assert.equal(state.getCategories()[0].name, "Work");
     assert.equal(state.getSettings().defaultSort.field, "dueDate");
@@ -169,7 +181,8 @@ test("settings changes retain tasks and categories across reload", () => {
     state.createTask(input);
     const before = state.getSnapshot();
     state.updateSettings({
-        userName: " Monami ", theme: "dark",
+        userName: " Monami ",
+        theme: "dark",
         defaultSort: { field: "priority", direction: "desc" }
     });
     const after = new AppState(storage).getSnapshot();
@@ -188,7 +201,9 @@ test("listener exceptions and mutation cannot affect later listeners or commits"
         snapshot.tasks.length = 0;
         throw new Error("Render failure");
     });
-    state.subscribe((snapshot) => { received = snapshot; });
+    state.subscribe((snapshot) => {
+        received = snapshot;
+    });
     state.createTask(input);
     assert.equal(received.tasks.length, 1);
     assert.equal(state.getTasks().length, 1);
@@ -210,15 +225,23 @@ test("theme controller supports light, dark, live system changes and persisted r
     let handler;
     const mediaQuery = {
         matches: false,
-        addEventListener(type, fn) { handler = fn; },
-        removeEventListener() { handler = undefined; }
+        addEventListener(type, fn) {
+            handler = fn;
+        },
+        removeEventListener() {
+            handler = undefined;
+        }
     };
-    const root = { setAttribute(name, value) {
-        assert.equal(name, "data-bs-theme");
-        applied = value;
-    } };
+    const root = {
+        setAttribute(name, value) {
+            assert.equal(name, "data-bs-theme");
+            applied = value;
+        }
+    };
     const theme = createThemeController({
-        root, mediaQuery, initialPreference: f.state.getSettings().theme
+        root,
+        mediaQuery,
+        initialPreference: f.state.getSettings().theme
     });
     f.state.subscribe(({ settings }) => theme.setPreference(settings.theme));
     assert.equal(applied, "light");

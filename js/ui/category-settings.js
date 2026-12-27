@@ -8,24 +8,37 @@ function taskLabel(count) {
 export function categoryDeletionPreview(state, id) {
     const category = state.getCategories().find((item) => item.id === id && !item.isDefault);
     if (!category) throw new ValidationError("categories", "Custom category not found.");
-    const taskIds = state.getTasks().filter((task) => task.category === category.name)
-        .map((task) => task.id).sort();
+    const taskIds = state
+        .getTasks()
+        .filter((task) => task.category === category.name)
+        .map((task) => task.id)
+        .sort();
     return { category, taskIds };
 }
 
 export function confirmCategoryDeletion(state, preview) {
     const current = categoryDeletionPreview(state, preview.category.id);
-    if (current.category.name !== preview.category.name ||
+    if (
+        current.category.name !== preview.category.name ||
         current.taskIds.length !== preview.taskIds.length ||
-        current.taskIds.some((id, index) => id !== preview.taskIds[index])) {
-        throw new ValidationError("categories", "This category or its tasks changed. Close the dialog and review the deletion again.");
+        current.taskIds.some((id, index) => id !== preview.taskIds[index])
+    ) {
+        throw new ValidationError(
+            "categories",
+            "This category or its tasks changed. Close the dialog and review the deletion again."
+        );
     }
     return state.deleteCategory(current.category.id);
 }
 
 // Settings owns the DOM, AppState owns every category write. User-provided
 // names are only assigned through textContent, value or DOM attributes.
-export function bindCategorySettings({ state, feedback, root = document, Modal = globalThis.bootstrap?.Modal }) {
+export function bindCategorySettings({
+    state,
+    feedback,
+    root = document,
+    Modal = globalThis.bootstrap?.Modal
+}) {
     const byId = (id) => root.getElementById(id);
     const list = byId("category-list");
     const form = byId("category-form");
@@ -51,8 +64,9 @@ export function bindCategorySettings({ state, feedback, root = document, Modal =
     }
 
     function failureMessage(cause) {
-        return cause instanceof ValidationError ? cause.message :
-            "Could not save category changes. Your previous data was kept. Please try again.";
+        return cause instanceof ValidationError
+            ? cause.message
+            : "Could not save category changes. Your previous data was kept. Please try again.";
     }
 
     function icon(name) {
@@ -77,36 +91,47 @@ export function bindCategorySettings({ state, feedback, root = document, Modal =
 
     function render({ categories }, event) {
         const signature = JSON.stringify([categories, state.recoveryRequired]);
-        if (event?.type === "data-replaced" && (event.kind === "reset" || event.mode === "replace")) {
+        if (
+            event?.type === "data-replaced" &&
+            (event.kind === "reset" || event.mode === "replace")
+        ) {
             input.value = "";
             clearError(input, error);
         }
         fields.disabled = state.recoveryRequired;
         if (signature === rendered) return;
         rendered = signature;
-        list.replaceChildren(...categories.map((category) => {
-            const row = root.createElement("li");
-            row.className = "tf-settings-category";
-            const name = root.createElement("span");
-            name.className = "tf-category-name";
-            name.textContent = category.name;
-            row.append(icon(category.isDefault ? "lock" : "tag"), name);
-            if (category.isDefault) {
-                const protectedLabel = root.createElement("span");
-                protectedLabel.className = "badge tf-category-other";
-                protectedLabel.textContent = "Protected";
-                row.append(protectedLabel);
-            } else {
-                const actions = root.createElement("div");
-                actions.className = "tf-category-actions";
-                actions.append(
-                    action(category, "rename", "pencil", "Rename category", "btn-outline-primary"),
-                    action(category, "delete", "trash", "Delete category", "btn-outline-danger")
-                );
-                row.append(actions);
-            }
-            return row;
-        }));
+        list.replaceChildren(
+            ...categories.map((category) => {
+                const row = root.createElement("li");
+                row.className = "tf-settings-category";
+                const name = root.createElement("span");
+                name.className = "tf-category-name";
+                name.textContent = category.name;
+                row.append(icon(category.isDefault ? "lock" : "tag"), name);
+                if (category.isDefault) {
+                    const protectedLabel = root.createElement("span");
+                    protectedLabel.className = "badge tf-category-other";
+                    protectedLabel.textContent = "Protected";
+                    row.append(protectedLabel);
+                } else {
+                    const actions = root.createElement("div");
+                    actions.className = "tf-category-actions";
+                    actions.append(
+                        action(
+                            category,
+                            "rename",
+                            "pencil",
+                            "Rename category",
+                            "btn-outline-primary"
+                        ),
+                        action(category, "delete", "trash", "Delete category", "btn-outline-danger")
+                    );
+                    row.append(actions);
+                }
+                return row;
+            })
+        );
     }
 
     form.addEventListener("submit", (event) => {
@@ -159,9 +184,11 @@ export function bindCategorySettings({ state, feedback, root = document, Modal =
             body.replaceChildren();
             footer.replaceChildren();
             // Renaming replaces the row; deleting removes it. Restore focus by ID.
-            const replacement = [...list.querySelectorAll("[data-category-action]")]
-                .find((button) => button.dataset.categoryId === trigger?.id &&
-                    button.dataset.categoryAction === trigger?.action);
+            const replacement = [...list.querySelectorAll("[data-category-action]")].find(
+                (button) =>
+                    button.dataset.categoryId === trigger?.id &&
+                    button.dataset.categoryAction === trigger?.action
+            );
             (replacement && !replacement.disabled ? replacement : input).focus();
             trigger = null;
             initialFocus = null;
@@ -211,12 +238,22 @@ export function bindCategorySettings({ state, feedback, root = document, Modal =
                 try {
                     const current = state.getCategories().find((item) => item.id === category.id);
                     if (!current || current.name !== category.name) {
-                        throw new ValidationError("categories", "This category changed. Close the dialog and try again.");
+                        throw new ValidationError(
+                            "categories",
+                            "This category changed. Close the dialog and try again."
+                        );
                     }
                     const result = state.renameCategory(category.id, renameInput.value);
                     modal.hide();
-                    feedback.success(result.category.name === category.name ? "Category name unchanged." :
-                        'Category renamed to "' + result.category.name + '". ' + taskLabel(result.updatedCount) + " updated.");
+                    feedback.success(
+                        result.category.name === category.name
+                            ? "Category name unchanged."
+                            : 'Category renamed to "' +
+                                  result.category.name +
+                                  '". ' +
+                                  taskLabel(result.updatedCount) +
+                                  " updated."
+                    );
                 } catch (cause) {
                     const message = failureMessage(cause);
                     showError(renameInput, renameError, message);
@@ -231,8 +268,14 @@ export function bindCategorySettings({ state, feedback, root = document, Modal =
         function showDelete(category) {
             const preview = categoryDeletionPreview(state, category.id);
             const cancel = prepare(category, "delete", "Delete category");
-            renderConfirmation(body, 'Delete "' + category.name + '"? ' +
-                taskLabel(preview.taskIds.length) + ' will be moved to Other. No tasks will be deleted.');
+            renderConfirmation(
+                body,
+                'Delete "' +
+                    category.name +
+                    '"? ' +
+                    taskLabel(preview.taskIds.length) +
+                    " will be moved to Other. No tasks will be deleted."
+            );
             const failure = root.createElement("p");
             failure.className = "alert alert-danger mt-3 mb-0";
             failure.setAttribute("role", "alert");
@@ -246,8 +289,13 @@ export function bindCategorySettings({ state, feedback, root = document, Modal =
                 try {
                     const result = confirmCategoryDeletion(state, preview);
                     modal.hide();
-                    feedback.success('Category "' + result.category.name + '" deleted. ' +
-                        taskLabel(result.reassignedCount) + " moved to Other.");
+                    feedback.success(
+                        'Category "' +
+                            result.category.name +
+                            '" deleted. ' +
+                            taskLabel(result.reassignedCount) +
+                            " moved to Other."
+                    );
                 } catch (cause) {
                     const message = failureMessage(cause);
                     failure.textContent = message;
@@ -271,7 +319,9 @@ export function bindCategorySettings({ state, feedback, root = document, Modal =
     list.addEventListener("click", (event) => {
         const button = event.target.closest("[data-category-action]");
         if (!button || button.disabled || state.recoveryRequired || !editDialog) return;
-        const category = state.getCategories().find((item) => item.id === button.dataset.categoryId);
+        const category = state
+            .getCategories()
+            .find((item) => item.id === button.dataset.categoryId);
         if (!category || category.isDefault) return;
         editDialog(category, button.dataset.categoryAction);
     });

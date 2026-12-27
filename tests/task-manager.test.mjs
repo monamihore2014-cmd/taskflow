@@ -27,7 +27,8 @@ test("retrieves missing IDs as null; commands reject missing IDs", () => {
         () => manager.remove("unknown"),
         () => manager.complete("unknown"),
         () => manager.reopen("unknown")
-    ]) assert.throws(command, ValidationError);
+    ])
+        assert.throws(command, ValidationError);
 });
 
 test("rehydrates stored records and rejects duplicate identifiers", () => {
@@ -63,10 +64,16 @@ test("invalid edits and protected fields never change the collection", () => {
     const { manager, task } = created();
     const initial = manager.toJSON();
     for (const changes of [
-        { title: "x" }, { category: "Unknown" }, { priority: "Urgent" },
-        { dueDate: "2026-02-30" }, { title: undefined },
-        { id: "new-id" }, { completed: true }, { createdAt: task.createdAt },
-        { updatedAt: task.updatedAt }, { completedAt: null }
+        { title: "x" },
+        { category: "Unknown" },
+        { priority: "Urgent" },
+        { dueDate: "2026-02-30" },
+        { title: undefined },
+        { id: "new-id" },
+        { completed: true },
+        { createdAt: task.createdAt },
+        { updatedAt: task.updatedAt },
+        { completedAt: null }
     ]) {
         assert.throws(() => manager.update(task.id, changes), ValidationError);
         assert.deepEqual(manager.toJSON(), initial);
@@ -121,7 +128,10 @@ test("snapshots are insulated from array, record and category mutations", () => 
     assert.equal(manager.getAll().length, 1);
     assert.equal(manager.getById(task.id).title, "Review notes");
     assert.equal(manager.create(input).task.category, "Study");
-    assert.throws(() => Object.defineProperty(manager.getById(task.id), "title", { value: "Changed" }), TypeError);
+    assert.throws(
+        () => Object.defineProperty(manager.getById(task.id), "title", { value: "Changed" }),
+        TypeError
+    );
 });
 
 test("older system clock cannot cause inconsistent timestamps", () => {

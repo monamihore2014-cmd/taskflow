@@ -6,13 +6,27 @@ import { StorageService } from "../js/services/storage-service.js";
 import { createDefaultData } from "../js/utils/constants.js";
 import { createTaskQuery, isDefaultTaskQuery, queryTasks } from "../js/utils/task-query.js";
 
-const categories = [...createDefaultData().categories, { id: "custom", name: "all", isDefault: false }];
+const categories = [
+    ...createDefaultData().categories,
+    { id: "custom", name: "all", isDefault: false }
+];
 function task(id, title, description, category, priority, dueDate, day, completed = false) {
     const timestamp = "2020-01-" + String(day).padStart(2, "0") + "T00:00:00.000Z";
-    return Task.fromJSON({
-        id, title, description, category, priority, dueDate, completed,
-        createdAt: timestamp, updatedAt: timestamp, completedAt: completed ? timestamp : null
-    }, categories);
+    return Task.fromJSON(
+        {
+            id,
+            title,
+            description,
+            category,
+            priority,
+            dueDate,
+            completed,
+            createdAt: timestamp,
+            updatedAt: timestamp,
+            completedAt: completed ? timestamp : null
+        },
+        categories
+    );
 }
 const tasks = Object.freeze([
     task("a", "Write report", "Quarterly review", "Work", "High", "2000-01-02", 4),
@@ -26,12 +40,20 @@ const run = (query) => ids(queryTasks(tasks, query));
 
 test("creates query from persisted sort preferences", () => {
     assert.deepEqual(createTaskQuery({ field: "title", direction: "desc" }), {
-        search: "", status: "all", category: "", priority: "all", sortBy: "title", direction: "desc"
+        search: "",
+        status: "all",
+        category: "",
+        priority: "all",
+        sortBy: "title",
+        direction: "desc"
     });
 });
 test("missing and invalid defaults fall back to due date ascending", () => {
     for (const value of [undefined, null, {}, { field: "bad", direction: "bad" }]) {
-        assert.deepEqual(createTaskQuery(value), createTaskQuery({ field: "dueDate", direction: "asc" }));
+        assert.deepEqual(
+            createTaskQuery(value),
+            createTaskQuery({ field: "dueDate", direction: "asc" })
+        );
     }
 });
 test("search matches title case-insensitively", () => {
@@ -66,10 +88,21 @@ test("priority filters use the domain values", () => {
     assert.deepEqual(run({ priority: "Low" }), ["c", "e"]);
 });
 test("search, status, category, priority and sorting combine", () => {
-    assert.deepEqual(run({ search: "review", status: "overdue", category: "Work",
-        priority: "High", sortBy: "title", direction: "desc" }), ["a"]);
-    assert.deepEqual(run({ search: "review", status: "overdue", category: "Work",
-        priority: "Low" }), []);
+    assert.deepEqual(
+        run({
+            search: "review",
+            status: "overdue",
+            category: "Work",
+            priority: "High",
+            sortBy: "title",
+            direction: "desc"
+        }),
+        ["a"]
+    );
+    assert.deepEqual(
+        run({ search: "review", status: "overdue", category: "Work", priority: "Low" }),
+        []
+    );
 });
 test("no matching tasks returns an empty result", () => {
     assert.deepEqual(run({ search: "unmatched" }), []);
@@ -105,7 +138,10 @@ test("query operations do not mutate source tasks, their order or query", () => 
     const snapshots = tasks.map((item) => item.toJSON());
     const query = Object.freeze({ sortBy: "title", direction: "desc" });
     assert.notEqual(queryTasks(tasks, query), tasks);
-    assert.deepEqual(tasks.map((item) => item.toJSON()), snapshots);
+    assert.deepEqual(
+        tasks.map((item) => item.toJSON()),
+        snapshots
+    );
     assert.deepEqual(ids(tasks), ["a", "b", "c", "d", "e"]);
 });
 test("clear filters restores the saved sorting preference and resets all filters", () => {
@@ -113,9 +149,14 @@ test("clear filters restores the saved sorting preference and resets all filters
     const reset = createTaskQuery(defaults);
     assert.equal(isDefaultTaskQuery(reset, defaults), true);
     for (const changes of [
-        { search: " " }, { status: "active" }, { category: "Work" },
-        { priority: "High" }, { sortBy: "title" }, { direction: "asc" }
-    ]) assert.equal(isDefaultTaskQuery({ ...reset, ...changes }, defaults), false);
+        { search: " " },
+        { status: "active" },
+        { category: "Work" },
+        { priority: "High" },
+        { sortBy: "title" },
+        { direction: "asc" }
+    ])
+        assert.equal(isDefaultTaskQuery({ ...reset, ...changes }, defaults), false);
 });
 test("AppState queries reflect successful task changes without modifying preferences", () => {
     const values = new Map();

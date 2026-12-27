@@ -8,10 +8,17 @@ export function createFeedback(root = document.body) {
     `;
     root.append(region);
 
+    function clear(slot) {
+        const previous = slot.querySelector(".toast");
+        if (previous) globalThis.bootstrap?.Toast?.getInstance(previous)?.dispose();
+        slot.replaceChildren();
+    }
+
     function show(kind, message, action) {
         const slot = region.querySelector('[data-feedback="' + kind + '"]');
         const toast = document.createElement("div");
-        toast.className = "toast show tf-feedback-toast";
+        toast.className = "toast tf-feedback-toast";
+        let instance;
         toast.innerHTML = `
             <div class="toast-header">
                 <strong class="me-auto"></strong>
@@ -23,9 +30,30 @@ export function createFeedback(root = document.body) {
         `;
         toast.querySelector("strong").textContent = kind === "success" ? "Success" : "Error";
         toast.querySelector("p").textContent = message;
-        toast.querySelector(".btn-close").addEventListener("click", () => {
+        const previousFocus = document.activeElement;
+        function remove() {
+            instance?.dispose();
             toast.remove();
-            focusAddTask();
+        }
+        function dismiss() {
+            const focusedToast = toast.contains(document.activeElement);
+            remove();
+            if (focusedToast) {
+                if (
+                    previousFocus?.isConnected &&
+                    previousFocus.getClientRects().length &&
+                    !previousFocus.disabled
+                ) {
+                    previousFocus.focus();
+                } else {
+                    focusAddTask();
+                }
+            }
+        }
+        toast.addEventListener("hidden.bs.toast", dismiss);
+        toast.querySelector(".btn-close").addEventListener("click", () => {
+            if (instance) instance.hide();
+            else dismiss();
         });
         if (action) {
             const button = document.createElement("button");
@@ -34,27 +62,40 @@ export function createFeedback(root = document.body) {
             button.textContent = action.label;
             button.addEventListener("click", () => {
                 // Remove the consumed action; modal restores focus to a visible Add Task.
-                toast.remove();
+                remove();
                 action.run(button);
             });
             toast.querySelector(".toast-body").append(button);
         }
         // Persistent until dismissed or replaced by newer feedback of the same kind.
-        slot.replaceChildren(toast);
+        clear(slot);
+        slot.append(toast);
+        if (globalThis.bootstrap?.Toast) {
+            instance = globalThis.bootstrap.Toast.getOrCreateInstance(toast, {
+                autohide: false,
+                animation: false
+            });
+            instance.show();
+        } else {
+            toast.classList.add("show");
+        }
     }
 
     return {
         success(message, action) {
-            region.querySelector('[data-feedback="error"]').replaceChildren();
+            clear(region.querySelector('[data-feedback="error"]'));
             show("success", message, action);
         },
-        error(message) { show("error", message); }
+        error(message) {
+            show("error", message);
+        }
     };
 }
 
 export function focusAddTask() {
-    const button = [...document.querySelectorAll("[data-add-task]:not(:disabled)")]
-        .find((element) => element.getClientRects().length > 0);
+    const button = [...document.querySelectorAll("[data-add-task]:not(:disabled)")].find(
+        (element) => element.getClientRects().length > 0
+    );
     button?.focus();
 }
 

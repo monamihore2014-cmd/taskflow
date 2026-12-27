@@ -1,8 +1,12 @@
 import { localDateKey } from "../utils/dates.js";
 import { DEFAULT_PRIORITY, TASK_PRIORITIES, TASK_LIMITS } from "../utils/constants.js";
 import {
-    ValidationError, validateTitle, validateDescription, validateCategory,
-    validatePriority, validateDueDate
+    ValidationError,
+    validateTitle,
+    validateDescription,
+    validateCategory,
+    validatePriority,
+    validateDueDate
 } from "../utils/validation.js";
 import { StorageError } from "../services/storage-service.js";
 import { focusAddTask, renderConfirmation } from "./feedback.js";
@@ -68,7 +72,11 @@ export function createTaskDialogs({ state, feedback, Modal = globalThis.bootstra
         isOpen = false;
         body.replaceChildren();
         footer.replaceChildren();
-        if (returnFocus?.isConnected && returnFocus.getClientRects().length && !returnFocus.disabled) {
+        if (
+            returnFocus?.isConnected &&
+            returnFocus.getClientRects().length &&
+            !returnFocus.disabled
+        ) {
             returnFocus.focus();
         } else {
             focusAddTask();
@@ -111,11 +119,14 @@ export function createTaskDialogs({ state, feedback, Modal = globalThis.bootstra
     }
 
     function showFailure(error, area) {
-        const message = error instanceof StorageError
-            ? (error.code === "STALE_DATA" ? error.message : "Your changes could not be saved. The previous data was kept. Please try again.")
-            : error instanceof ValidationError
-                ? error.message
-                : "Something went wrong. Please try again.";
+        const message =
+            error instanceof StorageError
+                ? error.code === "STALE_DATA"
+                    ? error.message
+                    : "Your changes could not be saved. The previous data was kept. Please try again."
+                : error instanceof ValidationError
+                  ? error.message
+                  : "Something went wrong. Please try again.";
         area.textContent = message;
         area.hidden = false;
         area.focus();
@@ -124,10 +135,15 @@ export function createTaskDialogs({ state, feedback, Modal = globalThis.bootstra
 
     function saved(message, task) {
         modal.hide();
-        feedback.success(message, task ? {
-            label: "View task",
-            run: (trigger) => openDetails(task.id, trigger)
-        } : undefined);
+        feedback.success(
+            message,
+            task
+                ? {
+                      label: "View task",
+                      run: (trigger) => openDetails(task.id, trigger)
+                  }
+                : undefined
+        );
     }
 
     function openForm(task, trigger) {
@@ -193,7 +209,10 @@ export function createTaskDialogs({ state, feedback, Modal = globalThis.bootstra
 
         function updateFormHints() {
             form.querySelector("#tf-description-count").textContent =
-                control("description").value.length + " / " + TASK_LIMITS.DESCRIPTION_MAX + " characters";
+                control("description").value.length +
+                " / " +
+                TASK_LIMITS.DESCRIPTION_MAX +
+                " characters";
             const dueDate = control("dueDate").value;
             form.querySelector("#tf-due-warning").hidden = !dueDate || dueDate >= localDateKey();
         }
@@ -269,13 +288,16 @@ export function createTaskDialogs({ state, feedback, Modal = globalThis.bootstra
         footer.replaceChildren();
         const list = document.createElement("dl");
         list.className = "tf-task-detail-list mb-0";
-        const dateTime = (value) => value ? new Date(value).toLocaleString() : "—";
+        const dateTime = (value) => (value ? new Date(value).toLocaleString() : "—");
         const entries = [
-            ["Title", task.title], ["Description", task.description || "No description"],
-            ["Category", task.category], ["Priority", task.priority],
+            ["Title", task.title],
+            ["Description", task.description || "No description"],
+            ["Category", task.category],
+            ["Priority", task.priority],
             ["Due date", task.dueDate ?? "No due date"],
             ["Status", task.status.charAt(0).toUpperCase() + task.status.slice(1)],
-            ["Created", dateTime(task.createdAt)], ["Last updated", dateTime(task.updatedAt)],
+            ["Created", dateTime(task.createdAt)],
+            ["Last updated", dateTime(task.updatedAt)],
             ["Completed", dateTime(task.completedAt)]
         ];
         for (const [label, value] of entries) {
@@ -288,7 +310,8 @@ export function createTaskDialogs({ state, feedback, Modal = globalThis.bootstra
         body.append(list);
         const close = button("Close", "btn-outline-secondary", () => modal.hide());
         button("Edit", "btn-primary", () => openEdit(id)).disabled = state.recoveryRequired;
-        button("Delete", "btn-outline-danger", () => openDelete(id, undefined, true)).disabled = state.recoveryRequired;
+        button("Delete", "btn-outline-danger", () => openDelete(id, undefined, true)).disabled =
+            state.recoveryRequired;
         show("Task Details", close, trigger);
     }
 
@@ -330,11 +353,20 @@ export function createTaskDialogs({ state, feedback, Modal = globalThis.bootstra
         const count = targets.length;
         const noun = count === 1 ? "task" : "tasks";
         const title = clearCompleted ? "Clear Completed Tasks" : "Delete Selected Tasks";
-        renderConfirmation(body, clearCompleted
-            ? "Permanently delete all " + count + " completed " + noun +
-                ", including tasks hidden by filters? This action cannot be undone."
-            : "Permanently delete " + count + " selected " + noun +
-                "? This action cannot be undone.");
+        renderConfirmation(
+            body,
+            clearCompleted
+                ? "Permanently delete all " +
+                      count +
+                      " completed " +
+                      noun +
+                      ", including tasks hidden by filters? This action cannot be undone."
+                : "Permanently delete " +
+                      count +
+                      " selected " +
+                      noun +
+                      "? This action cannot be undone."
+        );
         const failure = document.createElement("p");
         failure.className = "alert alert-danger mt-3 mb-0";
         failure.setAttribute("role", "alert");
@@ -343,28 +375,40 @@ export function createTaskDialogs({ state, feedback, Modal = globalThis.bootstra
         body.append(failure);
         footer.replaceChildren();
         const cancel = button("Cancel", "btn-outline-secondary", () => modal.hide());
-        const remove = button(clearCompleted ? "Clear completed" : "Delete selected", "btn-danger", () => {
-            remove.disabled = true;
-            failure.hidden = true;
-            let deleted;
-            try {
-                if (clearCompleted) {
-                    const current = state.getTasks().filter((task) => task.completed);
-                    const expected = new Set(targets);
-                    if (current.length !== count || current.some((task) => !expected.has(task.id))) {
-                        throw new ValidationError("ids", "Completed tasks have changed. Cancel and open this confirmation again.");
+        const remove = button(
+            clearCompleted ? "Clear completed" : "Delete selected",
+            "btn-danger",
+            () => {
+                remove.disabled = true;
+                failure.hidden = true;
+                let deleted;
+                try {
+                    if (clearCompleted) {
+                        const current = state.getTasks().filter((task) => task.completed);
+                        const expected = new Set(targets);
+                        if (
+                            current.length !== count ||
+                            current.some((task) => !expected.has(task.id))
+                        ) {
+                            throw new ValidationError(
+                                "ids",
+                                "Completed tasks have changed. Cancel and open this confirmation again."
+                            );
+                        }
+                        deleted = state.clearCompletedTasks();
+                    } else {
+                        deleted = state.deleteTasks(targets);
                     }
-                    deleted = state.clearCompletedTasks();
-                } else {
-                    deleted = state.deleteTasks(targets);
+                } catch (error) {
+                    showFailure(error, failure);
+                    remove.disabled = false;
+                    return;
                 }
-            } catch (error) {
-                showFailure(error, failure);
-                remove.disabled = false;
-                return;
+                saved(
+                    deleted.length + (deleted.length === 1 ? " task deleted." : " tasks deleted.")
+                );
             }
-            saved(deleted.length + (deleted.length === 1 ? " task deleted." : " tasks deleted."));
-        });
+        );
         show(title, cancel, trigger);
     }
 

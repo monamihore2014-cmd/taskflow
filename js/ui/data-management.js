@@ -1,4 +1,4 @@
-import { parseBackup, validateBackupFile, RESET_CONFIRMATION } from "../utils/data-management.js";
+import { RESET_CONFIRMATION } from "../utils/data-management.js";
 import { ValidationError } from "../utils/validation.js";
 import { localDateKey } from "../utils/dates.js";
 
@@ -8,8 +8,9 @@ export function downloadBackup(text, now = new Date(), root = document) {
     link.href = url;
     link.download = "taskflow-backup-" + localDateKey(now) + ".json";
     root.body.append(link);
-    try { link.click(); }
-    finally {
+    try {
+        link.click();
+    } finally {
         link.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
@@ -21,16 +22,32 @@ function operationError(error) {
 }
 
 function fileError(error) {
-    return error instanceof ValidationError ? error.message : "Could not read the selected file. Choose a valid TaskFlow backup.";
+    return error instanceof ValidationError
+        ? error.message
+        : "Could not read the selected file. Choose a valid TaskFlow backup.";
 }
 
-export function bindDataManagement({ state, feedback, root = document, Modal = globalThis.bootstrap?.Modal }) {
+export function bindDataManagement({
+    state,
+    feedback,
+    root = document,
+    Modal = globalThis.bootstrap?.Modal
+}) {
     const byId = (id) => root.getElementById(id);
-    const fields = byId("data-fields"), file = byId("import-file"), note = byId("data-recovery-note");
-    const exportButton = byId("export-data"), importButton = byId("import-data");
-    const sampleButton = byId("load-sample-data"), resetButton = byId("reset-app");
-    let reading = false, opened = false, trigger = null, plan = null;
-    let initialFocus = null, committing = false, imported = null;
+    const fields = byId("data-fields"),
+        file = byId("import-file"),
+        note = byId("data-recovery-note");
+    const exportButton = byId("export-data"),
+        importButton = byId("import-data");
+    const sampleButton = byId("load-sample-data"),
+        resetButton = byId("reset-app");
+    let reading = false,
+        opened = false,
+        trigger = null,
+        plan = null;
+    let initialFocus = null,
+        committing = false,
+        imported = null;
 
     function sync() {
         fields.disabled = false;
@@ -46,7 +63,9 @@ export function bindDataManagement({ state, feedback, root = document, Modal = g
         try {
             downloadBackup(state.exportData(), new Date(), root);
             feedback.success("Backup download started.");
-        } catch { feedback.error("Could not download the backup. Please try again."); }
+        } catch {
+            feedback.error("Could not download the backup. Please try again.");
+        }
     });
 
     if (!Modal) {
@@ -74,7 +93,8 @@ export function bindDataManagement({ state, feedback, root = document, Modal = g
         </div>`;
     root.body.append(dialog);
     const modal = new Modal(dialog);
-    const title = dialog.querySelector(".modal-title"), body = dialog.querySelector(".modal-body");
+    const title = dialog.querySelector(".modal-title"),
+        body = dialog.querySelector(".modal-body");
     const footer = dialog.querySelector(".modal-footer");
     let confirm, failure, cancel;
 
@@ -128,8 +148,15 @@ export function bindDataManagement({ state, feedback, root = document, Modal = g
     }
 
     function summary(element, value) {
-        element.textContent = value.tasks + " tasks (" + value.completed + " completed), " +
-            value.categories + " categories (" + value.customCategories + " custom)";
+        element.textContent =
+            value.tasks +
+            " tasks (" +
+            value.completed +
+            " completed), " +
+            value.categories +
+            " categories (" +
+            value.customCategories +
+            " custom)";
     }
 
     function commit(confirmation = "") {
@@ -142,15 +169,24 @@ export function bindDataManagement({ state, feedback, root = document, Modal = g
             const result = state.confirmDataChange(plan, confirmation);
             modal.hide();
             if (result.cleanupFailures.length) {
-                feedback.error("TaskFlow data was reset, but some temporary cache or view settings could not be cleared.");
+                feedback.error(
+                    "TaskFlow data was reset, but some temporary cache or view settings could not be cleared."
+                );
             } else {
-                feedback.success(kind === "import" ? "Backup imported successfully." :
-                    kind === "sample" ? "Sample tasks added successfully." : "TaskFlow reset to default settings.");
+                feedback.success(
+                    kind === "import"
+                        ? "Backup imported successfully."
+                        : kind === "sample"
+                          ? "Sample tasks added successfully."
+                          : "TaskFlow reset to default settings."
+                );
             }
         } catch (error) {
             fail(operationError(error));
             confirm.disabled = false;
-        } finally { committing = false; }
+        } finally {
+            committing = false;
+        }
     }
 
     function showImport(backup, filename) {
@@ -161,7 +197,9 @@ export function bindDataManagement({ state, feedback, root = document, Modal = g
         fileLabel.id = "tf-import-filename";
         const incoming = paragraph("", "tf-supporting-text mb-3");
         incoming.id = "tf-import-incoming";
-        body.insertAdjacentHTML("beforeend", `
+        body.insertAdjacentHTML(
+            "beforeend",
+            `
             <fieldset class="mb-3">
                 <legend class="fs-6 fw-semibold">Import mode</legend>
                 <div class="form-check">
@@ -185,10 +223,13 @@ export function bindDataManagement({ state, feedback, root = document, Modal = g
                 <p id="tf-import-collisions" class="tf-supporting-text mb-0"></p>
             </div>
             <p id="tf-import-warning" class="alert alert-warning mt-3 mb-0" hidden></p>
-        `);
+        `
+        );
         body.append(failure);
-        const merge = byId("tf-import-merge"), replace = byId("tf-import-replace");
-        const settings = byId("tf-import-settings"), wrap = byId("tf-import-settings-wrap");
+        const merge = byId("tf-import-merge"),
+            replace = byId("tf-import-replace");
+        const settings = byId("tf-import-settings"),
+            wrap = byId("tf-import-settings-wrap");
         const warning = byId("tf-import-warning");
         merge.disabled = state.recoveryRequired;
         merge.checked = !state.recoveryRequired;
@@ -200,15 +241,25 @@ export function bindDataManagement({ state, feedback, root = document, Modal = g
             confirm.disabled = true;
             failure.hidden = true;
             try {
-                plan = state.previewImport(imported, { mode, useImportedSettings: settings.checked });
+                plan = state.previewImport(imported, {
+                    mode,
+                    useImportedSettings: settings.checked
+                });
                 summary(incoming, plan.incoming);
-                if (plan.recovery) byId("tf-import-before").textContent = "Unavailable — saved data needs recovery.";
+                if (plan.recovery)
+                    byId("tf-import-before").textContent =
+                        "Unavailable — saved data needs recovery.";
                 else summary(byId("tf-import-before"), plan.before);
                 summary(byId("tf-import-result"), plan.after);
-                byId("tf-import-collisions").textContent = mode === "merge"
-                    ? plan.taskIdCollisions + " task ID collisions; " + plan.categoryMatches +
-                      " custom category name matches; " + plan.categoryIdCollisions + " category ID collisions."
-                    : "Tasks, categories and settings will be restored from the backup.";
+                byId("tf-import-collisions").textContent =
+                    mode === "merge"
+                        ? plan.taskIdCollisions +
+                          " task ID collisions; " +
+                          plan.categoryMatches +
+                          " custom category name matches; " +
+                          plan.categoryIdCollisions +
+                          " category ID collisions."
+                        : "Tasks, categories and settings will be restored from the backup.";
                 warning.hidden = mode !== "replace";
                 warning.textContent = plan.recovery
                     ? "Unreadable saved TaskFlow data will be overwritten by the backup."
@@ -216,7 +267,9 @@ export function bindDataManagement({ state, feedback, root = document, Modal = g
                 confirm.className = "btn " + (mode === "replace" ? "btn-danger" : "btn-primary");
                 confirm.textContent = mode === "replace" ? "Replace data" : "Merge data";
                 confirm.disabled = false;
-            } catch (error) { fail(operationError(error)); }
+            } catch (error) {
+                fail(operationError(error));
+            }
         }
         [merge, replace, settings].forEach((input) => input.addEventListener("change", preview));
         confirm.addEventListener("click", () => commit());
@@ -235,10 +288,10 @@ export function bindDataManagement({ state, feedback, root = document, Modal = g
         reading = true;
         sync();
         try {
-            validateBackupFile(selected);
-            showImport(parseBackup(await selected.text()), selected.name);
-        } catch (error) { feedback.error(fileError(error)); }
-        finally {
+            showImport(await state.readBackup(selected), selected.name);
+        } catch (error) {
+            feedback.error(fileError(error));
+        } finally {
             reading = false;
             file.value = "";
             sync();
@@ -251,12 +304,18 @@ export function bindDataManagement({ state, feedback, root = document, Modal = g
             const preview = state.previewSampleData();
             setup("Load sample data", "Add sample tasks", sampleButton);
             plan = preview;
-            paragraph("Add " + plan.incoming.tasks + " demo tasks to your existing list. Current tasks, categories and preferences will be kept.");
+            paragraph(
+                "Add " +
+                    plan.incoming.tasks +
+                    " demo tasks to your existing list. Current tasks, categories and preferences will be kept."
+            );
             paragraph("Loading sample data again adds another copy.", "tf-supporting-text mb-0");
             body.append(failure);
             confirm.addEventListener("click", () => commit());
             modal.show();
-        } catch (error) { feedback.error(operationError(error)); }
+        } catch (error) {
+            feedback.error(operationError(error));
+        }
     });
 
     resetButton.addEventListener("click", () => {
@@ -265,22 +324,35 @@ export function bindDataManagement({ state, feedback, root = document, Modal = g
             const preview = state.previewReset();
             setup("Reset TaskFlow", "Reset app", resetButton, true);
             plan = preview;
-            paragraph(state.recoveryRequired
-                ? "Unreadable saved TaskFlow data will be replaced with defaults. This cannot be undone."
-                : "This permanently removes all " + plan.before.tasks + " tasks, custom categories and personal preferences. Export a backup first if needed.");
-            paragraph("The five default categories and default settings will be restored. Other websites' and applications' data will not be cleared.");
-            body.insertAdjacentHTML("beforeend", `
+            paragraph(
+                state.recoveryRequired
+                    ? "Unreadable saved TaskFlow data will be replaced with defaults. This cannot be undone."
+                    : "This permanently removes all " +
+                          plan.before.tasks +
+                          " tasks, custom categories and personal preferences. Export a backup first if needed."
+            );
+            paragraph(
+                "The five default categories and default settings will be restored. Other websites' and applications' data will not be cleared."
+            );
+            body.insertAdjacentHTML(
+                "beforeend",
+                `
                 <label class="form-label fw-semibold" for="tf-reset-confirmation">Type RESET to confirm</label>
                 <input class="form-control" id="tf-reset-confirmation" autocomplete="off" spellcheck="false" aria-describedby="tf-reset-help">
                 <p id="tf-reset-help" class="tf-supporting-text mt-1 mb-0">This action cannot be undone.</p>
-            `);
+            `
+            );
             body.append(failure);
             const input = byId("tf-reset-confirmation");
             confirm.disabled = true;
-            input.addEventListener("input", () => { confirm.disabled = input.value !== RESET_CONFIRMATION; });
+            input.addEventListener("input", () => {
+                confirm.disabled = input.value !== RESET_CONFIRMATION;
+            });
             confirm.addEventListener("click", () => commit(input.value));
             modal.show();
-        } catch (error) { feedback.error(operationError(error)); }
+        } catch (error) {
+            feedback.error(operationError(error));
+        }
     });
 
     sync();

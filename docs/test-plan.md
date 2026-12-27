@@ -1,6 +1,6 @@
 # TaskFlow — Manual acceptance test plan
 
-Date: 27 December 2026. **Not yet manually executed in a real browser.** Automated regression and DOM evidence is documented separately in functional-audit.md. Record results on your Windows project after applying the update. Use a disposable browser profile or export a backup before destructive tests; do not use production/personal data.
+Date: 27 December 2026. **Not yet manually executed in a real browser.** Automated regression and DOM evidence is documented separately in functional-audit.md and technical-qa.md; record final sign-off in test-results.md. Record results on your Windows project after applying the update. Use a disposable browser profile or export a backup before destructive tests; do not use production/personal data.
 
 Environment: serve via VS Code Live Server. Record date, commit SHA, browser/version and viewport. Chrome plus Firefox or Edge. Run all tests in Chrome; repeat critical paths and responsive matrix in the second browser. The Actual and Result fields are intentionally pending; replace them only after observing the result.
 

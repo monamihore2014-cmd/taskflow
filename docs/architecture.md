@@ -16,6 +16,7 @@ Reference: TaskFlow capstone PDF, sections 3, 6, 8–11. Vanilla ES2020+ modules
 | js/models/task-manager.js                            | Task collection and domain rules: CRUD, selection-independent bulk operations, queries, sorting and statistics |
 | js/services/storage-service.js                       | All localStorage/sessionStorage I/O, schema and error handling                                                 |
 | js/services/app-state.js                             | One shared state instance per page; coordinate task/category/settings updates and persistence                  |
+| js/services/data-service.js                          | Validates backups, serializes exports, prepares import/sample/reset candidates; no storage I/O                 |
 | js/services/api-service.js                           | Common request behavior (timeout, status and response handling); only API layer calls fetch                    |
 | js/services/quote-service.js                         | Quote request, validation and cache                                                                            |
 | js/services/weather-service.js                       | City lookup and current weather request, validation, units and cache                                           |
@@ -46,7 +47,7 @@ On page navigation, each entry reconstructs the same persisted state. Apply them
 - StorageService: encapsulates storage methods and errors.
 - AppState composes TaskManager and StorageService; category and settings updates coordinate here.
 - QuoteService and WeatherService expose a shared load() interface with distinct implementation, using a common ApiService for meaningful composition and polymorphism.
-- DataService validates imported records and coordinates changes through AppState, not direct storage writes.
+- DataService owns backup file validation/parsing, export serialization, and import/sample/reset candidate construction using pure data-management utilities. AppState composes DataService, owns preview identity and revision checks, and commits via StorageService. DataService never writes storage or accesses the DOM.
 - ValidationError extends Error for field-level errors. This supplies the required custom error, getter, static member, encapsulation and composition without unnecessary inheritance.
 
 ## UI and technical constraints

@@ -15,8 +15,11 @@ export function validateCategories(categories) {
     const names = new Set();
     const defaults = createDefaultData().categories;
     const result = categories.map((category) => {
-        if (!isRecord(category) || typeof category.name !== "string" ||
-            typeof category.isDefault !== "boolean") {
+        if (
+            !isRecord(category) ||
+            typeof category.name !== "string" ||
+            typeof category.isDefault !== "boolean"
+        ) {
             throw new ValidationError("categories", "Invalid category record.");
         }
 
@@ -36,8 +39,10 @@ export function validateCategories(categories) {
             if (name !== protectedCategory.name || !category.isDefault) {
                 throw new ValidationError("categories", "Protected categories cannot be changed.");
             }
-        } else if (category.isDefault || defaults.some((entry) =>
-            entry.name.toLowerCase() === normalizedName)) {
+        } else if (
+            category.isDefault ||
+            defaults.some((entry) => entry.name.toLowerCase() === normalizedName)
+        ) {
             throw new ValidationError("categories", "Invalid use of a protected category.");
         }
 
@@ -57,8 +62,8 @@ export function validateSettings(settings) {
     if (!isRecord(settings)) {
         throw new ValidationError("settings", "Invalid settings.");
     }
-    const { userName, theme, weatherCity, temperatureUnit,
-        showQuote, showWeather, defaultSort } = settings;
+    const { userName, theme, weatherCity, temperatureUnit, showQuote, showWeather, defaultSort } =
+        settings;
 
     if (typeof userName !== "string" || userName.trim().length > 40) {
         throw new ValidationError("userName", "Display name must contain at most 40 characters.");
@@ -75,9 +80,11 @@ export function validateSettings(settings) {
     if (typeof showQuote !== "boolean" || typeof showWeather !== "boolean") {
         throw new ValidationError("widgets", "Widget preferences must be boolean.");
     }
-    if (!isRecord(defaultSort) ||
+    if (
+        !isRecord(defaultSort) ||
         !["dueDate", "priority", "createdAt", "title"].includes(defaultSort.field) ||
-        !["asc", "desc"].includes(defaultSort.direction)) {
+        !["asc", "desc"].includes(defaultSort.direction)
+    ) {
         throw new ValidationError("defaultSort", "Invalid default sort preference.");
     }
 

@@ -1,6 +1,14 @@
 import {
-    STORAGE_KEY, SCHEMA_VERSION, createDefaultData, isThemeMode,
-    TASKS_VIEW_KEY, UPCOMING_VIEW_KEY, UPCOMING_GROUP_KEYS, DEFAULT_UPCOMING_OPEN, API_CACHE_KEY, API_CONFIG
+    STORAGE_KEY,
+    SCHEMA_VERSION,
+    createDefaultData,
+    isThemeMode,
+    TASKS_VIEW_KEY,
+    UPCOMING_VIEW_KEY,
+    UPCOMING_GROUP_KEYS,
+    DEFAULT_UPCOMING_OPEN,
+    API_CACHE_KEY,
+    API_CONFIG
 } from "../utils/constants.js";
 import { normalizeTaskQuery } from "../utils/task-query.js";
 import { validateAppData } from "../utils/data-validation.js";
@@ -29,7 +37,10 @@ export class StorageService {
 
     readTasksView(defaultSort) {
         try {
-            return normalizeTaskQuery(JSON.parse(this.#getSessionStorage().getItem(TASKS_VIEW_KEY)), defaultSort);
+            return normalizeTaskQuery(
+                JSON.parse(this.#getSessionStorage().getItem(TASKS_VIEW_KEY)),
+                defaultSort
+            );
         } catch {
             return normalizeTaskQuery(null, defaultSort);
         }
@@ -47,8 +58,10 @@ export class StorageService {
     }
 
     #normalizeUpcomingView(openGroups) {
-        if (!Array.isArray(openGroups) ||
-            [...openGroups].some((key) => !UPCOMING_GROUP_KEYS.includes(key))) {
+        if (
+            !Array.isArray(openGroups) ||
+            [...openGroups].some((key) => !UPCOMING_GROUP_KEYS.includes(key))
+        ) {
             throw new StorageError("INVALID_VIEW", "Invalid Upcoming accordion state.");
         }
         return UPCOMING_GROUP_KEYS.filter((key) => openGroups.includes(key));
@@ -68,9 +81,16 @@ export class StorageService {
     saveUpcomingView(openGroups) {
         const normalized = this.#normalizeUpcomingView(openGroups);
         try {
-            this.#getSessionStorage().setItem(UPCOMING_VIEW_KEY, JSON.stringify({ openGroups: normalized }));
+            this.#getSessionStorage().setItem(
+                UPCOMING_VIEW_KEY,
+                JSON.stringify({ openGroups: normalized })
+            );
         } catch (error) {
-            throw new StorageError("SESSION_WRITE_FAILED", "Could not save Upcoming accordion state.", error);
+            throw new StorageError(
+                "SESSION_WRITE_FAILED",
+                "Could not save Upcoming accordion state.",
+                error
+            );
         }
         return normalized;
     }
@@ -84,9 +104,16 @@ export class StorageService {
         try {
             const entries = JSON.parse(this.#getStorage().getItem(API_CACHE_KEY));
             if (!Array.isArray(entries)) return [];
-            return entries.filter((entry) => entry && typeof entry.key === "string" &&
-                Number.isFinite(entry.savedAt) && Number.isFinite(entry.expiresAt) &&
-                entry.expiresAt > entry.savedAt && entry.value && typeof entry.value === "object");
+            return entries.filter(
+                (entry) =>
+                    entry &&
+                    typeof entry.key === "string" &&
+                    Number.isFinite(entry.savedAt) &&
+                    Number.isFinite(entry.expiresAt) &&
+                    entry.expiresAt > entry.savedAt &&
+                    entry.value &&
+                    typeof entry.value === "object"
+            );
         } catch {
             return [];
         }
@@ -98,8 +125,10 @@ export class StorageService {
 
     saveApiCache(entry) {
         try {
-            const entries = [entry, ...this.#readApiEntries().filter((item) => item.key !== entry.key)]
-                .slice(0, API_CONFIG.maxCacheEntries);
+            const entries = [
+                entry,
+                ...this.#readApiEntries().filter((item) => item.key !== entry.key)
+            ].slice(0, API_CONFIG.maxCacheEntries);
             this.#getStorage().setItem(API_CACHE_KEY, JSON.stringify(entries));
             return true;
         } catch {
@@ -118,14 +147,22 @@ export class StorageService {
     }
 
     #validate(data) {
-        if (data && typeof data === "object" && !Array.isArray(data) &&
-            data.schemaVersion !== SCHEMA_VERSION) {
+        if (
+            data &&
+            typeof data === "object" &&
+            !Array.isArray(data) &&
+            data.schemaVersion !== SCHEMA_VERSION
+        ) {
             throw new StorageError("UNSUPPORTED_SCHEMA", "Unsupported TaskFlow data version.");
         }
         try {
             return validateAppData(data);
         } catch (error) {
-            throw new StorageError("INVALID_DATA", "TaskFlow data does not match its schema.", error);
+            throw new StorageError(
+                "INVALID_DATA",
+                "TaskFlow data does not match its schema.",
+                error
+            );
         }
     }
 
@@ -197,12 +234,22 @@ export class StorageService {
         try {
             current = this.#readExisting();
         } catch (error) {
-            if (!recovery || !["CORRUPT_JSON", "INVALID_DATA", "UNSUPPORTED_SCHEMA"].includes(error.code)) {
+            if (
+                !recovery ||
+                !["CORRUPT_JSON", "INVALID_DATA", "UNSUPPORTED_SCHEMA"].includes(error.code)
+            ) {
                 throw error;
             }
         }
-        if (recovery ? current !== null : current === null || JSON.stringify(current) !== JSON.stringify(expected)) {
-            throw new StorageError("STALE_DATA", "Saved data changed. Refresh the page before trying again.");
+        if (
+            recovery
+                ? current !== null
+                : current === null || JSON.stringify(current) !== JSON.stringify(expected)
+        ) {
+            throw new StorageError(
+                "STALE_DATA",
+                "Saved data changed. Refresh the page before trying again."
+            );
         }
         this.#write(snapshot);
         return snapshot;
@@ -217,8 +264,11 @@ export class StorageService {
             [UPCOMING_VIEW_KEY, () => this.#getSessionStorage()],
             [TASKS_VIEW_KEY, () => this.#getSessionStorage()]
         ]) {
-            try { getStorage().removeItem(key); }
-            catch { failed.push(key); }
+            try {
+                getStorage().removeItem(key);
+            } catch {
+                failed.push(key);
+            }
         }
         return failed;
     }

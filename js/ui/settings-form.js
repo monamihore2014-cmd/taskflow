@@ -56,18 +56,29 @@ export function bindSettingsForm({ state, controller, feedback, root = document 
             clearError(name, "display-name-error");
         }
         syncTheme(settings);
-        if (replaced || !previous || previous.defaultSort.field !== settings.defaultSort.field ||
-            previous.defaultSort.direction !== settings.defaultSort.direction) {
+        if (
+            replaced ||
+            !previous ||
+            previous.defaultSort.field !== settings.defaultSort.field ||
+            previous.defaultSort.direction !== settings.defaultSort.direction
+        ) {
             sort.value = settings.defaultSort.field;
             direction.value = settings.defaultSort.direction;
         }
-        if (replaced || !previous || ["weatherCity", "temperatureUnit", "showQuote", "showWeather"].some(
-            (key) => previous[key] !== settings[key])) {
+        if (
+            replaced ||
+            !previous ||
+            ["weatherCity", "temperatureUnit", "showQuote", "showWeather"].some(
+                (key) => previous[key] !== settings[key]
+            )
+        ) {
             syncWidgets(settings);
         }
         if (replaced) widgetStatus.textContent = "";
         previous = settings;
-        fields.forEach((field) => { field.disabled = state.recoveryRequired || (field.id === "widget-fields" && busy); });
+        fields.forEach((field) => {
+            field.disabled = state.recoveryRequired || (field.id === "widget-fields" && busy);
+        });
     }
 
     function saveMessage(error, fallback) {
@@ -90,20 +101,27 @@ export function bindSettingsForm({ state, controller, feedback, root = document 
             clearError(name, "display-name-error");
             feedback.success("Profile saved.");
         } catch (error) {
-            const message = saveMessage(error, "Could not save profile. Your previous profile was kept.");
-            if (error instanceof ValidationError && error.field === "userName") showError(name, "display-name-error", message);
+            const message = saveMessage(
+                error,
+                "Could not save profile. Your previous profile was kept."
+            );
+            if (error instanceof ValidationError && error.field === "userName")
+                showError(name, "display-name-error", message);
             feedback.error(message);
         }
     });
 
     byId("theme-fields").addEventListener("change", (event) => {
-        if (!choices.includes(event.target) || !event.target.checked || state.recoveryRequired) return;
+        if (!choices.includes(event.target) || !event.target.checked || state.recoveryRequired)
+            return;
         try {
             controller.saveTheme(event.target.value);
             feedback.success("Appearance saved.");
         } catch (error) {
             syncTheme(state.getSettings());
-            feedback.error(saveMessage(error, "Could not save appearance. Your previous theme was kept."));
+            feedback.error(
+                saveMessage(error, "Could not save appearance. Your previous theme was kept.")
+            );
         }
     });
 
@@ -116,14 +134,21 @@ export function bindSettingsForm({ state, controller, feedback, root = document 
             direction.value = saved.defaultSort.direction;
             feedback.success("Default task sorting saved.");
         } catch (error) {
-            feedback.error(saveMessage(error, "Could not save sorting. Your previous preferences were kept."));
+            feedback.error(
+                saveMessage(error, "Could not save sorting. Your previous preferences were kept.")
+            );
         }
     });
 
     byId("widgets-form").addEventListener("submit", async (event) => {
         event.preventDefault();
         if (busy || state.recoveryRequired) return;
-        const input = { weatherCity: city.value, temperatureUnit: unit.value, showQuote: quote.checked, showWeather: weather.checked };
+        const input = {
+            weatherCity: city.value,
+            temperatureUnit: unit.value,
+            showQuote: quote.checked,
+            showWeather: weather.checked
+        };
         clearError(city, "weather-city-error");
         widgetStatus.textContent = "Saving preferences…";
         busy = true;
@@ -135,19 +160,30 @@ export function bindSettingsForm({ state, controller, feedback, root = document 
         try {
             const { settings, location } = await controller.saveWidgets(input);
             syncWidgets(settings);
-            widgetStatus.textContent = location ? "Verified location: " + location.label : "Preferences saved.";
+            widgetStatus.textContent = location
+                ? "Verified location: " + location.label
+                : "Preferences saved.";
             feedback.success("Widget preferences saved.");
         } catch (error) {
-            invalidMessage = error instanceof ValidationError && error.field === "weatherCity" ? error.message : null;
+            invalidMessage =
+                error instanceof ValidationError && error.field === "weatherCity"
+                    ? error.message
+                    : null;
             widgetStatus.textContent = "";
-            feedback.error(saveMessage(error, "Could not save widget preferences. Your previous preferences were kept."));
+            feedback.error(
+                saveMessage(
+                    error,
+                    "Could not save widget preferences. Your previous preferences were kept."
+                )
+            );
         } finally {
             busy = false;
             widgetFields.disabled = state.recoveryRequired;
             widgetFields.removeAttribute("aria-busy");
             saveWidgets.textContent = "Save preferences";
             if (invalidMessage) showError(city, "weather-city-error", invalidMessage);
-            else if (!state.recoveryRequired && root.activeElement === root.body) saveWidgets.focus();
+            else if (!state.recoveryRequired && root.activeElement === root.body)
+                saveWidgets.focus();
         }
     });
 

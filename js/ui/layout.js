@@ -34,11 +34,7 @@ function links(activePage, withIcons = false) {
             <a class="tf-nav-link${active ? " is-active" : ""}"
                href="./${href}"
                ${active ? 'aria-current="page"' : ""}>
-                ${
-                    withIcons
-                        ? `<i class="bi bi-${icon}" aria-hidden="true"></i>`
-                        : ""
-                }
+                ${withIcons ? `<i class="bi bi-${icon}" aria-hidden="true"></i>` : ""}
                 <span>${label}</span>
             </a>
         `;
@@ -68,22 +64,30 @@ function themeMenu(preference) {
     ];
 
     return `
-        <details class="tf-theme-menu">
-            <summary
+        <div class="tf-theme-menu dropdown">
+            <button type="button"
                 class="btn tf-theme-trigger"
+                data-bs-toggle="dropdown"
+                data-bs-auto-close="outside"
+                data-bs-display="static"
+                aria-expanded="false"
+                aria-controls="tf-appearance-options"
                 aria-label="Appearance"
                 title="Change appearance"
             >
                 <i class="bi bi-sun" aria-hidden="true"></i>
                 <span class="tf-mobile-theme-label">Appearance</span>
-            </summary>
+            </button>
 
-            <fieldset class="tf-theme-options">
+            <div class="dropdown-menu dropdown-menu-end tf-theme-options" id="tf-appearance-options">
+            <fieldset>
                 <legend class="fs-6 fw-semibold mb-2">
                     Appearance
                 </legend>
 
-                ${modes.map(([mode, label]) => `
+                ${modes
+                    .map(
+                        ([mode, label]) => `
                     <div class="form-check">
                         <input
                             class="form-check-input"
@@ -100,9 +104,12 @@ function themeMenu(preference) {
                             ${label}
                         </label>
                     </div>
-                `).join("")}
+                `
+                    )
+                    .join("")}
             </fieldset>
-        </details>
+            </div>
+        </div>
     `;
 }
 
@@ -120,11 +127,7 @@ function profileButton() {
     `;
 }
 
-export function renderLayout({
-    activePage,
-    preference,
-    onThemeChange
-}) {
+export function renderLayout({ activePage, preference, onThemeChange }) {
     if (!PAGES.some((page) => page.id === activePage)) {
         throw new Error("Unknown page.");
     }
@@ -136,8 +139,8 @@ export function renderLayout({
 
     // Shared header
     header.innerHTML = `
-        <header class="tf-header">
-            <div class="tf-header-inner">
+        <header class="tf-header navbar p-0">
+            <div class="tf-header-inner w-100">
 
                 <!-- Brand -->
                 <a class="tf-brand" href="./index.html">
@@ -175,11 +178,7 @@ export function renderLayout({
                     <!-- Right-aligned header actions -->
                     <div class="tf-header-actions ms-lg-auto">
 
-                        ${addTaskButton(
-                            activePage === "settings"
-                                ? ""
-                                : "tf-desktop-action"
-                        )}
+                        ${addTaskButton(activePage === "settings" ? "" : "tf-desktop-action")}
 
                         ${themeMenu(preference)}
 
@@ -204,9 +203,7 @@ export function renderLayout({
 
     // Mobile Add Task button
     mobileAction.innerHTML =
-        activePage === "settings"
-            ? ""
-            : addTaskButton("tf-mobile-action w-100");
+        activePage === "settings" ? "" : addTaskButton("tf-mobile-action w-100");
 
     // Shared footer
     footer.innerHTML = `
@@ -222,34 +219,50 @@ export function renderLayout({
     const toggle = header.querySelector(".tf-menu-toggle");
     const panel = header.querySelector(".tf-nav-panel");
 
+    const menu = header.querySelector(".tf-theme-menu");
+    const themeTrigger = menu.querySelector("button");
+    const themeOptions = menu.querySelector(".dropdown-menu");
+    const dropdown = globalThis.bootstrap?.Dropdown?.getOrCreateInstance(themeTrigger);
+
+    function closeAppearance() {
+        if (dropdown) dropdown.hide();
+        else {
+            themeOptions.classList.remove("show");
+            themeTrigger.setAttribute("aria-expanded", "false");
+        }
+    }
+
+    // Preserve appearance control if the Bootstrap CDN is unavailable.
+    if (!dropdown) {
+        themeTrigger.addEventListener("click", () => {
+            const open = themeOptions.classList.toggle("show");
+            themeTrigger.setAttribute("aria-expanded", String(open));
+        });
+        document.addEventListener("click", (event) => {
+            if (!menu.contains(event.target)) closeAppearance();
+        });
+    }
+
     function closeMobileMenu() {
+        closeAppearance();
         panel.classList.remove("is-open");
         toggle.setAttribute("aria-expanded", "false");
     }
 
     toggle.addEventListener("click", () => {
         const open = panel.classList.toggle("is-open");
+        if (!open) closeAppearance();
 
-        toggle.setAttribute(
-            "aria-expanded",
-            String(open)
-        );
+        toggle.setAttribute("aria-expanded", String(open));
     });
 
     // Reset mobile menu when the viewport changes
     const desktop = window.matchMedia("(min-width: 992px)");
 
-    desktop.addEventListener(
-        "change",
-        closeMobileMenu
-    );
+    desktop.addEventListener("change", closeMobileMenu);
 
     // Appearance selection
-    const menu = header.querySelector(".tf-theme-menu");
-
-    const choices = menu.querySelectorAll(
-        'input[name="app-theme"]'
-    );
+    const choices = menu.querySelectorAll('input[name="app-theme"]');
 
     menu.addEventListener("change", (event) => {
         if (!event.target.matches('input[name="app-theme"]')) {
@@ -269,9 +282,11 @@ export function renderLayout({
             return;
         }
 
-        if (menu.open) {
-            menu.open = false;
-            menu.querySelector("summary").focus();
+        if (themeOptions.classList.contains("show")) {
+            event.stopPropagation();
+            event.preventDefault();
+            closeAppearance();
+            themeTrigger.focus();
         } else if (panel.classList.contains("is-open")) {
             closeMobileMenu();
             toggle.focus();

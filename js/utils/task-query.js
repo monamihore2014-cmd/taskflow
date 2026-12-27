@@ -3,7 +3,7 @@ import { TASK_PRIORITIES } from "./constants.js";
 const SORT_FIELDS = ["dueDate", "priority", "createdAt", "title"];
 const DIRECTIONS = ["asc", "desc"];
 const titleCollator = new Intl.Collator(undefined, { sensitivity: "base" });
-const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 // The empty category value is reserved for all categories, including when a
 // user creates a category named "all".
@@ -34,7 +34,10 @@ function compareTasks(a, b, field, direction) {
     let result;
     switch (field) {
         case "priority":
-            result = compare(TASK_PRIORITIES.indexOf(a.priority), TASK_PRIORITIES.indexOf(b.priority));
+            result = compare(
+                TASK_PRIORITIES.indexOf(a.priority),
+                TASK_PRIORITIES.indexOf(b.priority)
+            );
             break;
         case "createdAt":
             result = compare(Date.parse(a.createdAt), Date.parse(b.createdAt));
@@ -52,19 +55,25 @@ function compareTasks(a, b, field, direction) {
 // search matches the title OR description. Sort a fresh array, never AppState.
 export function queryTasks(tasks, query = {}) {
     const { search, status, category, priority, sortBy, direction } = {
-        ...createTaskQuery(), ...query
+        ...createTaskQuery(),
+        ...query
     };
     const term = search.trim().toLowerCase();
     const field = SORT_FIELDS.includes(sortBy) ? sortBy : "dueDate";
     const order = DIRECTIONS.includes(direction) ? direction : "asc";
 
-    return tasks.filter((task) =>
-        (!term || task.title.toLowerCase().includes(term) ||
-            task.description.toLowerCase().includes(term)) &&
-        (status === "all" || (status === "active" ? !task.completed : task.status === status)) &&
-        (category === "" || task.category === category) &&
-        (priority === "all" || task.priority === priority)
-    ).sort((a, b) => compareTasks(a, b, field, order));
+    return tasks
+        .filter(
+            (task) =>
+                (!term ||
+                    task.title.toLowerCase().includes(term) ||
+                    task.description.toLowerCase().includes(term)) &&
+                (status === "all" ||
+                    (status === "active" ? !task.completed : task.status === status)) &&
+                (category === "" || task.category === category) &&
+                (priority === "all" || task.priority === priority)
+        )
+        .sort((a, b) => compareTasks(a, b, field, order));
 }
 // Validate session-only query state before restoring it into controls.
 export function normalizeTaskQuery(value, defaultSort) {
@@ -72,9 +81,13 @@ export function normalizeTaskQuery(value, defaultSort) {
     if (!value || typeof value !== "object" || Array.isArray(value)) return defaults;
     return {
         search: typeof value.search === "string" ? value.search : defaults.search,
-        status: ["all", "active", "completed", "overdue"].includes(value.status) ? value.status : defaults.status,
+        status: ["all", "active", "completed", "overdue"].includes(value.status)
+            ? value.status
+            : defaults.status,
         category: typeof value.category === "string" ? value.category : defaults.category,
-        priority: ["all", ...TASK_PRIORITIES].includes(value.priority) ? value.priority : defaults.priority,
+        priority: ["all", ...TASK_PRIORITIES].includes(value.priority)
+            ? value.priority
+            : defaults.priority,
         sortBy: SORT_FIELDS.includes(value.sortBy) ? value.sortBy : defaults.sortBy,
         direction: DIRECTIONS.includes(value.direction) ? value.direction : defaults.direction
     };
