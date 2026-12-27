@@ -1,20 +1,12 @@
 import { initializePage } from "../ui/app.js";
+import { WeatherService } from "../services/weather-service.js";
+import { createSettingsController } from "../ui/settings-controller.js";
+import { bindSettingsForm } from "../ui/settings-form.js";
+import { bindCategorySettings } from "../ui/category-settings.js";
+import { bindDataManagement } from "../ui/data-management.js";
 
-const theme = initializePage("settings");
-
-// Read-only preview: the working Appearance menu is in the shared header.
-const themeChoices = document.querySelectorAll('input[name="settings-theme"]');
-
-function syncThemePreview() {
-    themeChoices.forEach((input) => {
-        input.checked = input.value === theme.preference;
-    });
-}
-
-syncThemePreview();
-
-document.querySelector("#app-header").addEventListener("change", (event) => {
-    if (event.target.matches('input[name="app-theme"]')) {
-        syncThemePreview();
-    }
-});
+const { state, feedback } = initializePage("settings");
+const controller = createSettingsController({ state, weatherService: new WeatherService() });
+bindSettingsForm({ state, controller, feedback });
+bindCategorySettings({ state, feedback });
+bindDataManagement({ state, feedback });
