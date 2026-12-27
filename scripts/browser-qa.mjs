@@ -6,7 +6,9 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { createDefaultData, STORAGE_KEY } from "../js/utils/constants.js";
 import { localDateKey } from "../js/utils/dates.js";
 
-const base = process.env.TASKFLOW_QA_URL ?? "http://127.0.0.1:5500/";
+import { startQaServer } from "./qa-server.mjs";
+
+let base;
 const out = "qa-results/browser";
 const pages = ["index.html", "tasks.html", "upcoming.html", "settings.html"];
 const widths = [320, 375, 768, 1024, 1440, 1920];
@@ -20,6 +22,7 @@ fixture.settings = {
     showQuote: false,
     showWeather: false
 };
+fixture.categories.push({ id: "qa-category", name: "QA custom category", isDefault: false });
 const now = new Date();
 fixture.tasks = Array.from({ length: 220 }, (_, i) => {
     const day = new Date(now);
@@ -29,7 +32,7 @@ fixture.tasks = Array.from({ length: 220 }, (_, i) => {
         id: "qa-" + i,
         title: i === 0 ? "Long task " + "x".repeat(90) : "QA task " + i,
         description: "Synthetic audit data",
-        category: fixture.categories[i % 5].name,
+        category: fixture.categories[i % fixture.categories.length].name,
         priority: ["Low", "Medium", "High"][i % 3],
         dueDate: i % 7 === 0 ? null : localDateKey(day),
         completed,
@@ -66,10 +69,14 @@ async function load(page, filename) {
 async function inspect(browser, browserName, width, theme) {
     const context = await prepare(browser, width, theme);
     try {
-        const page = await context.newPage();
-        const errors = [];
-        page.on("pageerror", (error) => errors.push(error.message));
         for (const filename of pages) {
+            const page = await context.newPage();
+            const errors = [];
+            page.on("pageerror", (error) => errors.push(error.message));
+            const navigations = [];
+            page.on("framenavigated", (frame) => {
+                if (frame === page.mainFrame()) navigations.push(frame.url());
+            });
             const row = {
                 browser: browserName,
                 width,
@@ -78,7 +85,6 @@ async function inspect(browser, browserName, width, theme) {
                 checks: {},
                 errors: []
             };
-            const prior = errors.length;
             try {
                 const start = performance.now();
                 await load(page, filename);
@@ -93,6 +99,20 @@ async function inspect(browser, browserName, width, theme) {
                 row.checks.currentNavigation =
                     (await page.locator('[aria-current="page"]:visible').count()) ===
                     (width >= 992 ? 1 : 0);
+                if (filename === "index.html" || filename === "settings.html") {
+                    const categoryList = page.locator(
+                        filename === "index.html" ? "#dashboard-category-list" : "#category-list"
+                    );
+                    row.checks.categoryManagement =
+                        (await categoryList.getByText("Protected", { exact: true }).count()) ===
+                            5 &&
+                        (await categoryList
+                            .locator('[data-category-action="rename"]:enabled')
+                            .count()) === 1 &&
+                        (await categoryList
+                            .locator('[data-category-action="delete"]:enabled')
+                            .count()) === 1;
+                }
                 if (filename === "tasks.html") {
                     row.checks.rendered220 =
                         (await page.locator("#task-list > tr").count()) === 220;
@@ -152,7 +172,10 @@ async function inspect(browser, browserName, width, theme) {
             } catch (error) {
                 row.errors.push(error.message);
             }
-            row.errors.push(...errors.slice(prior));
+            row.navigations = navigations;
+            row.checks.stableNavigation = navigations.length === 1;
+            row.errors.push(...errors);
+            await page.close();
             row.result =
                 !row.errors.length &&
                 Object.values(row.checks).every(Boolean) &&
@@ -171,14 +194,23 @@ async function inspect(browser, browserName, width, theme) {
                 );
             }
         }
+        const page = await context.newPage();
         const row = {
             browser: browserName,
             width,
             theme,
             page: "tasks.html",
-            flow: "keyboard modal and dropdown"
+            flow: "keyboard modal and dropdown",
+            errors: [],
+            navigations: [],
+            focusTrace: []
         };
+        page.on("pageerror", (error) => row.errors.push(error.message));
+        page.on("framenavigated", (frame) => {
+            if (frame === page.mainFrame()) row.navigations.push(frame.url());
+        });
         try {
+            await page.bringToFront();
             await load(page, "tasks.html");
             if (width < 992) {
                 const menu = page.locator(".tf-menu-toggle");
@@ -201,19 +233,18 @@ async function inspect(browser, browserName, width, theme) {
             const dialog = page.locator("#tf-task-dialog");
             await dialog.waitFor({ state: "visible" });
             await page.waitForFunction(() => document.activeElement.id === "tf-task-title");
-            for (let i = 0; i < 12; i++) {
-                await page.keyboard.press("Tab");
-                await check(
-                    await dialog.evaluate((el) => el.contains(document.activeElement)),
-                    "Modal focus escaped"
-                );
-            }
-            for (let i = 0; i < 12; i++) {
-                await page.keyboard.press("Shift+Tab");
-                await check(
-                    await dialog.evaluate((el) => el.contains(document.activeElement)),
-                    "Modal reverse focus escaped"
-                );
+            for (const key of ["Tab", "Shift+Tab"]) {
+                for (let i = 0; i < 12; i++) {
+                    await page.keyboard.press(key);
+                    const focus = await dialog.evaluate((el) => ({
+                        inside: el.contains(document.activeElement),
+                        tag: document.activeElement?.tagName,
+                        id: document.activeElement?.id,
+                        documentFocused: document.hasFocus()
+                    }));
+                    row.focusTrace.push({ key, step: i + 1, ...focus });
+                    await check(focus.inside, "Modal focus escaped: " + key + " step " + (i + 1));
+                }
             }
             await page.keyboard.press("Escape");
             await dialog.waitFor({ state: "hidden" });
@@ -221,36 +252,46 @@ async function inspect(browser, browserName, width, theme) {
                 await add.evaluate((el) => el === document.activeElement),
                 "Add Task focus not restored"
             );
+            await check(row.navigations.length === 1, "Unexpected document navigation");
+            await check(!row.errors.length, "Page JavaScript errors");
             row.result = "PASS";
         } catch (error) {
             row.result = "FAIL";
             row.error = error.message;
         }
+        await page.close();
         results.push(row);
         console.log(row.result, browserName, width, theme, row.flow, row.error ?? "");
     } finally {
         await context.close();
     }
 }
-for (const [name, engine] of [
-    ["chromium", chromium],
-    ["firefox", firefox]
-]) {
-    let browser;
-    try {
-        browser = await engine.launch({ headless: true });
-    } catch (error) {
-        results.push({ browser: name, result: "BLOCKED", error: error.message });
-        continue;
+const server = await startQaServer();
+base = server.base;
+console.log("QA server:", base);
+try {
+    for (const [name, engine] of [
+        ["chromium", chromium],
+        ["firefox", firefox]
+    ]) {
+        let browser;
+        try {
+            browser = await engine.launch({ headless: true });
+        } catch (error) {
+            results.push({ browser: name, result: "BLOCKED", error: error.message });
+            continue;
+        }
+        try {
+            for (const width of widths)
+                for (const theme of ["light", "dark", "system"]) {
+                    await inspect(browser, name, width, theme);
+                }
+        } finally {
+            await browser.close();
+        }
     }
-    try {
-        for (const width of widths)
-            for (const theme of ["light", "dark", "system"]) {
-                await inspect(browser, name, width, theme);
-            }
-    } finally {
-        await browser.close();
-    }
+} finally {
+    await server.close();
 }
 await writeFile(out + "/results.json", JSON.stringify(results, null, 2));
 console.log("Results: " + out + "/results.json");

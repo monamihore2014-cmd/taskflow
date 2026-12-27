@@ -1,4 +1,5 @@
 import { TASK_PRIORITIES } from "./constants.js";
+import { localDateKey } from "./dates.js";
 
 const SORT_FIELDS = ["dueDate", "priority", "createdAt", "title"];
 const DIRECTIONS = ["asc", "desc"];
@@ -53,12 +54,13 @@ function compareTasks(a, b, field, direction) {
 
 // Pure query over validated Task instances. Filters combine with AND;
 // search matches the title OR description. Sort a fresh array, never AppState.
-export function queryTasks(tasks, query = {}) {
+export function queryTasks(tasks, query = {}, now = new Date()) {
     const { search, status, category, priority, sortBy, direction } = {
         ...createTaskQuery(),
         ...query
     };
     const term = search.trim().toLowerCase();
+    const todayKey = localDateKey(now);
     const field = SORT_FIELDS.includes(sortBy) ? sortBy : "dueDate";
     const order = DIRECTIONS.includes(direction) ? direction : "asc";
 
@@ -69,7 +71,11 @@ export function queryTasks(tasks, query = {}) {
                     task.title.toLowerCase().includes(term) ||
                     task.description.toLowerCase().includes(term)) &&
                 (status === "all" ||
-                    (status === "active" ? !task.completed : task.status === status)) &&
+                    (status === "today"
+                        ? !task.completed && task.dueDate === todayKey
+                        : status === "active"
+                          ? !task.completed
+                          : task.status === status)) &&
                 (category === "" || task.category === category) &&
                 (priority === "all" || task.priority === priority)
         )
@@ -81,7 +87,7 @@ export function normalizeTaskQuery(value, defaultSort) {
     if (!value || typeof value !== "object" || Array.isArray(value)) return defaults;
     return {
         search: typeof value.search === "string" ? value.search : defaults.search,
-        status: ["all", "active", "completed", "overdue"].includes(value.status)
+        status: ["all", "active", "completed", "overdue", "today"].includes(value.status)
             ? value.status
             : defaults.status,
         category: typeof value.category === "string" ? value.category : defaults.category,
@@ -91,4 +97,12 @@ export function normalizeTaskQuery(value, defaultSort) {
         sortBy: SORT_FIELDS.includes(value.sortBy) ? value.sortBy : defaults.sortBy,
         direction: DIRECTIONS.includes(value.direction) ? value.direction : defaults.direction
     };
+}
+
+// Dashboard deep links start with a fresh query rather than inheriting unrelated filters.
+export function dashboardTaskQuery(searchParams, defaultSort) {
+    const view = searchParams.get("view");
+    return view === "today" || view === "completed"
+        ? { ...createTaskQuery(defaultSort), status: view }
+        : null;
 }

@@ -3,7 +3,7 @@ import lighthouse from "lighthouse";
 import desktopConfig from "lighthouse/core/config/desktop-config.js";
 import { launch } from "chrome-launcher";
 import { mkdir, writeFile } from "node:fs/promises";
-const base = process.env.TASKFLOW_QA_URL ?? "http://127.0.0.1:5500/";
+import { startQaServer } from "./qa-server.mjs";
 const out = "qa-results/lighthouse";
 const pages = ["index.html", "tasks.html", "upcoming.html", "settings.html"];
 const targets = { performance: 85, accessibility: 90, "best-practices": 90, seo: 80 };
@@ -23,13 +23,17 @@ try {
     console.error("Lighthouse blocked: " + error.message);
     process.exit(1);
 }
+const server = await startQaServer().catch(async (error) => {
+    await chrome.kill();
+    throw error;
+});
 try {
     for (const page of pages) {
         for (const formFactor of ["mobile", "desktop"]) {
             const name = page.replace(".html", "") + "-" + formFactor;
             try {
                 const run = await lighthouse(
-                    new URL(page, base).href,
+                    new URL(page, server.base).href,
                     {
                         port: chrome.port,
                         output: ["html", "json"],
@@ -60,7 +64,11 @@ try {
         }
     }
 } finally {
-    await chrome.kill();
+    try {
+        await chrome.kill();
+    } finally {
+        await server.close();
+    }
 }
 await writeFile(out + "/summary.json", JSON.stringify(results, null, 2));
 console.table(

@@ -3,6 +3,7 @@ import { localDateKey } from "./dates.js";
 
 const PRIORITY_ORDER = [...TASK_PRIORITIES].reverse();
 export const RECENT_TASK_LIMIT = 5;
+export const TODAY_TASK_LIMIT = 5;
 
 export function dashboardGreeting(userName, now = new Date()) {
     const hour = now.getHours();

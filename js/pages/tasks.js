@@ -1,6 +1,11 @@
 import { initializePage } from "../ui/app.js";
 import { renderTaskList } from "../ui/task-renderer.js";
-import { createTaskQuery, isDefaultTaskQuery, queryTasks } from "../utils/task-query.js";
+import {
+    createTaskQuery,
+    dashboardTaskQuery,
+    isDefaultTaskQuery,
+    queryTasks
+} from "../utils/task-query.js";
 
 import { StorageService } from "../services/storage-service.js";
 import { debounce } from "../utils/debounce.js";
@@ -29,7 +34,14 @@ const controls = {
 const filterFields = document.querySelector("#task-query-fields");
 const clearButton = document.querySelector("#clear-filters");
 const viewStorage = new StorageService();
-let query = viewStorage.readTasksView(state.getSettings().defaultSort);
+const entryUrl = new URL(window.location.href);
+const linkedQuery = dashboardTaskQuery(entryUrl.searchParams, state.getSettings().defaultSort);
+let query = linkedQuery ?? viewStorage.readTasksView(state.getSettings().defaultSort);
+// The deep link is a one-time navigation command; normal session restore takes over.
+if (linkedQuery && viewStorage.saveTasksView(query, state.getSettings().defaultSort)) {
+    entryUrl.searchParams.delete("view");
+    window.history.replaceState(window.history.state, "", entryUrl);
+}
 let previousDefaultSort = state.getSettings().defaultSort;
 let categoryNames = null;
 const selection = new TaskSelection();
@@ -114,6 +126,11 @@ function render() {
 
 let viewWarningShown = false;
 function persistView() {
+    const url = new URL(window.location.href);
+    if (dashboardTaskQuery(url.searchParams, state.getSettings().defaultSort)) {
+        url.searchParams.delete("view");
+        window.history.replaceState(window.history.state, "", url);
+    }
     if (!viewStorage.saveTasksView(query, state.getSettings().defaultSort) && !viewWarningShown) {
         viewWarningShown = true;
         feedback.error("Filters work now, but could not be remembered for this session.");
