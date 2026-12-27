@@ -4,7 +4,13 @@ import { Task } from "../js/models/task.js";
 import { AppState } from "../js/services/app-state.js";
 import { StorageService } from "../js/services/storage-service.js";
 import { createDefaultData } from "../js/utils/constants.js";
-import { createTaskQuery, isDefaultTaskQuery, queryTasks } from "../js/utils/task-query.js";
+import {
+    createTaskQuery,
+    dashboardTaskQuery,
+    isDefaultTaskQuery,
+    normalizeTaskQuery,
+    queryTasks
+} from "../js/utils/task-query.js";
 
 const categories = [
     ...createDefaultData().categories,
@@ -175,4 +181,35 @@ test("AppState queries reflect successful task changes without modifying prefere
     state.reopenTask(first.id);
     assert.equal(queryTasks(state.getTasks(), query).length, 2);
     assert.deepEqual(state.getSettings().defaultSort, { field: "priority", direction: "desc" });
+});
+
+test("Due today filter uses the local calendar day, excludes completed tasks, and combines with filters", () => {
+    const now = new Date(2026, 11, 27, 23, 45);
+    const fixture = [
+        task("today", "Today work", "", "Work", "High", "2026-12-27", 1),
+        task("study", "Today study", "", "Study", "Low", "2026-12-27", 1),
+        task("done", "Done today", "", "Work", "High", "2026-12-27", 1, true),
+        task("past", "Overdue", "", "Work", "High", "2026-12-26", 1),
+        task("future", "Tomorrow", "", "Work", "High", "2026-12-28", 1),
+        task("undated", "Undated", "", "Work", "High", null, 1)
+    ];
+    assert.deepEqual(ids(queryTasks(fixture, { status: "today" }, now)), ["today", "study"]);
+    assert.deepEqual(
+        ids(queryTasks(fixture, { status: "today", category: "Work", priority: "High" }, now)),
+        ["today"]
+    );
+    assert.deepEqual(ids(queryTasks(fixture, { status: "today" }, new Date(2026, 11, 28))), [
+        "future"
+    ]);
+});
+
+test("Dashboard links override stale filters, preserve saved sort and normalize for session restoration", () => {
+    const defaults = { field: "title", direction: "desc" };
+    for (const status of ["today", "completed"]) {
+        const query = dashboardTaskQuery(new URLSearchParams("view=" + status), defaults);
+        assert.deepEqual(query, { ...createTaskQuery(defaults), status });
+        assert.deepEqual(normalizeTaskQuery(query, defaults), query);
+    }
+    assert.equal(dashboardTaskQuery(new URLSearchParams("view=other"), defaults), null);
+    assert.equal(dashboardTaskQuery(new URLSearchParams(), defaults), null);
 });

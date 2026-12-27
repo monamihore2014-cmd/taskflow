@@ -1,8 +1,8 @@
-# TaskFlow — Architecture plan (planning draft)
+# TaskFlow — Implemented architecture
 
 Reference: TaskFlow capstone PDF, sections 3, 6, 8–11. Vanilla ES2020+ modules, Bootstrap 5.3 and one custom stylesheet. No framework, backend, authentication or database.
 
-## Proposed module map
+## Module map
 
 | File / directory                                     | Responsibility                                                                                                 |
 | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -20,7 +20,6 @@ Reference: TaskFlow capstone PDF, sections 3, 6, 8–11. Vanilla ES2020+ modules
 | js/services/api-service.js                           | Common request behavior (timeout, status and response handling); only API layer calls fetch                    |
 | js/services/quote-service.js                         | Quote request, validation and cache                                                                            |
 | js/services/weather-service.js                       | City lookup and current weather request, validation, units and cache                                           |
-| js/services/data-service.js                          | JSON export/import validation, merge/replace, samples and reset                                                |
 | js/ui/layout.js                                      | Reusable navbar, footer, global Add Task trigger, skip link and active nav                                     |
 | js/ui/task-form.js                                   | Reusable add/edit modal, field errors and task detail view                                                     |
 | js/ui/feedback.js                                    | Reusable confirmation modal, accessible toast notifications                                                    |
@@ -31,16 +30,16 @@ Reference: TaskFlow capstone PDF, sections 3, 6, 8–11. Vanilla ES2020+ modules
 | js/utils/validation.js                               | Pure reusable validators and custom ValidationError                                                            |
 | js/utils/debounce.js                                 | Closure-based debounced search                                                                                 |
 
-Names are proposed; add these files gradually, not as empty placeholders. Keep models free of DOM and storage access. UI renders state and emits intent; domain/services enforce rules. State changes produce new snapshots, not mutated shared arrays. No global app variables.
+The shared page initializer and AppState coordinate these implemented modules. Keep models free of DOM and storage access. UI renders state and emits intent; domain/services enforce rules. State changes produce new snapshots, not mutated shared arrays. No global app variables.
 
 ## Data flow
 
 Page entry -> shared layout and services -> StorageService validates/reloads data -> AppState + TaskManager build Task instances -> UI renders.
 User event -> UI reads form/intent -> domain validation -> state coordinator persists next snapshot using StorageService -> publish successful state -> re-render relevant views and show feedback. On write failure, keep the previous committed state and report the issue.
 
-On page navigation, each entry reconstructs the same persisted state. Apply theme on initialization; system mode follows device theme. Dashboard changes should update immediately without reload. Widget requests run independently of initial page rendering.
+On page navigation, each entry reconstructs the same persisted state. Apply theme on initialization; system mode follows device theme. Dashboard changes update through AppState subscriptions without a full reload. Dashboard and Settings share category creation and rename/delete dialog handlers in js/ui/category-settings.js. The pure Dashboard projection lives in js/utils/dashboard-stats.js, while js/ui/dashboard-renderer.js creates category cards and task previews. Widget requests run independently of initial page rendering.
 
-## OOP plan
+## OOP and state ownership
 
 - Task: private fields, validated getters, static fromJSON factory and serialization.
 - TaskManager: private task collection; pure queries and new snapshots for updates.
@@ -54,7 +53,7 @@ On page navigation, each entry reconstructs the same persisted state. Apply them
 
 Use Bootstrap navbar, forms, badges, cards, modals, progress, accordion/collapse, offcanvas/dropdown, toasts and spinners. Build one shared navigation/footer implementation (not four copies); preserve approved wireframe identity. Make keyboard flow, focus restoration, announcements, labels, contrast and 44px touch targets testable. All user text uses textContent or safe DOM methods, never raw HTML. Use addEventListener and delegation; no inline styles/handlers or browser alert/confirm/prompt. Handle empty, loading, error, success and disabled states. No API secrets in source; choose accessible keyless/free API providers after checking terms, CORS and response format. Cache/offline fallback and request timeout should not block other content.
 
-## Delivery plan
+## Delivery and acceptance sequence
 
 1. Static layout and light/dark/system foundations.
 2. Domain, storage and CRUD with validation.

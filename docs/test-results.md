@@ -6,7 +6,7 @@ Snapshot date: 27 December 2026. This is a real automated-results record plus an
 
 | Check                                         | Actual                                                                           | Status                  |
 | --------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------- |
-| Node domain, service, UI and regression tests | 330 passed, 0 failed, 0 skipped                                                  | Pass                    |
+| Node domain, service, UI and regression tests | 341 passed, 0 failed, 0 skipped                                                  | Pass                    |
 | ESLint                                        | 0 errors, 0 warnings                                                             | Pass                    |
 | Prettier                                      | All matched files use configured code style                                      | Pass                    |
 | Static HTML validation                        | All 4 files pass html-validate                                                   | Pass                    |
@@ -94,3 +94,35 @@ Lighthouse results before release fixes:
 | Settings  | Desktop |          89 |           100 |            100 | 100 | Pass   |
 
 See [release-qa-fixes.md](release-qa-fixes.md) for corrections. The above is historical evidence, not a post-correction PASS. The real browser matrix, keyboard tests, Lighthouse and manual acceptance need to be rerun on the updated project before release.
+
+## Windows QA evidence — subsequent reported runs (27 December 2026)
+
+The user-reported Lighthouse rerun passed all eight configured targets before the latest Dashboard category/layout changes. These are historical scores, not a fresh run of the release candidate.
+
+| Page      | Mode    | Performance | Accessibility | Best Practices | SEO | Result |
+| --------- | ------- | ----------: | ------------: | -------------: | --: | ------ |
+| Dashboard | Mobile  |          99 |            96 |             96 | 100 | Pass   |
+| Dashboard | Desktop |          86 |            96 |             96 | 100 | Pass   |
+| Tasks     | Mobile  |          90 |            96 |             96 | 100 | Pass   |
+| Tasks     | Desktop |          94 |            96 |             96 | 100 | Pass   |
+| Upcoming  | Mobile  |          99 |            96 |             96 | 100 | Pass   |
+| Upcoming  | Desktop |          93 |            96 |             96 | 100 | Pass   |
+| Settings  | Mobile  |          99 |            96 |             96 | 100 | Pass   |
+| Settings  | Desktop |          89 |            96 |             96 | 100 | Pass   |
+
+Latest reported Playwright matrix: 141/180 pass; 39 fail. Firefox passed all 90; Chromium passed 51/90. Of the 39 failures, 38 were interrupted navigation / destroyed execution-context errors and one was modal focus escape at 1440px System. The navigation log pattern suggests reload interference; it does not prove the cause. QA now uses a dedicated non-watching server, separate pages, navigation tracking and per-step keyboard focus diagnostics. The full 180 checks and Lighthouse must be rerun. The modal-focus finding remains open until reproduced or verified on the updated runner. Dashboard category creation, protection, rename and delete have since been added and covered with DOM tests.
+
+The 341-test result applies to the local working snapshot, not a verified remote commit. Do not mark release approved until current Windows evidence and manual acceptance are recorded.
+
+## Release candidate performance follow-up (27 Dec 2026)
+
+User-supplied evidence from the dedicated QA server, before this patch:
+
+- Browser matrix: **180/180 passed** (Chromium and Firefox, six viewport widths, three appearance modes, four pages and keyboard flows).
+- Lighthouse: **7/8 passed**. Dashboard mobile performance 83 (target 85); Dashboard desktop 85; Tasks mobile/desktop 93/94; Upcoming 93/93; Settings 92/93. Accessibility, Best Practices and SEO: 100 for all eight runs.
+- Dashboard mobile: FCP/LCP 3.475 s; TBT 102 ms; CLS 0. Render-blocking insight estimated potential savings of 1.72 s across the listed stylesheets (not a measured improvement).
+- Dashboard desktop: FCP/LCP 0.621 s; CLS 0.285. The main content region accounted for almost all of the reported shift, consistent with a desktop sidebar inserted after the initial paint.
+
+Release correction: local Bootstrap Icons subset (including navigation, category management and all weather states); stable initial sidebar geometry; no Lighthouse gate changes. See [release-performance.md](release-performance.md).
+
+The above Lighthouse and browser results predate the correction. New browser and Lighthouse results must be recorded after applying the patch; no post-fix performance score is claimed.

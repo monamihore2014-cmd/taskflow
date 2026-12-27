@@ -2,11 +2,11 @@
 
 TaskFlow is a personal productivity capstone web application for organizing daily tasks, tracking progress and reviewing upcoming deadlines. It is designed to run entirely in the browser using a modular vanilla JavaScript architecture.
 
-**Status:** Responsive Dashboard, Tasks, Upcoming and Settings pages. Dynamic task management, shared navigation, Light/Dark/System themes, Dashboard weather and quote widgets, and profile, appearance, sorting and widget preferences, category management, and JSON backup/import, sample data and reset are implemented. Functional regression and source audit completed on the working snapshot; Initial Windows browser and Lighthouse QA identified issues; release corrections are implemented and require a fresh real-browser retest before deployment.
+**Status:** Responsive Dashboard, Tasks, Upcoming and Settings pages. Dynamic task management, shared navigation, Light/Dark/System themes, Dashboard weather and quote widgets, and profile, appearance, sorting and widget preferences, category management, and JSON backup/import, sample data and reset are implemented. Functional regression and source audit completed on the working snapshot. Final browser retest and manual acceptance remain open; see the release checklist.
 
 ## Features and remaining scope
 
-- Dashboard with greeting, task statistics, completion progress, today's tasks, recent completions, quote and weather widgets.
+- Dashboard with greeting, task statistics, completion progress, today's tasks, recent completions, conditional View all links, category creation/rename/delete, quote and weather widgets.
 - Tasks page with create/edit/delete/complete actions, search, filters, sorting and bulk actions.
 - Upcoming page grouping active tasks into Overdue, Today, Tomorrow, This Week, Later and No Due Date.
 - Settings for display name, theme, widget preferences, weather city and units, default sorting and custom category management.
@@ -24,7 +24,7 @@ Clone the repository, enter the project folder, and start a local web server (fo
     cd taskflow
     python -m http.server 8000
 
-Open http://localhost:8000. Do not open the HTML files using file:// because JavaScript modules require a web server. The app is under development. Bootstrap 5.3.3 CSS and JavaScript are vendored under vendor/bootstrap (MIT license included); Bootstrap Icons still uses its CDN. This keeps the app shell independent of the Bootstrap CDN without introducing a build step.
+Open http://localhost:8000. Do not open the HTML files using file:// because JavaScript modules require a web server. The app is under development. Bootstrap 5.3.3 CSS and JavaScript are vendored under vendor/bootstrap (MIT license included); Bootstrap Icons 1.11.3 is also self-hosted under vendor/bootstrap-icons (MIT license included), with a 45-glyph font subset covering current TaskFlow icons. Both work without CDN requests or a build step. Weather and quote APIs still require network access. See [release performance notes](docs/release-performance.md) for asset maintenance.
 
 ## Project structure
 
@@ -77,7 +77,7 @@ Use Node.js 24.15+ LTS (development tools only; TaskFlow still runs as static HT
     npm run format:check
     npm run qa:html
 
-For isolated browser QA, launch Live Server at http://127.0.0.1:5500/ (or set TASKFLOW_QA_URL to your local server):
+Both automated QA runners start their own non-watching loopback static server. Stop VS Code Live Server for QA and remove any old TASKFLOW_QA_URL environment setting (PowerShell: Remove-Item Env:TASKFLOW_QA_URL -ErrorAction SilentlyContinue). An explicit override must point to a non-reloading local server:
 
     npx playwright install chromium firefox
     npm run qa:browser
@@ -85,7 +85,7 @@ For isolated browser QA, launch Live Server at http://127.0.0.1:5500/ (or set TA
 
 The browser runner uses synthetic data and writes evidence to the ignored qa-results directory. Lighthouse requires a working local Chrome installation. Neither runner substitutes for a hands-on review of normal, empty, loading/error and actual API states.
 
-See [technical QA report](docs/technical-qa.md), [functional audit](docs/functional-audit.md), and [manual test plan](docs/test-plan.md). Browser certification and deployment are pending until actual results are recorded.
+See [technical QA report](docs/technical-qa.md), [functional audit](docs/functional-audit.md), [manual test plan](docs/test-plan.md), [recorded test results](docs/test-results.md) and [release checklist](docs/release-checklist.md). Browser certification and deployment are pending until actual results are recorded.
 
 ## Live demo
 
