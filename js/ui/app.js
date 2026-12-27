@@ -1,10 +1,9 @@
 import { STORAGE_KEY } from "../utils/constants.js";
 import { AppState } from "../services/app-state.js";
 import { createThemeController } from "./theme.js";
-import { renderLayout } from "./layout.js";
+import { renderLayout, syncHeaderProfile } from "./layout.js";
 import { createFeedback } from "./feedback.js";
 import { createTaskDialogs } from "./task-form.js";
-import { profileInitials } from "../utils/profile.js";
 
 // Shared initializer for every page; one state owner per page.
 export function initializePage(activePage) {
@@ -51,12 +50,7 @@ export function initializePage(activePage) {
         }
     });
 
-    function syncProfile(settings) {
-        document.querySelectorAll("[data-profile-initials]").forEach((element) => {
-            element.textContent = profileInitials(settings.userName);
-        });
-    }
-    syncProfile(state.getSettings());
+    syncHeaderProfile(state.getSettings());
     if (state.recoveryRequired) {
         document.querySelectorAll('#app-header input[name="app-theme"]').forEach((input) => {
             input.disabled = true;
@@ -64,7 +58,7 @@ export function initializePage(activePage) {
     }
 
     state.subscribe(({ settings }, event) => {
-        syncProfile(settings);
+        syncHeaderProfile(settings);
         if (theme.preference !== settings.theme) {
             theme.setPreference(settings.theme);
         }

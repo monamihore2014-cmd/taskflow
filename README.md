@@ -2,7 +2,7 @@
 
 TaskFlow is a personal productivity capstone web application for organizing daily tasks, tracking progress and reviewing upcoming deadlines. It is designed to run entirely in the browser using a modular vanilla JavaScript architecture.
 
-**Status:** Responsive Dashboard, Tasks, Upcoming and Settings pages. Dynamic task management, shared navigation, Light/Dark/System themes, Dashboard weather and quote widgets, and profile, appearance, sorting and widget preferences, category management, and JSON backup/import, sample data and reset are implemented. Functional regression and source audit completed on the working snapshot; real-browser QA, Lighthouse and deployment remain pending.
+**Status:** Responsive Dashboard, Tasks, Upcoming and Settings pages. Dynamic task management, shared navigation, Light/Dark/System themes, Dashboard weather and quote widgets, and profile, appearance, sorting and widget preferences, category management, and JSON backup/import, sample data and reset are implemented. Functional regression and source audit completed on the working snapshot; Initial Windows browser and Lighthouse QA identified issues; release corrections are implemented and require a fresh real-browser retest before deployment.
 
 ## Features and remaining scope
 
@@ -24,7 +24,7 @@ Clone the repository, enter the project folder, and start a local web server (fo
     cd taskflow
     python -m http.server 8000
 
-Open http://localhost:8000. Do not open the HTML files using file:// because JavaScript modules require a web server. The app is under development. Bootstrap is currently loaded from a CDN.
+Open http://localhost:8000. Do not open the HTML files using file:// because JavaScript modules require a web server. The app is under development. Bootstrap 5.3.3 CSS and JavaScript are vendored under vendor/bootstrap (MIT license included); Bootstrap Icons still uses its CDN. This keeps the app shell independent of the Bootstrap CDN without introducing a build step.
 
 ## Project structure
 

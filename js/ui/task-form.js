@@ -68,6 +68,34 @@ export function createTaskDialogs({ state, feedback, Modal = globalThis.bootstra
         isOpen = true;
         initialFocus?.focus();
     });
+    // Bootstrap's focusin trap cannot intercept focus moving into browser chrome.
+    // Wrap at the actual tab boundaries before the browser performs its default action.
+    dialog.addEventListener("keydown", (event) => {
+        if (!isOpen || event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey)
+            return;
+        const controls = [
+            ...dialog.querySelectorAll("a[href], button, input, select, textarea, [tabindex]")
+        ].filter(
+            (element) =>
+                element.tabIndex >= 0 &&
+                !element.matches(":disabled, input[type=hidden]") &&
+                !element.closest("[hidden], [inert]") &&
+                element.getClientRects().length > 0 &&
+                window.getComputedStyle(element).visibility === "visible"
+        );
+        const first = controls[0];
+        const last = controls.at(-1);
+        const active = document.activeElement;
+        if (
+            !first ||
+            (event.shiftKey && (active === first || active === dialog)) ||
+            (!event.shiftKey && (active === last || active === dialog))
+        ) {
+            event.preventDefault();
+            (event.shiftKey ? last : first)?.focus();
+            if (!first) dialog.focus();
+        }
+    });
     dialog.addEventListener("hidden.bs.modal", () => {
         isOpen = false;
         body.replaceChildren();

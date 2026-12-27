@@ -1,5 +1,6 @@
 import { API_CONFIG } from "../utils/constants.js";
 import { localDateKey } from "../utils/dates.js";
+import { FALLBACK_QUOTE } from "../services/quote-service.js";
 import { weatherCondition } from "../services/weather-service.js";
 
 // One independent request lifecycle per widget. Generation checks stop a slow
@@ -112,17 +113,20 @@ export function renderWidget(kind, result, settings) {
     if (kind === "quote") {
         const body = byId("quote-body");
         if (!preserve) {
-            body.hidden = !hasValue;
+            body.hidden = !hasValue && !loading;
             byId("quote-source").hidden = !hasValue || result.status === "fallback";
         }
-        if (hasValue) {
-            byId("quote-text").textContent = result.value.quote;
-            byId("quote-author").textContent = "— " + result.value.author;
+        if (hasValue || (loading && !preserve)) {
+            const quote = result.value ?? FALLBACK_QUOTE;
+            byId("quote-text").textContent = quote.quote;
+            byId("quote-author").textContent = "— " + quote.author;
         }
         button.querySelector("span").textContent =
             result.status === "fallback" || result.status === "error" ? "Retry quote" : "New quote";
         status.textContent = loading
-            ? "Loading quote…"
+            ? preserve
+                ? "Loading quote…"
+                : "Loading daily quote… Showing a built-in quote for now."
             : result.status === "unavailable"
               ? "Saved widget preferences are unavailable."
               : result.status === "fallback"

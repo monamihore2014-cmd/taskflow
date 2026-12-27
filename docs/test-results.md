@@ -6,7 +6,7 @@ Snapshot date: 27 December 2026. This is a real automated-results record plus an
 
 | Check                                         | Actual                                                                           | Status                  |
 | --------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------- |
-| Node domain, service, UI and regression tests | 327 passed, 0 failed, 0 skipped                                                  | Pass                    |
+| Node domain, service, UI and regression tests | 330 passed, 0 failed, 0 skipped                                                  | Pass                    |
 | ESLint                                        | 0 errors, 0 warnings                                                             | Pass                    |
 | Prettier                                      | All matched files use configured code style                                      | Pass                    |
 | Static HTML validation                        | All 4 files pass html-validate                                                   | Pass                    |
@@ -75,3 +75,22 @@ Targets: Performance >= 85; Accessibility >= 90; Best Practices >= 90; SEO >= 80
 - Release decision: Pending — browser and manual checks not completed.
 
 See [technical-qa.md](technical-qa.md) for implementation decisions and reproducible verification steps.
+
+## Windows QA evidence — first run, before release fixes (27 December 2026)
+
+The uploaded TaskFlow QA ZIP establishes 72/144 page checks passed, 72 failed. All 36 keyboard flows failed with "Modal focus escaped"; total 72/180 passed. All page structural assertions passed; every desktop page violation was label-content-name-mismatch on the Profile link. One Chromium 1024px System Settings case also reported color-contrast on the four Data Management buttons. The incomplete color-contrast checks still require manual review.
+
+Lighthouse results before release fixes:
+
+| Page      | Mode    | Performance | Accessibility | Best Practices | SEO | Result |
+| --------- | ------- | ----------: | ------------: | -------------: | --: | ------ |
+| Dashboard | Mobile  |          78 |           100 |            100 | 100 | Fail   |
+| Dashboard | Desktop |          85 |           100 |            100 | 100 | Pass   |
+| Tasks     | Mobile  |          92 |           100 |            100 | 100 | Pass   |
+| Tasks     | Desktop |          89 |           100 |            100 | 100 | Pass   |
+| Upcoming  | Mobile  |          84 |           100 |            100 | 100 | Fail   |
+| Upcoming  | Desktop |          93 |           100 |            100 | 100 | Pass   |
+| Settings  | Mobile  |          97 |           100 |            100 | 100 | Pass   |
+| Settings  | Desktop |          89 |           100 |            100 | 100 | Pass   |
+
+See [release-qa-fixes.md](release-qa-fixes.md) for corrections. The above is historical evidence, not a post-correction PASS. The real browser matrix, keyboard tests, Lighthouse and manual acceptance need to be rerun on the updated project before release.

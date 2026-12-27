@@ -548,6 +548,8 @@ h3 {
     display: grid;
     gap: var(--tf-dashboard-gap);
     min-width: 0;
+    /* Cards have independent heights; never stretch a short card to its neighbor. */
+    align-items: start;
 }
 .tf-dashboard-card {
     padding: var(--tf-space-4);
@@ -567,6 +569,8 @@ h3 {
     display: grid;
     gap: var(--tf-dashboard-gap);
     min-width: 0;
+    align-items: start;
+    align-content: start;
 }
 .tf-dashboard-priority {
     grid-area: priority;
@@ -1357,7 +1361,8 @@ section[aria-label="Task list"] .table-responsive {
 @media (min-width: 1200px) {
     .tf-settings-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-items: stretch;
+        /* A closed disclosure occupies only its summary, regardless of its peer. */
+        align-items: start;
     }
 
     .tf-settings-full {
@@ -1593,6 +1598,21 @@ body.modal-open .tf-feedback {
     cursor: pointer;
 }
 @media (min-width: 992px) {
+    /* With no due-today tasks, keep the full-width empty message compact
+       and place enabled widgets on their own row. No empty side column. */
+    .tf-dashboard-grid.tf-today-empty:not(.tf-no-widgets) {
+        grid-template-areas:
+            "completion completion completion completion completion completion completion completion completion completion completion completion"
+            "priority priority priority priority priority priority category category category category category category"
+            "today today today today today today today today today today today today"
+            "widgets widgets widgets widgets widgets widgets widgets widgets widgets widgets widgets widgets"
+            "recent recent recent recent recent recent recent recent recent recent recent recent";
+    }
+    .tf-dashboard-grid.tf-today-empty:not(.tf-no-widgets) .tf-dashboard-widgets {
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+    }
+
     .tf-dashboard-grid.tf-no-widgets {
         grid-template-areas:
             "completion completion completion completion completion completion completion completion completion completion completion completion"
@@ -1792,4 +1812,32 @@ body.modal-open .tf-feedback {
 }
 .tf-completion-progress .progress-bar {
     border-radius: inherit;
+}
+
+/* Release QA: reserve the shell before the layout module renders. */
+#app-header {
+    min-height: 65px;
+}
+.tf-upcoming-date time {
+    min-height: 1.5em;
+}
+/* Theme changes must not interpolate text against the new background. */
+.tf-app .btn {
+    transition: none;
+}
+@media (min-width: 992px) {
+    .tf-primary-nav {
+        display: none;
+    }
+}
+@media (max-width: 991.98px) {
+    .tf-main:not(.tf-settings) #app-mobile-action[data-reserve-action]:empty {
+        min-height: 60px;
+    }
+}
+@media (max-width: 767.98px) {
+    /* Keep the initial quote surface stable while the remote quote loads. */
+    .tf-quote-content blockquote {
+        min-height: 6rem;
+    }
 }

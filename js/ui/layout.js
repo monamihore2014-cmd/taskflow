@@ -1,3 +1,5 @@
+import { profileInitials } from "../utils/profile.js";
+
 // Shared layout. All markup here is fixed application content, never user text.
 const PAGES = Object.freeze([
     {
@@ -118,13 +120,22 @@ function profileButton() {
         <a
             class="btn tf-theme-trigger"
             href="./settings.html"
-            aria-label="Profile settings"
+            aria-label="TF Profile settings"
             title="Profile settings"
         >
             <span class="tf-header-profile-initials" data-profile-initials aria-hidden="true">TF</span>
             <span class="tf-mobile-theme-label">Profile</span>
         </a>
     `;
+}
+
+// Keep the accessible name aligned with the visible initials and mobile label.
+export function syncHeaderProfile(settings) {
+    document.querySelectorAll("#app-header [data-profile-initials]").forEach((element) => {
+        const initials = profileInitials(settings.userName);
+        element.textContent = initials;
+        element.closest("a").setAttribute("aria-label", initials + " Profile settings");
+    });
 }
 
 export function renderLayout({ activePage, preference, onThemeChange }) {

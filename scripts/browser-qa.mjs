@@ -161,6 +161,15 @@ async function inspect(browser, browserName, width, theme) {
                     : "FAIL";
             results.push(row);
             console.log(row.result, browserName, width, theme, filename);
+            if (row.result === "FAIL") {
+                console.error(
+                    JSON.stringify({
+                        failedChecks: Object.keys(row.checks).filter((key) => !row.checks[key]),
+                        errors: row.errors,
+                        violations: row.violations
+                    })
+                );
+            }
         }
         const row = {
             browser: browserName,
@@ -199,6 +208,13 @@ async function inspect(browser, browserName, width, theme) {
                     "Modal focus escaped"
                 );
             }
+            for (let i = 0; i < 12; i++) {
+                await page.keyboard.press("Shift+Tab");
+                await check(
+                    await dialog.evaluate((el) => el.contains(document.activeElement)),
+                    "Modal reverse focus escaped"
+                );
+            }
             await page.keyboard.press("Escape");
             await dialog.waitFor({ state: "hidden" });
             await check(
@@ -211,6 +227,7 @@ async function inspect(browser, browserName, width, theme) {
             row.error = error.message;
         }
         results.push(row);
+        console.log(row.result, browserName, width, theme, row.flow, row.error ?? "");
     } finally {
         await context.close();
     }
@@ -237,4 +254,11 @@ for (const [name, engine] of [
 }
 await writeFile(out + "/results.json", JSON.stringify(results, null, 2));
 console.log("Results: " + out + "/results.json");
+console.log(
+    "Summary:",
+    results.reduce((counts, row) => {
+        counts[row.result] = (counts[row.result] ?? 0) + 1;
+        return counts;
+    }, {})
+);
 if (results.some((row) => row.result !== "PASS")) process.exitCode = 1;

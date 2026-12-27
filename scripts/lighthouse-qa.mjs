@@ -63,5 +63,13 @@ try {
     await chrome.kill();
 }
 await writeFile(out + "/summary.json", JSON.stringify(results, null, 2));
-console.table(results.map(({ page, formFactor, result }) => ({ page, formFactor, result })));
+console.table(
+    results.map(({ page, formFactor, scores, result, error }) => ({
+        page,
+        formFactor,
+        ...scores,
+        result,
+        error
+    }))
+);
 if (results.some((row) => row.result !== "PASS")) process.exitCode = 1;
