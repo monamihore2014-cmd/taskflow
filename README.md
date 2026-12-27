@@ -24,7 +24,7 @@ Clone the repository, enter the project folder, and start a local web server (fo
     cd taskflow
     python -m http.server 8000
 
-Open http://localhost:8000. Do not open the HTML files using file:// because JavaScript modules require a web server. The app is under development. Bootstrap 5.3.3 CSS and JavaScript are vendored under vendor/bootstrap (MIT license included); Bootstrap Icons 1.11.3 is also self-hosted under vendor/bootstrap-icons (MIT license included), with a 45-glyph font subset covering current TaskFlow icons. Both work without CDN requests or a build step. Weather and quote APIs still require network access. See [release performance notes](docs/release-performance.md) for asset maintenance.
+Open http://localhost:8000. Do not open the HTML files using file:// because JavaScript modules require a web server. TaskFlow is a client-side task management application built as a static web project using vanilla JavaScript and Bootstrap 5.3, without a backend or application build step. Bootstrap 5.3.3 CSS and JavaScript are vendored under vendor/bootstrap (MIT license included); Bootstrap Icons 1.11.3 is also self-hosted under vendor/bootstrap-icons (MIT license included), with a 45-glyph font subset covering current TaskFlow icons. Both work without CDN requests or a build step. Weather and quote APIs still require network access. See [release performance notes](docs/release-performance.md) for asset maintenance.
 
 ## Project structure
 
@@ -85,7 +85,7 @@ Both automated QA runners start their own non-watching loopback static server. S
 
 The browser runner uses synthetic data and writes evidence to the ignored qa-results directory. Lighthouse requires a working local Chrome installation. Neither runner substitutes for a hands-on review of normal, empty, loading/error and actual API states.
 
-See [technical QA report](docs/technical-qa.md), [functional audit](docs/functional-audit.md), [manual test plan](docs/test-plan.md), [recorded test results](docs/test-results.md) and [release checklist](docs/release-checklist.md). Browser certification and deployment are pending until actual results are recorded.
+See [technical QA report](docs/technical-qa.md), [functional audit](docs/functional-audit.md), [manual test plan](docs/test-plan.md), [recorded test results](docs/test-results.md) and [release checklist](docs/release-checklist.md). Browser compatibility, accessibility and performance verification are documented in the test results, including any observed limitations and unmet acceptance criteria.
 
 ## Live demo
 
