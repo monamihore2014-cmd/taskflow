@@ -1,6 +1,6 @@
 # TaskFlow — Implemented architecture
 
-Reference: TaskFlow capstone PDF, sections 3, 6, 8–11. Vanilla ES2020+ modules, Bootstrap 5.3 and one custom stylesheet. No framework, backend, authentication or database.
+Reference: TaskFlow capstone PDF, sections 3, 6, 8–11 (as recorded in the existing architecture notes). Vanilla ES2020+ modules, Bootstrap 5.3 and one custom stylesheet. No framework, backend, authentication or database.
 
 ## Module map
 
@@ -26,7 +26,9 @@ Reference: TaskFlow capstone PDF, sections 3, 6, 8–11. Vanilla ES2020+ modules
 | js/ui/theme.js                                       | Bootstrap color modes and system preference changes                                                            |
 | js/ui/task-renderer.js                               | Text-safe task row/card rendering; shared category and priority presentation                                   |
 | js/utils/constants.js                                | Storage keys, limits, default values, API configuration                                                        |
-| js/utils/dates.js                                    | Local calendar comparison, grouping and relative labels                                                        |
+| js/utils/dates.js                                    | Local calendar date keys                                                                                       |
+| js/utils/upcoming-groups.js                          | Calendar-day arithmetic, week boundaries, grouping and ordering                                                |
+| js/utils/task-query.js                               | Search, combined filters, sorting and Dashboard deep-link queries                                              |
 | js/utils/validation.js                               | Pure reusable validators and custom ValidationError                                                            |
 | js/utils/debounce.js                                 | Closure-based debounced search                                                                                 |
 
@@ -51,7 +53,7 @@ On page navigation, each entry reconstructs the same persisted state. Apply them
 
 ## UI and technical constraints
 
-Use Bootstrap navbar, forms, badges, cards, modals, progress, accordion/collapse, offcanvas/dropdown, toasts and spinners. Build one shared navigation/footer implementation (not four copies); preserve approved wireframe identity. Make keyboard flow, focus restoration, announcements, labels, contrast and 44px touch targets testable. All user text uses textContent or safe DOM methods, never raw HTML. Use addEventListener and delegation; no inline styles/handlers or browser alert/confirm/prompt. Handle empty, loading, error, success and disabled states. No API secrets in source; choose accessible keyless/free API providers after checking terms, CORS and response format. Cache/offline fallback and request timeout should not block other content.
+Use Bootstrap navbar, forms, badges, cards, modals, progress, accordion/collapse, offcanvas/dropdown, toasts and spinners. Build one shared navigation/footer implementation (not four copies); preserve approved wireframe identity. Make keyboard flow, focus restoration, announcements, labels, contrast and touch targets testable. All user text uses textContent or safe DOM methods, never raw HTML. Use addEventListener and delegation; no inline styles/handlers or browser alert/confirm/prompt. Handle empty, loading, error, success and disabled states. No API secrets in source; choose accessible keyless/free API providers after checking terms, CORS and response format. Cache/offline fallback and request timeout should not block other content.
 
 ## Delivery and acceptance sequence
 
@@ -64,3 +66,9 @@ Use Bootstrap navbar, forms, badges, cards, modals, progress, accordion/collapse
 7. Deploy and update README with live URL, screenshots, actual architecture, decisions and known limitations.
 
 Use meaningful incremental commits (minimum 25 per PDF) and feature branches where practical. Implement and review each module yourself; be ready to explain code and trade-offs in the viva.
+
+## Release and deployment
+
+GitHub Pages is configured to publish `main` from `/ (root)`. The four static entry pages use relative resource paths, with Bootstrap and Bootstrap Icons vendored under `vendor/`. No application build step or backend is required. Browser storage is origin-specific; a local development server and the production site do not share saved tasks. Weather and quote requests require network access.
+
+See [test results](test-results.md), [test plan](test-plan.md) and [release checklist](release-checklist.md) for recorded verification and outstanding release gates. The recorded local automation passed 180 browser checks and eight Lighthouse audits; production verification remains pending.

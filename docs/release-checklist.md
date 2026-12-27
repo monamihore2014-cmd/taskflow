@@ -1,51 +1,66 @@
 # TaskFlow — Release readiness checklist
 
-Date: 27 December 2026. Release candidate preparation only; deployment and acceptance are not yet complete.
+Updated: 28 December 2026. This checklist separates confirmed evidence from work still requiring verification. It does not authorize submission or claim that production is live.
 
-## Gate 1 — Current release candidate
+## Gate 1 — Local release candidate
 
-- [ ] Apply the cumulative Dashboard category-management update and this release-preparation update to the Windows repository.
-- [ ] Run `git status`, `git diff --check`, review the exact changes and confirm no real localStorage export, credentials, node_modules, or raw QA artifacts are staged.
-- [ ] Run `npm ci`, `npm test`, `npm run lint`, `npm run format:check` and `npm run qa:html`.
-- [ ] Stop Live Server, clear any old TASKFLOW_QA_URL override, install Playwright browsers and run `npm run qa:browser`. Expect 144 page checks plus 36 keyboard flows. Review violations, incomplete axe findings, navigation evidence and focus traces; passing automation is not manual accessibility certification.
-- [ ] Run `npm run qa:lighthouse`. Review eight score reports against the documented targets (85/90/90/80), not merely the aggregate.
-- [ ] Complete the 50 manual cases in test-plan.md and record browser versions, commit, screenshots, and actual outcomes in test-results.md. Include Dashboard category creation, rename/delete, protected defaults, task reassignment and View all navigation. Verify Light/Dark/System, small widths and keyboard/screen reader workflows.
-- [ ] Resolve or document every remaining finding and rerun impacted checks. No release authorization on a blocked or failed required gate.
+- [x] Feature branch merged into main and pushed (reported by repository owner).
+- [x] Latest browser QA: 180/180 checks passed, exit code 0.
+- [x] Latest Lighthouse QA: all eight page/device audits passed, exit code 0.
+- [x] Local Lighthouse reports and desktop/mobile application screenshots are included in the supplied archive.
+- [ ] Verify latest regression, lint, formatting and HTML validation outcomes, and record actual outputs.
+- [ ] Review staged changes and confirm no personal exports, credentials, node_modules or unintended application changes are staged.
+- [ ] Complete manual cases and record browser versions, commit, evidence and actual outcomes in [test results](test-results.md).
 
-### Known open findings
+Earlier Chromium navigation and focus failures and the Dashboard mobile Lighthouse score of 83 are superseded by the latest reported successful local runs. This does not establish that every manual accessibility or production scenario passes.
 
-| Finding                                                             | Current status                                                                     |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Chromium navigation interruptions (38 in last reported matrix)      | Runner mitigation implemented; fresh browser evidence required                     |
-| Chromium task modal focus escape (1440 System)                      | Still open; focus trace will identify key, step, active element and document focus |
-| Lighthouse 8/8 on earlier snapshot                                  | Retest current candidate                                                           |
-| Manual acceptance and latest UI screenshots                         | Pending                                                                            |
-| Actual remote history, capstone PDF recheck and submission sign-off | Pending                                                                            |
+## Gate 2 — Documentation and capstone traceability
 
-## Gate 2 — Requirement traceability and documentation
+- [ ] Save final README, data model, architecture, test plan, test results and release checklist.
+- [ ] Verify links and evidence paths against the repository.
+- [ ] Review the original capstone PDF against current implementation and document any unmet or unverified requirement.
+- [ ] Confirm the instructor's AI assistance and disclosure rules; obtain any required approval before submission.
+- [ ] Review the actual application screenshots for privacy and accuracy.
+- [ ] Confirm latest QA results are associated with the correct tested commit, not a later documentation commit.
 
-The existing functional-audit.md maps FR-01–61 and technical requirements against the original specification. Reconcile each row with current code, tests and manual results. Do not interpret a source/DOM test as a browser pass.
+The old functional audit and technical QA notes are not present in the supplied archive. The replacement [manual test plan](test-plan.md) is a pending verification checklist, not a reconstruction of the original audit or proof of requirement compliance.
 
-- FR-11–15 / FR-51: Dashboard and Settings share category creation, protected defaults and rename/delete; reassignment to Other and persistence are tested. Manual confirmation and keyboard evidence pending.
-- FR-26–33: Dashboard current data and conditional previews; verify View all links and empty states.
-- FR-34–45: Upcoming and API widget functionality; verify actual service availability and error states.
-- FR-52–61: Data management and feedback; verify real browser download, chooser, confirmations and storage recovery.
-- Technical requirements: use the existing audit and technical-qa.md; record Bootstrap, accessibility, responsiveness, lint, HTML, performance and browser evidence against exact specification.
-- Review original capstone PDF, verify every requirement and any submission/AI assistance rules with the instructor. This checklist does not claim a new independent review of the PDF.
-- Update README and architecture to match the deployed commit. Record limitations: origin-local data, API network dependency, no backend/authentication.
+## Gate 3 — Git documentation release
 
-## Gate 3 — Commit history and merge
+- [ ] Confirm main is current and review the real commit history (36 commits previously reported; verify the current count).
+- [ ] Review and stage documentation only with `git add -A -- README.md docs/`.
+- [ ] Check staged paths and run `git diff --cached --check`.
+- [ ] Commit the documentation and push main.
+- [ ] Confirm clean working tree and remote branch alignment.
 
-On the user's actual Git repository:
+Never fabricate or backdate commits. Keep the required meaningful commit history.
 
-1. Commit verified changes on feature/core-functionality and push.
-2. Fetch remote branches; review git log --oneline --graph --decorate --all and git diff main...feature/core-functionality --stat. Confirm meaningful incremental commits (the earlier audit records a minimum of 25 commits; verify against the PDF). Do not fabricate commits.
-3. Open a PR to main or merge locally after all gates pass. Resolve conflicts, rerun unit/lint/format/HTML checks, then push main. Do not force-push.
+## Gate 4 — GitHub Pages
 
-## Gate 4 — GitHub Pages and production smoke
+- [x] Repository Pages settings show Deploy from a branch, main, / (root).
+- [ ] Verify the latest Pages build and deployment workflow completed successfully.
+- [ ] Record the actual deployed commit and confirmed URL.
+- [ ] Open all four direct page URLs, refresh each and verify no unexpected console or missing-resource errors.
+- [ ] Verify task operations, category protections, import/export, theme, responsive layout, keyboard navigation and actual API widgets.
+- [ ] Run Lighthouse against the live site and record actual scores separately from local results.
+- [ ] Replace the pending Live demo text in README with the verified URL; commit and push it.
+- [ ] Recheck deployment after the final documentation push.
 
-After review and merge, configure GitHub Pages to deploy the main branch / (root) from repository Settings > Pages. TaskFlow is a static application; no npm build is required for runtime. Confirm Pages deployment success, copy the actual URL into README, and verify the URL. Check all four direct page routes, relative links, favicon, JS/CSS, theme, CRUD, categories, import/export and actual weather/quote requests. Production storage is independent of localhost; use synthetic tasks and remove them afterward. Do not copy personal data into screenshots.
+Expected URL: https://monamihore2014-cmd.github.io/taskflow/
+
+Use synthetic test tasks. Production storage is independent of localhost. Back up data before testing destructive operations and remove test data afterward.
 
 ## Gate 5 — Submission and viva
 
-Capture genuine final desktop/mobile screenshots for all four pages in the requested themes; attach actual evidence and verify live/demo URL, README and source archive. Prepare a short demo covering task CRUD, category management, validation, search/filter/sort, dashboard/upcoming, themes, widgets and JSON backup. Be ready to explain Task/TaskManager, AppState, DataService and StorageService, atomic writes, local calendar dates, API caching, accessibility and limitations. Verify the instructor's AI disclosure requirements. Final approval and submission remain with the user.
+- [ ] Repository link and verified live URL open for the evaluator.
+- [ ] README, architecture, data model, manual test plan and recorded test results are complete.
+- [ ] Eight approved wireframe images and eight application screenshots are present; verify any additional theme screenshots required by the brief.
+- [ ] Lighthouse reports and screenshots are included and match recorded scores.
+- [ ] Confirm the required 25+ meaningful commits against the actual Git history and capstone brief.
+- [ ] Verify the original submission format, requested source archive and all required supporting evidence.
+- [ ] Review and disclose any AI assistance truthfully under instructor policy.
+- [ ] Prepare a demo of task CRUD, categories, validation, search/filter/sort, Dashboard, Upcoming, themes, widgets and JSON backup.
+- [ ] Prepare to explain Task/TaskManager, AppState, DataService, StorageService, persistence, local calendar dates, API caching, accessibility and limitations.
+- [ ] Final approval and submission by the student.
+
+Related documents: [architecture](architecture.md), [data model](data-model.md), [test plan](test-plan.md), [test results](test-results.md) and [Lighthouse summary](lighthouse/summary.json).

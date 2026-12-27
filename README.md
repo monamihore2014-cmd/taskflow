@@ -2,9 +2,9 @@
 
 TaskFlow is a personal productivity capstone web application for organizing daily tasks, tracking progress and reviewing upcoming deadlines. It is designed to run entirely in the browser using a modular vanilla JavaScript architecture.
 
-**Status:** Responsive Dashboard, Tasks, Upcoming and Settings pages. Dynamic task management, shared navigation, Light/Dark/System themes, Dashboard weather and quote widgets, and profile, appearance, sorting and widget preferences, category management, and JSON backup/import, sample data and reset are implemented. Functional regression and source audit completed on the working snapshot. Final browser retest and manual acceptance remain open; see the release checklist.
+**Status:** Responsive Dashboard, Tasks, Upcoming and Settings pages. Dynamic task management, shared navigation, Light/Dark/System themes, Dashboard weather and quote widgets, and profile, appearance, sorting and widget preferences, category management, and JSON backup/import, sample data and reset are implemented. The latest recorded local browser and Lighthouse QA runs passed. GitHub Pages is configured to publish from main / (root); deployment success and manual production acceptance still require verification. See the release checklist.
 
-## Features and remaining scope
+## Features
 
 - Dashboard with greeting, task statistics, completion progress, today's tasks, recent completions, conditional View all links, category creation/rename/delete, quote and weather widgets.
 - Tasks page with create/edit/delete/complete actions, search, filters, sorting and bulk actions.
@@ -24,7 +24,7 @@ Clone the repository, enter the project folder, and start a local web server (fo
     cd taskflow
     python -m http.server 8000
 
-Open http://localhost:8000. Do not open the HTML files using file:// because JavaScript modules require a web server. TaskFlow is a client-side task management application built as a static web project using vanilla JavaScript and Bootstrap 5.3, without a backend or application build step. Bootstrap 5.3.3 CSS and JavaScript are vendored under vendor/bootstrap (MIT license included); Bootstrap Icons 1.11.3 is also self-hosted under vendor/bootstrap-icons (MIT license included), with a 45-glyph font subset covering current TaskFlow icons. Both work without CDN requests or a build step. Weather and quote APIs still require network access. See [release performance notes](docs/release-performance.md) for asset maintenance.
+Open http://localhost:8000. Do not open the HTML files using file:// because JavaScript modules require a web server. TaskFlow is a client-side task management application built as a static web project using vanilla JavaScript and Bootstrap 5.3, without a backend or application build step. Bootstrap 5.3.3 CSS and JavaScript are vendored under vendor/bootstrap (MIT license included); Bootstrap Icons 1.11.3 is also self-hosted under vendor/bootstrap-icons (MIT license included), with a 45-glyph font subset covering current TaskFlow icons. Both work without CDN requests or a build step. Weather and quote APIs still require network access.
 
 ## Project structure
 
@@ -37,8 +37,8 @@ Open http://localhost:8000. Do not open the HTML files using file:// because Jav
 - js/pages — page entry modules
 - js/utils — constants, validation and helpers
 - docs/wireframes — approved design references
-- [Data model plan](docs/data-model.md)
-- [Architecture plan](docs/architecture.md)
+- [Data model](docs/data-model.md)
+- [Architecture](docs/architecture.md)
 
 ## Approved wireframes
 
@@ -65,7 +65,9 @@ Dashboard and Tasks use the revised references; Upcoming and Settings retain the
 - Categories: add custom names of 2–30 trimmed characters, with case-insensitive uniqueness. Work, Study, Personal, Health and Other are protected. Renaming updates associated task category names; deleting moves those tasks to Other after confirmation. Both operations update active and completed tasks with one validated storage commit, preserve completion history, and leave all previous data unchanged if saving fails.
 - Data management: export a schema-versioned JSON backup (tasks, categories and settings only). Import files up to 5 MB with a preview and explicit confirmation. Merge appends tasks, allocates fresh IDs on collisions, reconciles category names case-insensitively and preserves settings unless the user opts to restore them. Replace restores the validated backup. Duplicate IDs within a backup are invalid. Weather city text is validated against the data schema, not a live API, so backups work offline.
 - Sample data adds 12 relative-date tasks (six completed) without overwriting existing records; repeated loads add another set. Reset requires typing RESET and restores the empty default snapshot before clearing only TaskFlow API cache and session view keys. Auxiliary cleanup failures are reported separately; unrelated browser storage is preserved. Explicit replace or reset can recover unreadable saved data.
-- Final QA results, screenshots and deployment will be documented before submission.
+- Quality assurance evidence is available in [Test Results](docs/test-results.md)
+  and the [Lighthouse summary](docs/lighthouse/summary.json). Desktop and mobile application
+  screenshots are included in the Screenshots section.
 
 ## Automated tests and technical QA
 
@@ -85,11 +87,47 @@ Both automated QA runners start their own non-watching loopback static server. S
 
 The browser runner uses synthetic data and writes evidence to the ignored qa-results directory. Lighthouse requires a working local Chrome installation. Neither runner substitutes for a hands-on review of normal, empty, loading/error and actual API states.
 
-See [technical QA report](docs/technical-qa.md), [functional audit](docs/functional-audit.md), [manual test plan](docs/test-plan.md), [recorded test results](docs/test-results.md) and [release checklist](docs/release-checklist.md). Browser compatibility, accessibility and performance verification are documented in the test results, including any observed limitations and unmet acceptance criteria.
+See the [manual test plan](docs/test-plan.md), [recorded test results](docs/test-results.md), [Lighthouse summary](docs/lighthouse/summary.json) and [release checklist](docs/release-checklist.md). The latest recorded local browser QA passed 180 of 180 checks across Chromium and Firefox, six viewport widths and three theme preferences. All eight local Lighthouse audits passed the configured thresholds. These results do not establish production or manual acceptance; see the test results for the tested commit and remaining verification.
+
+## Screenshots
+
+The following screenshots are captured application views included in the project archive. They are not evidence of a successful production deployment.
+
+### Desktop
+
+#### Dashboard
+
+![TaskFlow Dashboard desktop](docs/screenshots/application/dashboard-desktop.png)
+
+#### Tasks
+
+![TaskFlow Tasks desktop](docs/screenshots/application/task-desktop.png)
+
+#### Upcoming
+
+![TaskFlow Upcoming desktop](docs/screenshots/application/upcoming-desktop.png)
+
+#### Settings
+
+![TaskFlow Settings desktop](docs/screenshots/application/settings-desktop.png)
+
+### Mobile
+
+| Dashboard                                                           | Tasks                                                      |
+| ------------------------------------------------------------------- | ---------------------------------------------------------- |
+| ![Dashboard mobile](docs/screenshots/application/dashboard-mob.png) | ![Tasks mobile](docs/screenshots/application/task-mob.png) |
+
+| Upcoming                                                          | Settings                                                          |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------- |
+| ![Upcoming mobile](docs/screenshots/application/upcoming-mob.png) | ![Settings mobile](docs/screenshots/application/settings-mob.png) |
 
 ## Live demo
 
-Pending deployment. Add the verified live URL here before submission.
+GitHub Pages is configured to deploy from the `main` branch, `/ (root)`. TaskFlow does not require an application build step.
+
+Expected URL: https://monamihore2014-cmd.github.io/taskflow/
+
+Deployment and production smoke testing have not yet been verified. Replace this note with the verified live link after the Pages workflow succeeds and the production checks are recorded.
 
 ## Resources and credits
 

@@ -1,4 +1,4 @@
-## Final Release QA Verification
+# Final Release QA Verification
 
 ### Test environment
 
@@ -6,9 +6,9 @@
 - **Operating system:** Windows
 - **Node.js version:** v22.23.3
 - **npm version:** 10.9.9
-- **Branch:** main
-- **HEAD commit:** 1e79e2d
-- **Working tree:** Uncommitted README changes and untracked Lighthouse reports and screenshots
+- **Branch tested:** main
+- **Tested HEAD commit:** 1e79e2d
+- **Working tree at verification:** Uncommitted README changes and untracked Lighthouse reports and screenshots (as reported at the time of testing).
 - **Browser QA server:** http://127.0.0.1:52132/
 
 ### Browser compatibility verification
@@ -47,7 +47,7 @@ Acceptance thresholds:
 - Best Practices: 90 or higher
 - SEO: 80 or higher
 
-The average Lighthouse performance score was 95.9. The lowest observed performance score was 90, exceeding the minimum acceptance threshold by five points.
+The average Lighthouse performance score was 95.9 (rounded to one decimal place). The lowest observed performance score was 90, exceeding the minimum acceptance threshold by five points.
 
 All eight audits achieved accessibility and SEO scores of 100 and Best Practices scores of 96.
 
@@ -59,6 +59,30 @@ An earlier Lighthouse run recorded a Dashboard mobile performance score of 83, b
 
 The latest browser and Lighthouse verification runs meet their configured acceptance criteria. These results supersede the earlier browser and Lighthouse result summaries.
 
-Automated regression testing, linting, formatting, HTML validation and manual production verification are recorded separately using their actual observed results.
+See the [Lighthouse summary](lighthouse/summary.json), individual HTML/JSON reports and [Lighthouse screenshots](screenshots/lighthouse/). The [application screenshots](screenshots/application/) are also included in the archive.
+
+### Other local checks
+
+Record the latest real output and exit code for each command below. No result is inferred from the browser or Lighthouse runs.
+
+| Command                | Latest result                                   | Exit code / evidence |
+| ---------------------- | ----------------------------------------------- | -------------------- |
+| `npm test`             | Not recorded in this final verification summary | Pending              |
+| `npm run lint`         | Not recorded in this final verification summary | Pending              |
+| `npm run format:check` | Not recorded in this final verification summary | Pending              |
+| `npm run qa:html`      | Not recorded in this final verification summary | Pending              |
+
+### Production verification (pending)
+
+GitHub Pages settings were shown configured for `main` and `/ (root)` on 28 December 2026. This is evidence of configuration, not a successful deployment.
+
+- Expected URL: https://monamihore2014-cmd.github.io/taskflow/
+- Pages workflow result / run link: [PENDING]
+- Deployed commit: [PENDING]
+- Production verification date and time: [PENDING]
+- Browser versions and device sizes: [PENDING]
+- Manual results and live Lighthouse evidence: [PENDING]
+
+Record actual outcomes against the [manual test plan](test-plan.md), including failures and any retest evidence. Do not replace the tested local HEAD above with a later documentation commit.
 
 The Lighthouse accessibility scores and automated browser checks do not constitute formal accessibility certification.

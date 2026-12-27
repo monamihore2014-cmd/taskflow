@@ -1,89 +1,118 @@
-# TaskFlow — Manual acceptance test plan
+# TaskFlow — Manual test plan
 
-Date: 27 December 2026. **Not yet manually executed in a real browser.** Automated regression and DOM evidence is documented separately in functional-audit.md and technical-qa.md; record final sign-off in test-results.md. Record results on your Windows project after applying the update. Use a disposable browser profile or export a backup before destructive tests; do not use production/personal data.
+Prepared: 28 December 2026. This is a replacement checklist prepared for final local and production verification because the original test-plan.md is absent from the supplied project archive. It is not a record of executed tests or a substitute for the original capstone specification.
 
-Environment: serve via VS Code Live Server. Record date, commit SHA, browser/version and viewport. Chrome plus Firefox or Edge. Run all tests in Chrome; repeat critical paths and responsive matrix in the second browser. The Actual and Result fields are intentionally pending; replace them only after observing the result.
+## Scope and setup
 
-| ID  | Feature                     | Steps                                                           | Expected result                                                    | Actual  | Result  | Fix notes |
-| --- | --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------ | ------- | ------- | --------- |
-| M01 | Empty app                   | Fresh profile, open Dashboard                                   | All counts 0; progress 0%; empty messages                          | Pending | Pending |           |
-| M02 | Add task                    | Add title, category, priority, date from header                 | Modal saves one task; success toast                                | Pending | Pending |           |
-| M03 | Title validation (edge)     | Submit empty, spaces, two chars and 101 chars                   | Rejected or visibly limited to 100; field error for invalid values | Pending | Pending |           |
-| M04 | HTML injection (edge)       | Add title containing literal script/HTML text                   | Text displayed literally; no execution                             | Pending | Pending |           |
-| M05 | Description limit (edge)    | Paste more than 500 chars                                       | Limited/rejected; visible counter                                  | Pending | Pending |           |
-| M06 | Past date (edge)            | Enter yesterday and save                                        | Inline warning; overdue badge and text                             | Pending | Pending |           |
-| M07 | Undated (edge)              | Create with empty due date                                      | Appears in No Due Date                                             | Pending | Pending |           |
-| M08 | Today (edge)                | Create due today                                                | Due today; not overdue                                             | Pending | Pending |           |
-| M09 | Duplicate title (edge)      | Save same title twice                                           | Two unique records                                                 | Pending | Pending |           |
-| M10 | Edit                        | Open edit, adjust title/category                                | Prefilled controls; changes persist                                | Pending | Pending |           |
-| M11 | No-change edit (edge)       | Save without editing                                            | No error; updatedAt unchanged                                      | Pending | Pending |           |
-| M12 | Cancel edit (edge)          | Change title then Cancel                                        | Original remains                                                   | Pending | Pending |           |
-| M13 | Details                     | Open details                                                    | Description and timestamps visible                                 | Pending | Pending |           |
-| M14 | Completion (edge)           | Complete and reopen                                             | completedAt set/cleared, counts refresh                            | Pending | Pending |           |
-| M15 | Delete                      | Cancel confirmation then confirm                                | Cancel retains; confirm removes and shows toast                    | Pending | Pending |           |
-| M16 | Bulk selection              | Select one and select all visible                               | Count/indeterminate correct; hidden selections reconciled          | Pending | Pending |           |
-| M17 | Bulk complete               | Select several active tasks and complete                        | All selected completed in one commit                               | Pending | Pending |           |
-| M18 | Bulk delete/clear           | Confirm selected deletion and Clear completed                   | Only target tasks removed; confirmations                           | Pending | Pending |           |
-| M19 | Search                      | Search by title and description, mixed case/spaces              | Correct matches; brief debounce                                    | Pending | Pending |           |
-| M20 | Combined filters/sort       | Set status/category/priority and direction                      | AND filters; correct count/order                                   | Pending | Pending |           |
-| M21 | No matches (edge)           | Search impossible term; clear                                   | Distinct no-match state; all filters reset                         | Pending | Pending |           |
-| M22 | Query refresh (edge)        | Set filters/sort; refresh and navigate away/back                | Query restored in same session                                     | Pending | Pending | A01       |
-| M23 | Dashboard sync              | Create due today in Tasks, navigate; quick complete             | Counts and today/recent list update                                | Pending | Pending |           |
-| M24 | Upcoming groups             | Load samples; inspect six groups, collapse and reload           | Correct counts; groups remembered                                  | Pending | Pending |           |
-| M25 | Upcoming actions            | Edit/complete/delete from group                                 | Groups/counts update, delete confirmed                             | Pending | Pending |           |
-| M26 | Category validation (edge)  | Add custom then duplicate in different case                     | Duplicate rejected                                                 | Pending | Pending |           |
-| M27 | Category rename/delete      | Rename used category, delete after confirmation                 | All tasks updated or moved to Other                                | Pending | Pending |           |
-| M28 | Protected categories        | Inspect five defaults                                           | Cannot rename/delete                                               | Pending | Pending |           |
-| M29 | Profile                     | Save display name, navigate Dashboard                           | Personalized greeting/initials reflect saved name                  | Pending | Pending |           |
-| M30 | Appearance                  | Light, Dark, System; emulate OS theme; refresh                  | Correct modes persist and follow OS                                | Pending | Pending |           |
-| M31 | Widget preferences          | Toggle weather/quote; change units/city                         | Visibility and units persist                                       | Pending | Pending |           |
-| M32 | Unknown city (edge)         | Save invalid city                                               | Inline message; previous setting kept                              | Pending | Pending |           |
-| M33 | APIs (edge)                 | New quote/refresh weather; simulate slow/offline/500            | Loading/fallback/cached status; other UI usable                    | Pending | Pending |           |
-| M34 | Export                      | Download JSON, inspect contents                                 | Valid full tasks/categories/settings backup                        | Pending | Pending |           |
-| M35 | Merge import (edge)         | Import same export and confirm Merge                            | Fresh colliding IDs, unique categories                             | Pending | Pending |           |
-| M36 | Replace import              | Preview replace, cancel, then confirm                           | Cancel unchanged; confirm restores selected snapshot               | Pending | Pending |           |
-| M37 | Invalid import (edge)       | TXT, empty, invalid JSON, missing field, wrong type, >5 MB      | Error; existing data unchanged                                     | Pending | Pending | A06       |
-| M38 | Sample/reset                | Cancel samples, then load; reset with wrong/correct typed value | Correct confirmation; default snapshot reset                       | Pending | Pending |           |
-| M39 | Scoped storage              | Add unrelated storage key; confirm reset                        | Unrelated key survives                                             | Pending | Pending |           |
-| M40 | Corrupt storage (edge)      | Back up; corrupt taskflow:data; reload                          | Friendly recovery; normal writes blocked; reset/import recovery    | Pending | Pending |           |
-| M41 | Quota failure (edge)        | Use test-only quota simulation or DevTools fixture              | No partial write; error and previous state                         | Pending | Pending |           |
-| M42 | Stale tab (edge)            | Open two tabs, save in A, edit in B; also clear storage in A    | B warns and rejects stale save; refresh then works                 | Pending | Pending | A03       |
-| M43 | Rapid actions (edge)        | Double-click Add submission or Delete confirmation              | No duplicate creation/deletion or error                            | Pending | Pending |           |
-| M44 | Long title/200 tasks (edge) | Import 200 valid tasks including long unbroken title            | Responsive render; no overflow; query smooth                       | Pending | Pending |           |
-| M45 | Midnight (edge)             | Change test machine date across midnight and refresh            | Greeting/date buckets recalculate                                  | Pending | Pending |           |
-| M46 | Keyboard                    | Without mouse: skip link, add/edit/complete/delete; Escape      | Visible focus, focus trap and restoration; all actions reachable   | Pending | Pending |           |
-| M47 | Contrast                    | Inspect text, badges, buttons and focus in both themes          | WCAG AA; no color-only information                                 | Pending | Pending |           |
-| M48 | Storage/session failure     | Disable session storage in test environment                     | View still usable, preference warning, core data intact            | Pending | Pending |           |
-| M49 | Default sorting             | Save new default; start fresh session or clear filters          | Saved sorting used                                                 | Pending | Pending |           |
-| M50 | Error-free navigation       | All pages, normal and empty data                                | No unexpected console errors; assets load                          | Pending | Pending |           |
+- Test Dashboard, Tasks, Upcoming and Settings.
+- Test Chromium and Firefox; record exact browser versions and test date.
+- Use widths of 320, 375, 768, 1024, 1440 and 1920 px where applicable.
+- Verify Light, Dark and System preferences, including a system color-scheme change.
+- Use disposable synthetic data and an isolated browser profile. Back up data before import, reset or storage recovery checks.
+- Test the local release candidate and the verified GitHub Pages URL separately. Each origin has independent storage.
+- Record actual outcomes, commit, environment, screenshots and any issue/retest in [test-results.md](test-results.md). All manual cases below start as Pending.
 
-## Responsive and browser record
+## Automated verification
 
-For each cell verify all four pages, default/empty and populated states, no horizontal page overflow, modal fullscreen below 576px, sticky desktop sidebar, mobile menu, readable filter labels, buttons and 44px touch targets. Mark only after testing.
+Run from the project root in PowerShell, with the project dependencies installed and Playwright browsers available:
 
-| Width | Chrome light/dark | Firefox or Edge light/dark |
-| ----- | ----------------- | -------------------------- |
-| 320   | Pending           | Pending                    |
-| 375   | Pending           | Pending                    |
-| 768   | Pending           | Pending                    |
-| 1024  | Pending           | Pending                    |
-| 1440  | Pending           | Pending                    |
-| 1920  | Pending           | Pending                    |
+```powershell
+npm ci
+npm test
+npm run lint
+npm run format:check
+npm run qa:html
+Remove-Item Env:TASKFLOW_QA_URL -ErrorAction SilentlyContinue
+npm run qa:browser
+npm run qa:lighthouse
+```
 
-## Lighthouse
+Record the exit code immediately after each command. Stop a watching Live Server before running browser QA. Preserve the actual Lighthouse reports, and do not overwrite the local evidence when collecting production results.
 
-Run each page under the same controlled conditions (and note the selected Lighthouse mode). Save actual screenshots under docs/lighthouse.
+## Functional cases
 
-| Page      | Performance >=85 | Accessibility >=90 | Best Practices >=90 | SEO >=80 | Screenshot |
-| --------- | ---------------- | ------------------ | ------------------- | -------- | ---------- |
-| Dashboard | Pending          | Pending            | Pending             | Pending  | Pending    |
-| Tasks     | Pending          | Pending            | Pending             | Pending  | Pending    |
-| Upcoming  | Pending          | Pending            | Pending             | Pending  | Pending    |
-| Settings  | Pending          | Pending            | Pending             | Pending  | Pending    |
+| ID  | Test                                                                   | Expected behaviour                                                          | Actual status |
+| --- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------- |
+| M01 | Open Dashboard with empty data                                         | Clear empty states; zero task counts                                        | Pending       |
+| M02 | Create a valid task from the global Add Task button                    | Task saves and appears on applicable pages                                  | Pending       |
+| M03 | Edit an existing task                                                  | Updated fields persist after refresh                                        | Pending       |
+| M04 | Open task details                                                      | Correct title, fields and timestamps displayed                              | Pending       |
+| M05 | Cancel deletion, then confirm deletion                                 | Cancellation preserves task; confirmation removes it                        | Pending       |
+| M06 | Complete and reopen a task                                             | Completion state and timestamp update consistently                          | Pending       |
+| M07 | Search title and description                                           | Case-insensitive matching results and correct count                         | Pending       |
+| M08 | Combine status, category and priority filters                          | Only matching tasks displayed                                               | Pending       |
+| M09 | Sort by due date, priority, creation date and title in both directions | Correct ordering; undated tasks last when sorting by due date               | Pending       |
+| M10 | Clear filters                                                          | Search/filters reset and saved default sort restored                        | Pending       |
+| M11 | Select rows and select all visible tasks                               | Correct selection count and indeterminate state                             | Pending       |
+| M12 | Complete selected tasks in bulk                                        | Selected tasks completed and counts updated                                 | Pending       |
+| M13 | Delete selected tasks after confirmation                               | Only selected tasks are removed                                             | Pending       |
+| M14 | Clear completed tasks after confirmation                               | Completed tasks removed; active tasks preserved                             | Pending       |
+| M15 | Navigate between pages after updates                                   | Consistent persisted state across pages                                     | Pending       |
+| M16 | Compare Dashboard counts and overall progress to Tasks                 | Counts and completion percentage agree                                      | Pending       |
+| M17 | Complete or reopen from Dashboard task previews                        | State and relevant lists update                                             | Pending       |
+| M18 | Create enough tasks to trigger View all                                | Conditional link opens corresponding filtered Tasks view                    | Pending       |
+| M19 | Create representative due dates in all six Upcoming groups             | Correct grouping, counts and relative labels                                | Pending       |
+| M20 | Collapse and expand Upcoming groups; refresh                           | Accordion view state is restored for the session                            | Pending       |
+| M21 | Edit name and save profile                                             | Greeting and initials update and persist                                    | Pending       |
+| M22 | Switch theme from global and Settings controls                         | Theme controls stay in sync; preference persists                            | Pending       |
+| M23 | Change widget visibility, city and units                               | Saved settings applied on Dashboard; valid city lookup succeeds             | Pending       |
+| M24 | Set default sorting                                                    | New Tasks view uses saved preference; clearing filters resets to it         | Pending       |
+| M25 | Create a custom category on Dashboard and Settings                     | New category appears in forms and filters                                   | Pending       |
+| M26 | Rename a custom category with associated tasks                         | Related task category names update                                          | Pending       |
+| M27 | Delete a custom category with associated tasks                         | Confirmation; affected tasks reassigned to Other                            | Pending       |
+| M28 | Attempt to edit/delete protected categories                            | Work, Study, Personal, Health and Other remain protected                    | Pending       |
+| M29 | Export a JSON backup                                                   | File includes schema version, tasks, categories and settings                | Pending       |
+| M30 | Preview and merge a valid backup                                       | Existing tasks retained, collisions reconciled according to merge rules     | Pending       |
+| M31 | Preview and replace with a valid backup                                | Confirmed validated backup replaces current snapshot                        | Pending       |
+| M32 | Load sample data with confirmation                                     | Sample tasks added without overwriting existing records                     | Pending       |
+| M33 | Reset using required typed confirmation                                | Only TaskFlow data and auxiliary keys reset                                 | Pending       |
+| M34 | Load and refresh quote widget                                          | Quote and source/author shown, or meaningful fallback                       | Pending       |
+| M35 | Load and refresh weather widget                                        | City, temperature, conditions and daily range shown, or meaningful fallback | Pending       |
 
-## Other release checks
+## Edge and recovery cases
 
-- W3C HTML validator on all four pages.
-- Git accessible to instructor, at least 25 meaningful commits; final source matches deployed URL.
-- README includes actual screenshots, live URL, instructions, architecture, limitations and credits.
-- Student verifies academic integrity requirements and can explain implementation and tests.
+| ID  | Test                                                                 | Expected behaviour                                                                    | Actual status |
+| --- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------- |
+| E01 | Submit blank or too-short title                                      | Validation feedback; no invalid task saved                                            | Pending       |
+| E02 | Test maximum title and description lengths                           | Limits enforced without losing valid existing state                                   | Pending       |
+| E03 | Enter a past due date and an undated task                            | Past due warning; correct overdue and undated behaviour                               | Pending       |
+| E04 | Test month/year/leap-day and week boundaries                         | Calendar-based grouping and relative labels stay correct                              | Pending       |
+| E05 | Use a filter producing no matches                                    | Appropriate no-matching-tasks state and accurate count                                | Pending       |
+| E06 | Change filters with selected tasks                                   | Selection remains consistent with visible tasks                                       | Pending       |
+| E07 | Add a duplicate category differing only by case                      | Duplicate rejected with useful feedback                                               | Pending       |
+| E08 | Enter a task title containing literal `<img src=x onerror=alert(1)>` | Literal text displayed; no injected image or alert; remove synthetic task afterwards  | Pending       |
+| E09 | Import invalid JSON, invalid schema or unsupported version           | Import rejected; current data unchanged                                               | Pending       |
+| E10 | Import duplicate task IDs or collisions with current data            | Invalid duplicate IDs within a file rejected; merge collisions handled with fresh IDs | Pending       |
+| E11 | Cancel import after preview or use incorrect reset phrase            | No destructive operation performed                                                    | Pending       |
+| E12 | Use an isolated profile to simulate unavailable or corrupt storage   | Recovery guidance or error feedback; no silent overwrite                              | Pending       |
+| E13 | Change saved data in a second tab and try a stale write              | Stale-write feedback; refresh required                                                | Pending       |
+| E14 | Disconnect network and retry widgets                                 | Meaningful cached/fallback or error state; task operations remain usable              | Pending       |
+| E15 | Use invalid weather city                                             | Verification fails; previous preferences preserved                                    | Pending       |
+| E16 | Use long names, titles and narrow viewport                           | Content remains usable without unintended horizontal overflow                         | Pending       |
+
+## Browser, accessibility and production checks
+
+| ID  | Test                                                   | Expected behaviour                                                           | Actual status |
+| --- | ------------------------------------------------------ | ---------------------------------------------------------------------------- | ------------- |
+| P01 | Verify successful Pages workflow and deployed commit   | Workflow completion and URL recorded                                         | Pending       |
+| P02 | Open all four direct URLs and refresh each             | Pages load with correct relative assets and navigation                       | Pending       |
+| P03 | Inspect Console and Network while navigating           | No unexpected runtime errors or missing assets                               | Pending       |
+| P04 | Check all listed viewport widths                       | Responsive navigation, forms, table/cards and widgets remain usable          | Pending       |
+| P05 | Verify Light, Dark and System on all pages             | Readable, consistent appearance; preference persists                         | Pending       |
+| P06 | Navigate using Tab, Shift+Tab, Enter, Space and Escape | Focus is visible; controls operable and logical                              | Pending       |
+| P07 | Open and close task/confirmation dialogs by keyboard   | Focus managed within dialog and restored appropriately                       | Pending       |
+| P08 | Review accessible labels, status messages and contrast | Meaningful names and readable controls; record observed issues               | Pending       |
+| P09 | Test real production APIs and JSON export/import       | Functional or explicit fallback states; backup works with synthetic data     | Pending       |
+| P10 | Run Lighthouse for each page on mobile and desktop     | Targets: Performance 85+, Accessibility 90+, Best Practices 90+, SEO 80+     | Pending       |
+| P11 | Render 200+ synthetic tasks in isolated profile        | Record measured responsiveness and observed bottlenecks, not an assumed pass | Pending       |
+| P12 | Verify README links, screenshot files and wireframes   | Links resolve and evidence matches actual files                              | Pending       |
+
+For live Lighthouse, open each production page in a clean Chrome profile, open DevTools > Lighthouse, select Navigation and Mobile or Desktop, then analyze the page. Save the actual reports separately from the local audit.
+
+## Result recording template
+
+| Case ID | Date/time | Browser/device | Commit / URL | Actual observation | Pass / Fail / Blocked / Not run | Evidence / issue |
+| ------- | --------- | -------------- | ------------ | ------------------ | ------------------------------- | ---------------- |
+| [ID]    | [actual]  | [actual]       | [actual]     | [actual]           | Not run                         | [path or issue]  |
+
+A pending case is not a pass. If an issue is fixed, record the original outcome and the retest; do not invent or retroactively alter evidence. Automated accessibility checks do not constitute formal certification. Review this plan against the original grading brief before submission.
