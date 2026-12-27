@@ -123,11 +123,15 @@ The following screenshots are captured application views included in the project
 
 ## Live demo
 
-GitHub Pages is configured to deploy from the `main` branch, `/ (root)`. TaskFlow does not require an application build step.
+TaskFlow is deployed on GitHub Pages as a static,
+client-side web application without a backend
+or application build step.
 
-Expected URL: https://monamihore2014-cmd.github.io/taskflow/
+**Live application:** https://monamihore2014-cmd.github.io/taskflow/
 
-Deployment and production smoke testing have not yet been verified. Replace this note with the verified live link after the Pages workflow succeeds and the production checks are recorded.
+**Repository:** https://github.com/monamihore2014-cmd/taskflow
+
+Deployment source: `main` branch, `/ (root)`.
 
 ## Resources and credits
 
