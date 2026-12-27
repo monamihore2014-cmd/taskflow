@@ -584,7 +584,7 @@ h3 {
 
 .tf-dashboard-grid {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "completion" "today" "widgets" "priority" "category" "recent";
+    grid-template-areas: "completion" "priority" "category" "today" "recent" "widgets";
 }
 
 .tf-dashboard-completion {
@@ -800,10 +800,10 @@ h3 {
 
 @media (min-width: 768px) {
     .tf-dashboard-stats {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .tf-stat-card:last-child {
-        grid-column: auto;
+        grid-column: 1 / -1;
     }
     .tf-recent-row {
         grid-template-columns: 24px minmax(0, 1fr) auto;
@@ -824,13 +824,8 @@ h3 {
     .tf-dashboard-stats {
         grid-template-columns: repeat(5, minmax(0, 1fr));
     }
-    .tf-dashboard-grid {
-        grid-template-columns: repeat(12, minmax(0, 1fr));
-        grid-template-areas:
-            "completion completion completion completion completion completion completion completion completion completion completion completion"
-            "priority priority priority priority priority priority category category category category category category"
-            "today today today today today today today widgets widgets widgets widgets widgets"
-            "recent recent recent recent recent recent recent recent recent recent recent recent";
+    .tf-stat-card:last-child {
+        grid-column: auto;
     }
     .tf-dashboard-completion {
         grid-template-columns: auto minmax(0, 1fr) auto;
@@ -1565,7 +1560,7 @@ body.modal-open .tf-feedback {
     display: none !important;
 }
 .tf-dashboard-grid.tf-no-widgets {
-    grid-template-areas: "completion" "today" "priority" "category" "recent";
+    grid-template-areas: "completion" "priority" "category" "today" "recent";
 }
 .tf-dashboard .tf-breakdown-row .badge {
     max-width: 100%;
@@ -1597,28 +1592,82 @@ body.modal-open .tf-feedback {
 .tf-dashboard .tf-recent-title {
     cursor: pointer;
 }
+/* Dashboard sections occupy independent rows instead of sharing tall grid tracks. */
+.tf-dashboard-section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--tf-space-2);
+    margin-bottom: var(--tf-space-3);
+}
+.tf-dashboard-section-header h2 {
+    margin: 0;
+}
+.tf-dashboard-view-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    min-height: 44px;
+    color: var(--tf-link);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+.tf-dashboard-view-all:hover {
+    color: var(--tf-link);
+    text-decoration: underline;
+}
+.tf-dashboard-preview-count {
+    margin: 0 0 var(--tf-space-2);
+}
+.tf-dashboard .tf-breakdown {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    gap: var(--tf-space-3) var(--tf-space-4);
+}
+.tf-dashboard .tf-breakdown-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px var(--tf-space-2);
+    padding: var(--tf-space-3);
+    background: var(--tf-bg);
+    border-radius: var(--tf-radius);
+}
+.tf-dashboard .tf-breakdown-row .badge {
+    grid-row: 1;
+    grid-column: 1;
+}
+.tf-dashboard .tf-breakdown-count {
+    grid-row: 1;
+    grid-column: 2;
+}
+.tf-dashboard .tf-breakdown-row .tf-meter {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    height: 8px;
+}
+.tf-dashboard .tf-quote-content {
+    display: block;
+}
+.tf-dashboard .tf-quote-content blockquote {
+    margin-top: var(--tf-space-3);
+}
+.tf-dashboard .tf-widget-header {
+    flex-wrap: wrap;
+}
+@media (min-width: 768px) {
+    .tf-dashboard .tf-breakdown {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
 @media (min-width: 992px) {
-    /* With no due-today tasks, keep the full-width empty message compact
-       and place enabled widgets on their own row. No empty side column. */
-    .tf-dashboard-grid.tf-today-empty:not(.tf-no-widgets) {
-        grid-template-areas:
-            "completion completion completion completion completion completion completion completion completion completion completion completion"
-            "priority priority priority priority priority priority category category category category category category"
-            "today today today today today today today today today today today today"
-            "widgets widgets widgets widgets widgets widgets widgets widgets widgets widgets widgets widgets"
-            "recent recent recent recent recent recent recent recent recent recent recent recent";
+    .tf-dashboard-widgets {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
     }
-    .tf-dashboard-grid.tf-today-empty:not(.tf-no-widgets) .tf-dashboard-widgets {
-        grid-auto-flow: column;
-        grid-auto-columns: minmax(0, 1fr);
-    }
-
-    .tf-dashboard-grid.tf-no-widgets {
-        grid-template-areas:
-            "completion completion completion completion completion completion completion completion completion completion completion completion"
-            "priority priority priority priority priority priority category category category category category category"
-            "today today today today today today today today today today today today"
-            "recent recent recent recent recent recent recent recent recent recent recent recent";
+}
+@media (max-width: 479.98px) {
+    .tf-dashboard .tf-breakdown {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
@@ -1840,4 +1889,40 @@ body.modal-open .tf-feedback {
     .tf-quote-content blockquote {
         min-height: 6rem;
     }
+}
+
+/* Inline Dashboard category creation uses the same form as Settings. */
+.tf-dashboard-category-form {
+    border-top: 1px solid var(--tf-border);
+    margin-top: var(--tf-space-4);
+    padding-top: var(--tf-space-3);
+}
+.tf-dashboard-category-form .tf-category-add {
+    max-width: 32rem;
+}
+.tf-dashboard-category-form .tf-category-add .btn {
+    flex-shrink: 0;
+}
+@media (max-width: 479.98px) {
+    .tf-dashboard-category-form .tf-category-add {
+        flex-direction: column;
+    }
+}
+
+/* Category card management stays below the existing count and meter. */
+.tf-dashboard-category-controls {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--tf-space-2);
+    min-width: 0;
+    min-height: var(--tf-touch-size);
+    color: var(--tf-muted);
+}
+.tf-dashboard-category-controls .tf-category-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    min-width: 0;
 }

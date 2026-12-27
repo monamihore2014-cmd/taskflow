@@ -1,8 +1,10 @@
+import { createCategoryControls } from "./category-settings.js";
 import { categoryBadgeClass } from "./task-renderer.js";
 import {
     dashboardDateLabel,
     dashboardGreeting,
-    getDashboardStats
+    getDashboardStats,
+    TODAY_TASK_LIMIT
 } from "../utils/dashboard-stats.js";
 
 const PRIORITY_METERS = { High: "red", Medium: "amber", Low: "green" };
@@ -91,12 +93,15 @@ export function renderDashboard({
     categories,
     settings,
     recoveryRequired,
+    categoryActionsEnabled = Boolean(globalThis.bootstrap?.Modal),
     now = new Date()
 }) {
     const byId = (id) => document.getElementById(id);
     const stats = getDashboardStats(tasks, categories, now);
     const focus = document.activeElement;
     const focusedTask = focus?.dataset.dashboardTask;
+    const focusedCategory = focus?.dataset.categoryId;
+    const focusedCategoryAction = focus?.dataset.categoryAction;
     const focusedList = focusedTask !== undefined ? focus.closest("ul")?.id : null;
     byId("dashboard-greeting").textContent = dashboardGreeting(settings.userName, now);
     const date = byId("dashboard-date");
@@ -141,11 +146,22 @@ export function renderDashboard({
 
     byId("today-heading").textContent =
         "Today's Tasks (" + (recoveryRequired ? "—" : stats.dueToday) + ")";
-    byId("recent-heading").textContent =
-        "Recently Completed (" + (recoveryRequired ? "—" : stats.recentTasks.length) + ")";
+    const recentCount = recoveryRequired ? "—" : stats.recentTasks.length;
+    byId("recent-heading").textContent = "Recently Completed (" + recentCount + ")";
+    const todayPreview = stats.todayTasks.slice(0, TODAY_TASK_LIMIT);
+    for (const [name, shown, total, label] of [
+        ["today", todayPreview.length, stats.dueToday, "tasks due today"],
+        ["recent", stats.recentTasks.length, stats.completed, "completed tasks"]
+    ]) {
+        const truncated = !recoveryRequired && total > shown;
+        byId("dashboard-" + name + "-view-all").hidden = !truncated;
+        const count = byId("dashboard-" + name + "-preview-count");
+        count.hidden = !truncated;
+        count.textContent = truncated ? "Showing " + shown + " of " + total + " " + label : "";
+    }
     renderList(
         "today",
-        recoveryRequired ? [] : stats.todayTasks.map(todayRow),
+        recoveryRequired ? [] : todayPreview.map(todayRow),
         "No incomplete tasks due today."
     );
     renderList(
@@ -153,24 +169,60 @@ export function renderDashboard({
         recoveryRequired ? [] : stats.recentTasks.map(recentRow),
         "No completed tasks yet."
     );
-    for (const [name, distribution] of [
-        ["priority", stats.priorities],
-        ["category", stats.categories]
-    ]) {
-        renderList(
-            name,
-            recoveryRequired || !stats.total
-                ? []
-                : distribution.map((item) => breakdownRow(item, stats.total, name === "priority")),
-            "No tasks to display yet."
+    renderList(
+        "priority",
+        recoveryRequired || !stats.total
+            ? []
+            : stats.priorities.map((item) => breakdownRow(item, stats.total, true)),
+        "No tasks to display yet."
+    );
+    const categoryByName = new Map(categories.map((category) => [category.name, category]));
+    renderList(
+        "category",
+        recoveryRequired
+            ? []
+            : stats.categories.map((item) => {
+                  const row = breakdownRow(item, stats.total, false);
+                  const category = categoryByName.get(item.label);
+                  if (category) {
+                      const controls = node("div", "tf-dashboard-category-controls");
+                      if (category.isDefault) {
+                          const lock = node("i", "bi bi-lock");
+                          lock.setAttribute("aria-hidden", "true");
+                          controls.append(lock);
+                      }
+                      controls.append(
+                          createCategoryControls(category, {
+                              disabled: !categoryActionsEnabled
+                          })
+                      );
+                      row.append(controls);
+                  }
+                  return row;
+              }),
+        "No tasks to display yet."
+    );
+
+    if (focusedCategory !== undefined) {
+        const replacement = [
+            ...byId("dashboard-category-list").querySelectorAll("[data-category-action]")
+        ].find(
+            (button) =>
+                button.dataset.categoryId === focusedCategory &&
+                button.dataset.categoryAction === focusedCategoryAction &&
+                !button.disabled
         );
+        if (replacement) replacement.focus({ preventScroll: true });
+        else byId("new-category-name").focus({ preventScroll: true });
     }
 
     byId("dashboard-quote").hidden = !settings.showQuote;
     byId("dashboard-weather").hidden = !settings.showWeather;
     const hideWidgets = !settings.showQuote && !settings.showWeather;
     byId("dashboard-widgets").hidden = hideWidgets;
-    document.querySelector(".tf-dashboard-grid").classList.toggle("tf-no-widgets", hideWidgets);
+    const grid = document.querySelector(".tf-dashboard-grid");
+    grid.classList.toggle("tf-no-widgets", hideWidgets);
+    grid.classList.toggle("tf-today-empty", recoveryRequired || stats.todayTasks.length === 0);
     byId("dashboard-weather-city").textContent = settings.weatherCity;
 
     // A completion or reopening may move its checkbox into the other list.

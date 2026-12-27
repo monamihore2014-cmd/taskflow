@@ -114,10 +114,83 @@
                         </p>
                     </section>
                     <section
+                        class="card tf-dashboard-card tf-dashboard-priority"
+                        aria-labelledby="priority-heading"
+                    >
+                        <h2 id="priority-heading">Tasks by priority</h2>
+                        <ul
+                            class="tf-breakdown list-unstyled mb-0"
+                            id="dashboard-priority-list"
+                        ></ul>
+                        <p class="tf-supporting-text mb-0" id="dashboard-priority-empty" hidden>
+                            No tasks to display yet.
+                        </p>
+                    </section>
+                    <section
+                        class="card tf-dashboard-card tf-dashboard-category"
+                        aria-labelledby="category-heading"
+                    >
+                        <h2 id="category-heading">Tasks by category</h2>
+                        <ul
+                            class="tf-breakdown list-unstyled mb-0"
+                            id="dashboard-category-list"
+                        ></ul>
+                        <p class="tf-supporting-text mb-0" id="dashboard-category-empty" hidden>
+                            No tasks to display yet.
+                        </p>
+                        <form id="category-form" class="tf-dashboard-category-form" novalidate>
+                            <fieldset id="category-fields" disabled>
+                                <legend class="visually-hidden">Add a category</legend>
+                                <label for="new-category-name" class="form-label fw-semibold"
+                                    >New category</label
+                                >
+                                <div class="tf-category-add">
+                                    <input
+                                        class="form-control"
+                                        type="text"
+                                        id="new-category-name"
+                                        minlength="2"
+                                        maxlength="30"
+                                        required
+                                        placeholder="Category name"
+                                        aria-describedby="new-category-help new-category-error"
+                                    />
+                                    <button type="submit" class="btn btn-primary" id="add-category">
+                                        Add category
+                                    </button>
+                                </div>
+                                <p class="tf-supporting-text mt-1 mb-0" id="new-category-help">
+                                    2–30 characters. Names must be unique.
+                                </p>
+                                <p
+                                    id="new-category-error"
+                                    class="text-danger small mt-1 mb-0"
+                                    role="alert"
+                                    hidden
+                                ></p>
+                            </fieldset>
+                        </form>
+                    </section>
+                    <section
                         class="card tf-dashboard-card tf-dashboard-today"
                         aria-labelledby="today-heading"
                     >
-                        <h2 id="today-heading" tabindex="-1">Today's Tasks (0)</h2>
+                        <div class="tf-dashboard-section-header">
+                            <h2 id="today-heading" tabindex="-1">Today's Tasks (0)</h2>
+                            <a
+                                class="tf-dashboard-view-all"
+                                id="dashboard-today-view-all"
+                                href="./tasks.html?view=today"
+                                aria-label="View all tasks due today"
+                                hidden
+                                >View all <i class="bi bi-arrow-right" aria-hidden="true"></i
+                            ></a>
+                        </div>
+                        <p
+                            class="tf-supporting-text tf-dashboard-preview-count"
+                            id="dashboard-today-preview-count"
+                            hidden
+                        ></p>
                         <ul
                             class="tf-dashboard-list list-unstyled mb-0"
                             id="dashboard-today-list"
@@ -126,22 +199,42 @@
                             No incomplete tasks due today.
                         </p>
                     </section>
+                    <section
+                        class="card tf-dashboard-card tf-dashboard-recent"
+                        aria-labelledby="recent-heading"
+                    >
+                        <div class="tf-dashboard-section-header">
+                            <h2 id="recent-heading" tabindex="-1">Recently Completed</h2>
+                            <a
+                                class="tf-dashboard-view-all"
+                                id="dashboard-recent-view-all"
+                                href="./tasks.html?view=completed"
+                                aria-label="View all completed tasks"
+                                hidden
+                                >View all <i class="bi bi-arrow-right" aria-hidden="true"></i
+                            ></a>
+                        </div>
+                        <p
+                            class="tf-supporting-text tf-dashboard-preview-count"
+                            id="dashboard-recent-preview-count"
+                            hidden
+                        ></p>
+                        <ul
+                            class="tf-dashboard-list list-unstyled mb-0"
+                            id="dashboard-recent-list"
+                        ></ul>
+                        <p class="tf-supporting-text mb-0" id="dashboard-recent-empty" hidden>
+                            No completed tasks yet.
+                        </p>
+                    </section>
                     <div class="tf-dashboard-widgets" id="dashboard-widgets">
                         <section
                             class="card tf-dashboard-card tf-quote-card"
                             id="dashboard-quote"
                             aria-labelledby="quote-heading"
                         >
-                            <h2 id="quote-heading">Daily Motivation</h2>
-                            <div class="tf-quote-content">
-                                <blockquote class="mb-0" id="dashboard-quote-body" hidden>
-                                    <i class="bi bi-quote" aria-hidden="true"></i>
-                                    <span id="dashboard-quote-text"></span>
-                                    <footer
-                                        class="tf-supporting-text mt-2"
-                                        id="dashboard-quote-author"
-                                    ></footer>
-                                </blockquote>
+                            <div class="tf-widget-header">
+                                <h2 id="quote-heading">Daily Motivation</h2>
                                 <button
                                     class="btn btn-primary btn-sm"
                                     type="button"
@@ -151,6 +244,16 @@
                                     <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
                                     <span>New quote</span>
                                 </button>
+                            </div>
+                            <div class="tf-quote-content">
+                                <blockquote class="mb-0" id="dashboard-quote-body" hidden>
+                                    <i class="bi bi-quote" aria-hidden="true"></i>
+                                    <span id="dashboard-quote-text"></span>
+                                    <footer
+                                        class="tf-supporting-text mt-2"
+                                        id="dashboard-quote-author"
+                                    ></footer>
+                                </blockquote>
                             </div>
                             <span
                                 class="spinner-border spinner-border-sm mt-2"
@@ -250,45 +353,6 @@
                             >
                         </section>
                     </div>
-                    <section
-                        class="card tf-dashboard-card tf-dashboard-priority"
-                        aria-labelledby="priority-heading"
-                    >
-                        <h2 id="priority-heading">Tasks by priority</h2>
-                        <ul
-                            class="tf-breakdown list-unstyled mb-0"
-                            id="dashboard-priority-list"
-                        ></ul>
-                        <p class="tf-supporting-text mb-0" id="dashboard-priority-empty" hidden>
-                            No tasks to display yet.
-                        </p>
-                    </section>
-                    <section
-                        class="card tf-dashboard-card tf-dashboard-category"
-                        aria-labelledby="category-heading"
-                    >
-                        <h2 id="category-heading">Tasks by category</h2>
-                        <ul
-                            class="tf-breakdown list-unstyled mb-0"
-                            id="dashboard-category-list"
-                        ></ul>
-                        <p class="tf-supporting-text mb-0" id="dashboard-category-empty" hidden>
-                            No tasks to display yet.
-                        </p>
-                    </section>
-                    <section
-                        class="card tf-dashboard-card tf-dashboard-recent"
-                        aria-labelledby="recent-heading"
-                    >
-                        <h2 id="recent-heading" tabindex="-1">Recently Completed (0)</h2>
-                        <ul
-                            class="tf-dashboard-list list-unstyled mb-0"
-                            id="dashboard-recent-list"
-                        ></ul>
-                        <p class="tf-supporting-text mb-0" id="dashboard-recent-empty" hidden>
-                            No completed tasks yet.
-                        </p>
-                    </section>
                 </div>
             </main>
         </div>

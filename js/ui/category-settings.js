@@ -1,6 +1,74 @@
 import { ValidationError } from "../utils/validation.js";
 import { renderConfirmation } from "./feedback.js";
 
+function clearError(control, message) {
+    control.classList.remove("is-invalid");
+    control.removeAttribute("aria-invalid");
+    message.textContent = "";
+    message.hidden = true;
+}
+
+function showError(control, message, text) {
+    control.classList.add("is-invalid");
+    control.setAttribute("aria-invalid", "true");
+    message.textContent = text;
+    message.hidden = false;
+    control.focus();
+}
+
+function failureMessage(cause) {
+    return cause instanceof ValidationError
+        ? cause.message
+        : "Could not save category changes. Your previous data was kept. Please try again.";
+}
+
+// Shared inline creation form for Settings and Dashboard.
+export function bindCategoryCreation({ state, feedback, root = document }) {
+    const byId = (id) => root.getElementById(id);
+    const form = byId("category-form");
+    const fields = byId("category-fields");
+    const input = byId("new-category-name");
+    const error = byId("new-category-error");
+
+    function sync(_snapshot, event) {
+        fields.disabled = state.recoveryRequired;
+        if (
+            event?.type === "data-replaced" &&
+            (event.kind === "reset" || event.mode === "replace")
+        ) {
+            input.value = "";
+            clearError(input, error);
+        }
+    }
+
+    function submit(event) {
+        event.preventDefault();
+        if (state.recoveryRequired) return;
+        clearError(input, error);
+        try {
+            const category = state.createCategory(input.value);
+            input.value = "";
+            input.focus();
+            feedback.success('Category "' + category.name + '" added.');
+        } catch (cause) {
+            const message = failureMessage(cause);
+            showError(input, error, message);
+            if (!(cause instanceof ValidationError)) feedback.error(message);
+        }
+    }
+
+    const onInput = () => clearError(input, error);
+    form.addEventListener("submit", submit);
+    input.addEventListener("input", onInput);
+    sync();
+    const unsubscribe = state.subscribe(sync);
+    return () => {
+        unsubscribe();
+        form.removeEventListener("submit", submit);
+        input.removeEventListener("input", onInput);
+    };
+}
+
 function taskLabel(count) {
     return count + (count === 1 ? " task" : " tasks");
 }
@@ -31,52 +99,16 @@ export function confirmCategoryDeletion(state, preview) {
     return state.deleteCategory(current.category.id);
 }
 
-// Settings owns the DOM, AppState owns every category write. User-provided
-// names are only assigned through textContent, value or DOM attributes.
-export function bindCategorySettings({
-    state,
-    feedback,
-    root = document,
-    Modal = globalThis.bootstrap?.Modal
-}) {
-    const byId = (id) => root.getElementById(id);
-    const list = byId("category-list");
-    const form = byId("category-form");
-    const fields = byId("category-fields");
-    const input = byId("new-category-name");
-    const error = byId("new-category-error");
-    let rendered = null;
-    let editDialog = null;
-
-    function clearError(control, message) {
-        control.classList.remove("is-invalid");
-        control.removeAttribute("aria-invalid");
-        message.textContent = "";
-        message.hidden = true;
+// Shared category controls. Rendering and persistence stay separate.
+export function createCategoryControls(category, { root = document, disabled = false } = {}) {
+    if (category.isDefault) {
+        const protectedLabel = root.createElement("span");
+        protectedLabel.className = "badge tf-category-other";
+        protectedLabel.textContent = "Protected";
+        return protectedLabel;
     }
 
-    function showError(control, message, text) {
-        control.classList.add("is-invalid");
-        control.setAttribute("aria-invalid", "true");
-        message.textContent = text;
-        message.hidden = false;
-        control.focus();
-    }
-
-    function failureMessage(cause) {
-        return cause instanceof ValidationError
-            ? cause.message
-            : "Could not save category changes. Your previous data was kept. Please try again.";
-    }
-
-    function icon(name) {
-        const element = root.createElement("i");
-        element.className = "bi bi-" + name;
-        element.setAttribute("aria-hidden", "true");
-        return element;
-    }
-
-    function action(category, type, iconName, label, style) {
+    function action(type, iconName, label, style) {
         const button = root.createElement("button");
         button.type = "button";
         button.className = "btn btn-sm " + style;
@@ -84,72 +116,34 @@ export function bindCategorySettings({
         button.dataset.categoryId = category.id;
         button.setAttribute("aria-label", label + " " + category.name);
         button.title = label + " " + category.name;
-        button.disabled = state.recoveryRequired || !Modal;
-        button.append(icon(iconName));
+        button.disabled = disabled;
+        const icon = root.createElement("i");
+        icon.className = "bi bi-" + iconName;
+        icon.setAttribute("aria-hidden", "true");
+        button.append(icon);
         return button;
     }
 
-    function render({ categories }, event) {
-        const signature = JSON.stringify([categories, state.recoveryRequired]);
-        if (
-            event?.type === "data-replaced" &&
-            (event.kind === "reset" || event.mode === "replace")
-        ) {
-            input.value = "";
-            clearError(input, error);
-        }
-        fields.disabled = state.recoveryRequired;
-        if (signature === rendered) return;
-        rendered = signature;
-        list.replaceChildren(
-            ...categories.map((category) => {
-                const row = root.createElement("li");
-                row.className = "tf-settings-category";
-                const name = root.createElement("span");
-                name.className = "tf-category-name";
-                name.textContent = category.name;
-                row.append(icon(category.isDefault ? "lock" : "tag"), name);
-                if (category.isDefault) {
-                    const protectedLabel = root.createElement("span");
-                    protectedLabel.className = "badge tf-category-other";
-                    protectedLabel.textContent = "Protected";
-                    row.append(protectedLabel);
-                } else {
-                    const actions = root.createElement("div");
-                    actions.className = "tf-category-actions";
-                    actions.append(
-                        action(
-                            category,
-                            "rename",
-                            "pencil",
-                            "Rename category",
-                            "btn-outline-primary"
-                        ),
-                        action(category, "delete", "trash", "Delete category", "btn-outline-danger")
-                    );
-                    row.append(actions);
-                }
-                return row;
-            })
-        );
-    }
+    const actions = root.createElement("div");
+    actions.className = "tf-category-actions";
+    actions.append(
+        action("rename", "pencil", "Rename category", "btn-outline-primary"),
+        action("delete", "trash", "Delete category", "btn-outline-danger")
+    );
+    return actions;
+}
 
-    form.addEventListener("submit", (event) => {
-        event.preventDefault();
-        if (state.recoveryRequired) return;
-        clearError(input, error);
-        try {
-            const category = state.createCategory(input.value);
-            input.value = "";
-            input.focus();
-            feedback.success('Category "' + category.name + '" added.');
-        } catch (cause) {
-            const message = failureMessage(cause);
-            showError(input, error, message);
-            if (!(cause instanceof ValidationError)) feedback.error(message);
-        }
-    });
-    input.addEventListener("input", () => clearError(input, error));
+// Both pages use the same delegated, guarded dialogs.
+export function bindCategoryActions({
+    state,
+    feedback,
+    list,
+    root = document,
+    Modal = globalThis.bootstrap?.Modal
+}) {
+    const input = root.getElementById("new-category-name");
+    let editDialog = null;
+    let disposeDialog = () => {};
 
     if (Modal) {
         const dialog = root.createElement("div");
@@ -171,6 +165,10 @@ export function bindCategorySettings({
             </div>`;
         root.body.append(dialog);
         const modal = new Modal(dialog);
+        disposeDialog = () => {
+            modal.dispose?.();
+            dialog.remove();
+        };
         const title = dialog.querySelector(".modal-title");
         const body = dialog.querySelector(".modal-body");
         const footer = dialog.querySelector(".modal-footer");
@@ -316,15 +314,71 @@ export function bindCategorySettings({
         };
     }
 
-    list.addEventListener("click", (event) => {
+    function onAction(event) {
         const button = event.target.closest("[data-category-action]");
-        if (!button || button.disabled || state.recoveryRequired || !editDialog) return;
+        if (
+            !button ||
+            !list.contains(button) ||
+            button.disabled ||
+            state.recoveryRequired ||
+            !editDialog
+        )
+            return;
         const category = state
             .getCategories()
             .find((item) => item.id === button.dataset.categoryId);
         if (!category || category.isDefault) return;
         editDialog(category, button.dataset.categoryAction);
-    });
+    }
+    list.addEventListener("click", onAction);
+    return () => {
+        list.removeEventListener("click", onAction);
+        disposeDialog();
+    };
+}
+
+// Settings owns its list; AppState owns every category write.
+export function bindCategorySettings({
+    state,
+    feedback,
+    root = document,
+    Modal = globalThis.bootstrap?.Modal
+}) {
+    const list = root.getElementById("category-list");
+    let rendered = null;
+    function render({ categories }) {
+        const signature = JSON.stringify([categories, state.recoveryRequired]);
+        if (signature === rendered) return;
+        rendered = signature;
+        list.replaceChildren(
+            ...categories.map((category) => {
+                const row = root.createElement("li");
+                row.className = "tf-settings-category";
+                const icon = root.createElement("i");
+                icon.className = "bi bi-" + (category.isDefault ? "lock" : "tag");
+                icon.setAttribute("aria-hidden", "true");
+                const name = root.createElement("span");
+                name.className = "tf-category-name";
+                name.textContent = category.name;
+                row.append(
+                    icon,
+                    name,
+                    createCategoryControls(category, {
+                        root,
+                        disabled: state.recoveryRequired || !Modal
+                    })
+                );
+                return row;
+            })
+        );
+    }
+    const unbindActions = bindCategoryActions({ state, feedback, list, root, Modal });
+    const unbindCreation = bindCategoryCreation({ state, feedback, root });
     render(state.getSnapshot());
-    return state.subscribe(render);
+    const unsubscribe = state.subscribe(render);
+    return () => {
+        unbindActions();
+        unbindCreation();
+        unsubscribe();
+    };
 }

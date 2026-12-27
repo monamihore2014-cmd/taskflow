@@ -5,6 +5,7 @@ import { ApiCache } from "../services/api-cache.js";
 import { QuoteService } from "../services/quote-service.js";
 import { WeatherService } from "../services/weather-service.js";
 import { createWidgetController, renderWidget } from "../ui/dashboard-widgets.js";
+import { bindCategoryActions, bindCategoryCreation } from "../ui/category-settings.js";
 import { localDateKey } from "../utils/dates.js";
 
 const { state, feedback } = initializePage("dashboard");
@@ -56,6 +57,12 @@ document.querySelector(".tf-dashboard-grid").addEventListener("change", (event) 
     feedback.success(completed ? "Task completed successfully." : "Task reopened successfully.");
 });
 
+bindCategoryCreation({ state, feedback });
+bindCategoryActions({
+    state,
+    feedback,
+    list: document.getElementById("dashboard-category-list")
+});
 state.subscribe(() => render());
 render();
 
